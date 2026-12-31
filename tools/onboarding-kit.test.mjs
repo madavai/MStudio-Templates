@@ -1,0 +1,91 @@
+// The onboarding kit says what is true: what it names is here, and it writes no colour of its own.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const kit = fs.readFileSync(path.join(root, 'docs/onboarding-kit.html'), 'utf8').split('There is nothing to edit below this line')[0];
+// What a project makes only later, or what the kit's example names.
+const LATER = ['docs/briefs/', 'docs/history/', 'docs/adr/', 'docs/reference/', 'docs/reference/<subject>.md', '.claude/rules/<subject>.md', 'design/house-theme/', 'docs/status-<build>.md', 'docs/plan/<step>.md', 'docs/plan/012-dark-mode.md', 'docs/briefs/<step>.md', 'docs/briefs/012-dark-mode.md'];
+
+test('every place the kit names is in the template', () => {
+  const named = new Set(kit.match(/(?<![\w/.-])(?:docs|tools|\.claude|\.github|design)\/(?:[\w./-]|<\w+>)*|\b(?:AGENTS|CLAUDE)\.md\b/g));
+  assert.ok(named.size > 15);
+  for (const at of named) {
+    const n = at.replace(/\.$/, '');
+    if (!LATER.includes(n) && !n.includes('<name>')) assert.ok(fs.existsSync(path.join(root, n)), n);
+  }
+});
+test('every procedure and role the kit names is there', () => {
+  for (const s of ['check-step', 'write-brief', 'merge-and-report', 'handoff']) {
+    assert.ok(kit.includes(s), s);
+    assert.ok(fs.existsSync(path.join(root, '.claude/skills', s, 'SKILL.md')), s);
+  }
+  const rules = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  for (const r of ['Direct session', 'Coordinator', 'Worker', 'Reviewer', 'Capture session', 'Walkthrough session']) {
+    assert.ok(rules.includes(`## ${r}`) && kit.includes(`'${r}'`), r);
+  }
+});
+test("every colour is a value of the House theme", () => {
+  const own = kit.slice(kit.indexOf(':root { --text-zoom'));
+  assert.deepEqual(own.match(/(?<![&\w"'`(])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b(?=[;\s,)])|\b(?:rgba?|hsla?)\(/gi) ?? [], []);
+});
+// "The folders in one look" is the template itself, down to the last file: nothing in the picture is gone, and nothing of the template is missing.
+test('the picture of the folders is complete and true', () => {
+  const look = kit.slice(kit.indexOf('id="look"'), kit.indexOf('<!-- Size -->'));
+  const shown = new Set([...look.matchAll(/data-at="([^"]+)"/g)].map((m) => m[1]));
+  const own = /^(\.git|node_modules|\.claude\/(worktrees|settings\.local\.json)|\.env|docs\/readme\/)/;   // git's own, a computer's own, and the pictures behind README.md
+  const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}${e.name}/`) : [`${d}${e.name}`]));
+  const real = walk('').filter((f) => !own.test(f) || /^\.git(ignore|attributes|hub\/)/.test(f));
+  assert.ok(real.length > 70);
+  for (const f of real) assert.ok(shown.has(f), `${f} is not in the picture`);
+  for (const f of shown) assert.ok(fs.existsSync(path.join(root, f)), `${f} is in the picture, and not in the template`);
+  assert.ok(look.includes(`step-by-step procedures, ${real.filter((f) => /^\.claude\/skills\/[^/]+\/SKILL\.md$/.test(f)).length} of them`));
+  assert.ok(look.includes(`ready-made roles, ${real.filter((f) => f.startsWith('.claude/agents/')).length} of them`));
+});
+// One name for one thing: a name that was replaced is nowhere left, but in the procedure that brings older projects in step.
+test('no older name is left in the template', () => {
+  const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (/^(\.git|node_modules)$/.test(e.name) ? [] : e.isDirectory() ? walk(`${d}${e.name}/`) : [`${d}${e.name}`]));
+  const left = walk('').filter((f) => /\.(md|mjs|html|yml|json)$/.test(f) && !['.claude/skills/update-rules/SKILL.md', 'tools/onboarding-kit.test.mjs'].includes(f));
+  assert.deepEqual(left.filter((f) => /docs\/product\.md|requirements\.md|docs\/requirements|cards\.mjs|\b[Cc]ards? \d|\bcard of the/.test(fs.readFileSync(path.join(root, f), 'utf8'))), []);
+});
+
+test('the template\'s own blueprint is the empty form: six chapters with their guide, and not one answer', async () => {
+  const { gather, reportProblems } = await import('./report.mjs');
+  const text = fs.readFileSync(path.join(root, 'docs/blueprint.md'), 'utf8'), d = gather(root);
+  assert.deepEqual(reportProblems(root), []);
+  assert.deepEqual(d.guide.map((g) => g.length), [3, 3, 3, 3, 3, 3]);
+  assert.deepEqual([d.what, d.finish, d.without, d.parts, d.always, d.steps, d.decisions], ['', [], [], '', [], [], []], 'the template stays blank');
+  assert.equal(text.match(/^\(not answered yet\)$/gm)?.length, 5, 'every place for an answer says so');
+});
+
+test('a stage of this version is never told to be for Later', () => {
+  const said = fs.readFileSync(path.join(root, '.claude/skills/make-blueprint/SKILL.md'), 'utf8');
+  assert.match(said, /every other stage of this version get `- When: Next`\. Later is only for what this version leaves out/);
+});
+
+test('a long check is GitHub\'s, none is lost on the way, and nothing merges before it has ended green', () => {
+  const at = (f) => fs.readFileSync(path.join(root, '.claude', f), 'utf8');
+  const rule = at('skills/check-step/SKILL.md').split('## A check that takes longer than about ten minutes')[1] ?? '';
+  for (const part of ['It runs on GitHub, split over several machines', 'no check is ever left out', '`if: always()`', 'counted against all the checks there were before the move', 'require that last job on `main`', 'marks its pull request ready when its quick checks pass',
+    'An older check stays as it is', 'started at once, without waiting for GitHub', '**Nothing merges** before the review has passed and every check on GitHub has ended green', 'tell the owner what a check would use', 'Never propose to make a repository public for this.']) assert.ok(rule.includes(part), part);
+  for (const s of ['write-brief', 'full-walk']) assert.ok(at(`skills/${s}/SKILL.md`).includes('(the skill `check-step`, last part)'), s);
+  assert.match(at('skills/merge-and-report/SKILL.md'), /\*\*Direct session\*\*: when the owner says the build is good, and every check of the pull request has ended green/);
+  assert.match(at('skills/merge-and-report/SKILL.md'), /checks are green on the very commit that is merged/);
+  assert.match(at('agents/reviewer.md'), /A long one is GitHub's: say whether it has ended/);
+  assert.match(fs.readFileSync(path.join(root, 'docs/onboarding-kit.html'), 'utf8'), /A check that takes long runs there on several machines at once/);
+});
+
+test('a stage closes only on a full walk that passes, and a rule that lasts is no status', () => {
+  const at = (f) => fs.readFileSync(path.join(root, f), 'utf8'), skill = (s) => at(`.claude/skills/${s}/SKILL.md`);
+  assert.match(at('AGENTS.md'), /^- A stage or round closes only on a full walk that passes\. A red one goes to the owner and is mended first; the next stage waits\./m);
+  for (const part of ['nothing is red but what the owner has accepted by name', 'never explained away', 'the next stage does not begin', 'run the whole walk again']) assert.ok(skill('full-walk').includes(part), part);
+  assert.match(skill('merge-and-report'), /When a round closes [^\n]*, on a full walk that passes/);
+  assert.match(skill('merge-and-report'), /It is finished only on a full walk that passes\./);
+  assert.match(skill('handoff'), /\*\*A rule is no status\.\*\* What still holds after the next handover [^\n]* goes to a page of `docs\/reference\/`[^\n]*"Read first: `<that page>`"/);
+  for (const f of ['.claude/skills/handoff/SKILL.md', '.claude/after-compact.md', '.claude/skills/reference-pages/SKILL.md']) assert.match(at(f), /names under "Read first"/, f);
+  assert.match(at('AGENTS.md'), /^- Run the full walk before the session closes [^\n]* A stage or round closes only when it passes\.$/m);
+  assert.match(at('docs/status.md'), /A rule that lasts stands in `docs\/reference\/` or `docs\/decisions\.md`, and is only named here\./);
+});
