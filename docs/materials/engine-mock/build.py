@@ -122,7 +122,7 @@ body = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 </nav>
 <main class="app-page" id="main"><div class="at-page-col wide">
 <div class="at-page-top"><header class="at-page-head"><div class="at-head-words"><h1 class="page-title">Template <em>engine</em>.</h1><p class="page-sub">Choose your pages, your process and your colours. Select, press, use.</p><p class="at-quiet" id="dlsay" role="status"></p></div>
-<div class="at-head-tail"><span class="at-quiet">Presentation</span><div class="at-seg" id="pface" role="group" aria-label="The face of the presentation"><button type="button" class="at-seg-b" data-v="dark">Dark</button><button type="button" class="at-seg-b" data-v="light">Light</button></div>%s%s</div></header></div>
+<div class="at-head-tail"><span class="at-quiet">Presentation</span><div class="at-seg" id="pface" role="group" aria-label="The face of the presentation"><button type="button" class="at-seg-b" data-v="dark">Dark</button><button type="button" class="at-seg-b" data-v="light">Light</button></div>%s%s%s</div></header></div>
 <section class="at-section"><div class="slides" id="slides"><p class="at-quiet" id="empty" hidden>No page is chosen. Open Pages and pick a ready deck, or add a page.</p></div></section>
 </div></main>
 <aside class="props" id="props" aria-label="Settings">
@@ -134,7 +134,7 @@ body = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 <div class="scrim" id="wall" hidden><div class="win at-box" role="dialog" aria-modal="true" aria-labelledby="wall-t" style="width:1080px"><div><h2 id="wall-t">Twelve versions</h2><p class="page-sub">Press one: the whole family is made like it, in your colours.</p></div><div id="wall-b"></div><div class="foot">%s</div></div></div>
 ''' % (WORD, btn('surprise','Surprise me','','RotateCw'), ''.join('<button type="button" class="at-press at-chip" id="%s">%s</button>' % x for x in [('kCol','Colours'),('kLook','Look'),('kShape','Shape'),('kLay','Layout')]),
        ''.join('<button type="button" role="listitem" class="at-li" id="t-%s">%s<span class="at-li-t">%s</span></button>' % (k, ic(i), n) for k,i,n in NAV), ic('Sun'),
-       btn('dlHtml','Download as HTML','','Save'), btn('dlPptx','Download as a presentation','primary','Save'),
+       btn('dlHtml','Download as HTML','','Save'), btn('dlStudio','Download for Madav Studio','','Save'), btn('dlPptx','Download as a presentation','primary','Save'),
        ''.join('<div class="pane" id="p-%s"%s>%s</div>' % (k, '' if k=='pages' else ' hidden', v) for k,v in [('start',p_start),('coach',p_coach),('design',p_design),('pages',p_pages),('proc',p_proc),('col',p_col),('look',p_look),('brand',p_brand),('make',p_make)]),
        ic('SlidersHorizontal'), btn('wall-no','Close'))
 
@@ -190,7 +190,7 @@ IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','Pencil']}
 js='const $ = (id) => document.getElementById(id);\nconst clamp = (v, a, b) => Math.max(a, Math.min(b, v));\nconst IC = %s;\nconst FONTFACE = %s;\n' % (json.dumps(IC), json.dumps({'modern':F_TEXT,'classic':F_DISP,'madav':F_SERIF}))
 ui=open('ui.js').read(); assert ui.count('FONTCSS')>=2; ui=ui.replace('FONTCSS','FONTFACE[state.font]')
 cwjs=open('cwjs.txt').read(); q="if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return;"; assert cwjs.count(q)==1; cwjs=cwjs.replace(q,'return;')
-js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+cwjs+'''
+js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+cwjs+'''
 // ---- start, and keep what was chosen when the page is renewed
 function start(kept0) {
   if (kept0) Object.keys(state).forEach((k) => { if (typeof kept0[k] === typeof state[k] && (!/^c\\d$/.test(k) || /^#[0-9a-f]{6}$/i.test(kept0[k]))) state[k] = kept0[k]; });

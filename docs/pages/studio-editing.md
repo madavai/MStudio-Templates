@@ -55,4 +55,6 @@ Past 80 the Studio leaves things out. So the engine must write a ground as one t
 
 ## Try it yourself
 
-Bring the file `engine-mock-1.json` into Madav Studio: New, New presentation, Bring your own template, A template file. It is kept in your browser only.
+In the mock, press "Download for Madav Studio": it saves the pages of your deck, in the colours and look you chose, as a template file.
+Bring that file into Madav Studio: New, New presentation, Bring your own template, A template file. It is kept in your browser only.
+The mock says under its title what did not come across. A page that would hold more than 80 things is saved without its ground pattern.

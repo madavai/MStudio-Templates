@@ -21,7 +21,7 @@ The session that talks with the owner changes the mock itself, a coordinator too
 
 1. Its parts stand in `docs/materials/engine-mock/`. `README.md` there says what each part is.
 2. Add the repository `madavai/madav-house-theme`, to read: the build takes the theme's stylesheet, fonts and wordmark from it. Adding a repository switches the locks off: run `node tools/setup.mjs` then, and `node tools/gate.mjs --ci` before you finish.
-3. Change the parts. `core.js` is the colour rule and the drawing of every page; `ui.js` is the controls; `pptx.js` reads an uploaded file; `build.py` holds the page's frame and its cards.
+3. Change the parts. `core.js` is the colour rule and the drawing of every page; `ui.js` is the controls; `pptx.js` reads an uploaded file; `studio.js` writes the Studio template file; `build.py` holds the page's frame and its cards.
 4. Build: `python3 build.py <the project folder of the theme> <the file to write>`, from that folder.
 5. Try it in a browser with the scripts in `checks/`: each presses the controls, writes pictures and prints what it found. Look at the pictures before you say anything works.
 6. Send the built file to the owner's artifact, slug `56b0a2f2-e0f3-4263-b86e-73dba733584e`, as `index.html`. Its capability `downloads` is declared.
@@ -32,11 +32,12 @@ The session that talks with the owner changes the mock itself, a coordinator too
 Decision 26 says every page can be edited in Madav Studio. Two checks of the mock prove it for the pages as they are, and are run again when the mock's drawing changes.
 
 1. Add the repository `DTCKit/dtckit`, to read, and build its page: `python3 -m engine build --test` there writes `.test/index.html`.
-2. `node checks/studio-file.cjs <the built mock> <a folder>` writes every page as template files in the form the Studio publishes (`docs/data-contract.md`, "Templates", and `docs/canvas-contract.md` there), and prints what it could not carry.
+2. `node checks/studio-file.cjs <the built mock> <a folder>` asks the mock's own rule (`studio.js`, which the button "Download for Madav Studio" runs) for every page as template files, and prints what it could not carry.
+   The form is the one the Studio publishes: `docs/data-contract.md`, "Templates", and `docs/canvas-contract.md` there.
 3. `node checks/studio-open.cjs <.test/index.html> <a template file> <pages.json> <a folder>` brings a file in as a person does, counts the things to choose on each slide and changes three.
 4. Look at the pictures it writes beside the mock's. What was found and what is left: `docs/pages/studio-editing.md`.
 
-What holds for the engine from it: the Studio's slide is 10 inches wide, a slide takes 80 things and a template 30 slides, so a ground is written as one thing.
+What holds for the engine from it: the Studio's slide is 10 inches wide, a slide takes 80 things and a template 30 slides, so a ground is written as one thing. Until it is, the mock leaves a ground pattern out of a page that would hold more than 80 things, and says so.
 
 ## Where simple rules stand in
 
