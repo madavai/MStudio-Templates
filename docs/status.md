@@ -29,7 +29,8 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Running
 
-No worker. Pull request 4, branch `claude/studio-download`, is open and not merged: the rule that writes a Studio template file as the mock's part `studio.js`, and the two download tiles (decision 36). Its first form, with a third button, failed its review and was taken back on the owner's word. The mock's artifact holds the two tiles.
+No worker. Pull request 4, branch `claude/studio-download`, is open and not merged: the rule that writes a Studio template file as the mock's part `studio.js`, and the two download tiles (decision 36).
+Its first form, with a third button, failed its review and was taken back on the owner's word. The mock's artifact holds the two tiles.
 
 ## The short list of the handover
 
@@ -68,7 +69,10 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
-- How the HTML download becomes editable in Madav Studio (decision 36). The Studio reads an HTML file as words only today. The ways: the PowerPoint download carries real shapes (the agent's advice; the Studio reads a slide file as editable things); or Madav Studio is taught to read the engine's HTML, which changes the Studio (decision 2); or the HTML carries the objects inside now and the Studio is taught later.
+- How the HTML download becomes editable in Madav Studio (decision 36). The Studio reads an HTML file as words only today.
+  - The PowerPoint download carries real shapes (the agent's advice): the Studio reads a slide file as editable things.
+  - Madav Studio is taught to read the engine's HTML, which changes the Studio (decision 2).
+  - The HTML carries the objects inside now, and the Studio is taught later.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
 - "Start creating", when the brainstorm has arrived: then the blueprint is drafted from the final version for you to approve (decision 23).
