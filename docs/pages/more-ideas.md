@@ -177,3 +177,17 @@ All five can be tried in the mock, under the tab Studio. Real there: a deck chan
 | Figures from a dashboard | Links a ring or a bar to a figure of one of his Madav Studio dashboards | The page shows today's figure whenever it is opened |
 | Versions | Nothing | Every saved state of a deck in a row, two of them side by side, and a press that goes back |
 
+## A seventh round: an uploaded presentation, kept whole
+
+Notes of the brainstorm on decision 42, 1 January 2027. Nothing of it is built or in the mock.
+
+| Idea | What a person does | What he sees |
+|---|---|---|
+| The file stays the truth | Uploads a PowerPoint file | The engine keeps the file as it is and changes only its colours inside it, so animation, formatting, charts and diagrams are never touched |
+| Colours found by their role | Nothing | The file's colours sorted into a few roles: ground, words, first colour, second colour, and the ones that must not move |
+| The sliders on his own deck | Moves the two colours and the mood | Every slide of his deck follows, with before and after side by side |
+| Colours that keep their meaning | Locks a colour, such as the red of a warning or his logo | The sliders leave it alone |
+| Light and dark of his own deck | Presses once | His deck in the other face, words still readable |
+| A list of what changed | Nothing | How many colours moved on each slide, and what was left alone and why |
+| The same file back | Presses the tile PowerPoint | His own file, recoloured, with everything else as he made it |
+

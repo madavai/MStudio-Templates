@@ -13,7 +13,7 @@ The owner is brainstorming what the engine should do. Nothing is agreed and noth
 Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
 A sixth round of 22 ideas is in the mock for him to try (decision 38).
 He now goes through every capability of the mock by number, to say what is needed (decision 39).
-He finds the mock too much of the same format and asks whether it is too complicated (decision 40). A coordinator took over from the session that set the project up on 1 January 2027.
+He keeps every capability and improves the mock point by point from his feedback (decision 41); the first point, an uploaded PowerPoint file kept whole, is being brainstormed and not built (decision 42). A coordinator took over from the session that set the project up on 1 January 2027.
 
 ## Which build
 
@@ -81,8 +81,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
-- Whether the mock is cut back to its core, truly different templates for each kind of slide, and the rest is put aside (decision 40; the agent's advice is yes).
-  In the mock "Surprise me" changes colours, look, ground, frame and shape family; only Process, Timeline, Figures and Your table have other arrangements, and every other page has one composition.
+- The brainstorm of your first point, an uploaded PowerPoint file kept whole and recoloured by the sliders (decision 42). Nothing of it is built. Open: whether the file itself stays the truth and only its colours are changed (the agent's advice), or it is translated into the engine's own slides; and where "everything as it is" must hold: in the downloaded file, on the engine's screen, in Madav Studio.
+- Your next points of feedback: you named this one "the first".
 - Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
