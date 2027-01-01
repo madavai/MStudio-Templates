@@ -1,10 +1,6 @@
 @AGENTS.md
 
-# (project name)
-
-> Not set up yet. Before anything else, run the skill `start-project`. It fills this file in and removes this note.
-> In the template repository itself (`madav-project-template`), do not set it up: its project files stay blank. The rulebook and the procedures are changed here, on the owner's word.
-> There, `README.md` and `docs/onboarding-kit.html` explain the template to people: a change that makes them untrue updates them, and the kit's pictures in `docs/readme/`.
+# MStudio-Templates
 
 What we build, and in which order: `docs/blueprint.md`. It says where each thing the owner says is written down.
 
@@ -20,8 +16,9 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 - A round is ten steps Done. The owner gets one list to try, and building carries on without waiting for his answer.
 - Decisions: `docs/decisions.md`, a line each; a big one has a page with its reasons in `docs/adr/`. At the end of a long discussion, write down what was agreed without being asked (the skill `record-decision`).
 - What the owner gives (screenshots, examples, files): `docs/materials/`. What is always true: `docs/blueprint.md`, chapter 3; every worker reads it.
-- Project type: (not set)
-- A part's shape: (not set)
+- Project type: product of several parts
+- Language: all product code is TypeScript, an agent's is Python. Another one only on the owner's yes: its paths then stand on this line.
+- A part's shape: `CLAUDE.md`, `package.json`, `src/`, `test/`
 - The House theme: (not taken in)
 - Screens: (not set)
 - Who reviews a pull request: the `reviewer` role
@@ -34,7 +31,8 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 
 ## Commands
 
-- Targeted checks for one change: (not set)
+- Targeted checks for one change: `npm run types`, then `node --test "<part>/test/*.test.ts"`
+- Try it: `npm start`
 - The full walk: (not set)
 - Build: (not set)
 - Publish: (not set)
@@ -49,7 +47,10 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 The layout. One line a part: its path in backticks, then what it is for. `packages/*` means every folder inside is a part.
 The shape check holds the project to it: nothing new at the top, and every part in its shape.
 
-(not set)
+- `packages/*`: one job a part, used by others only by its name, through `src/index.ts`.
+- `apps/*`: what a person or a machine runs (a page, a server, a phone app). It puts packages together.
+- Each part's own `CLAUDE.md` holds the rules for that part alone. It is read when the part is worked on.
+- `docs/reference/`: the details, one page a subject. A page is opened only when the work needs it (the skill `reference-pages`).
 
 ## Project rules
 

@@ -5,27 +5,27 @@ It says what is happening now. A rule that lasts stands in `docs/reference/` or 
 One file a build: a second build has its own, `docs/status-<build>.md`, with these same parts.
 It is for agents. The owner reads his own page, which takes "In one line" and "Waiting for the owner" from here (the skill `status-report`).
 
-- The report's link: (not set)
+- The report's link: https://claude.ai/artifact/PM16KEBJTbA8nmwcVypCdq
 
 ## In one line
 
-(what is happening now, in one or two plain sentences: it stands at the top of the owner's page)
+The project is set up as a product of several parts, and its checks pass. Nothing is built yet: the blueprint comes first.
 
 ## Which build
 
-(not named yet)
+The first version. Set up on 2027-01-01; it has no blueprint yet, so no step and no stage.
 
 ## Who coordinates
 
-(nobody yet)
+Nobody yet. A direct session set the project up and makes the blueprint with the owner.
 
 ## Merged
 
-(nothing yet: each step by its number)
+Nothing yet.
 
 ## Running
 
-(nothing yet: the step by its number, its session, branch and pull request, a line each)
+Nothing yet.
 
 ## The short list of the handover
 
@@ -33,7 +33,9 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## Waiting for the owner
 
-(nothing)
+- Your first name, for the settings of `CLAUDE.md`.
+- The blueprint: what do you want to build, and who will use it?
+- The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 
 ## Questions waiting for their step
 
