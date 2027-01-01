@@ -405,7 +405,7 @@ function company(P) {
 // ---- taking the deck out: as an HTML page, or as a presentation document
 let saver = null; if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { saver = d; }, () => {});
 async function save(filename, data, type) {
-  const tell = (t) => { $('dlsay').textContent = t; };
+  const tell = (t) => { $('dlsay').textContent = t; if (!$('info').hidden) $('info-s').textContent = t; };   // said in the open window too, which covers the head
   if (saver) { try { await saver.save({ filename, data }); tell('Saved as ' + filename + '.'); } catch (err) { tell(err && err.code === 'declined' ? 'Not saved: you said no.' : err && err.code === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser to save it.' : 'The file could not be saved here.'); } return; }
   if (window.claude && window.claude.use) { tell('Saving is not ready in this view yet. Try again in a moment.'); return; }
   const a = document.createElement('a'), url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); tell('Saved as ' + filename + '.');

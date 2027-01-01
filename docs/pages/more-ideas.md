@@ -129,7 +129,7 @@ Proposed on 1 January 2027, after editing in Madav Studio was proven and the own
 
 ### Infographics that think
 
-All seven can be tried in the mock: under Create, and under Process for the number of items. A simple rule proposes the picture; no model.
+All seven can be tried in the mock: under Create, and under Process for the number of items and for "Overview, then detail". A simple rule proposes the picture; no model.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
