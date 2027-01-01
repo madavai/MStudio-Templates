@@ -19,6 +19,7 @@ The built file is kept as the owner's artifact, named in `docs/status.md`, not i
 `node checks/play8.js <the built file> <a folder for the pictures>`. `open5.js` only opens the page in both faces; `play7.js` tries the designs; `play8.js` the fifth round's.
 `play9.cjs` presses what the sixth round added, "Infographics that think", and counts text over text: `node checks/play9.cjs <the built file> <a folder for the pictures>`.
 `play10.cjs` presses "One meaning, one colour": meanings, icon styles, divisions, a guest logo and approved pages: `node checks/play10.cjs <the built file> <a folder for the pictures>`.
+`play11.cjs` presses "In front of people": a menu page, item by item, a code to scan, a handout and words for every picture: `node checks/play11.cjs <the built file> <a folder for the pictures> [a python with cv2, which reads the codes]`.
 They need a small picture named `logo.png` in the folder for the pictures. `play6.js` also takes a third folder with the owner's example presentations, named `t01.pptx` to `t15.pptx`, which are not in this repository.
 `studio-file.cjs` and `studio-open.cjs` prove that the pages can be edited in Madav Studio: each says at its head how it is run.
 How the mock is changed and shown to the owner: `docs/reference/brainstorm-and-mock.md`.

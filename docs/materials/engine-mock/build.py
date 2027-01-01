@@ -40,6 +40,7 @@ p_pages = ''.join([
    + field('For whom', seg('whom',[('board','Board'),('customers','Customers'),('team','Team')],'For whom')) + field('How long', seg('len',[('short','Short'),('standard','Standard'),('full','Full')],'How long'))),
  card('Plus','Add a page', field('Find a page by what you want to show', inp('need','compare two offers','What you want to show'),'need') + box('needres') + '<div id="shelf" class="pane"></div>'),
  card('Activity','Health check', '<div id="health" class="pane"></div>', 'y-health'),
+ card('ListTree','A menu page', btn('menuadd','Add a menu') + note('A tile for each section: present in any order.')),
  card('SquareMenu','On every page', seg('few',[('0','More detail'),('1','Few words')],'How much writing') + toggle('pageNo','Page numbers') + toggle('footer','A company line at the foot') + toggle('secCol','A colour for each section') + toggle('where','Where we are in the deck'), 'y-every', False),
  card('Laptop','Format', picks('fmt',[('wide','Wide'),('classic','Classic'),('square','Square'),('upright','Upright'),('paper','Paper')],'Format') + note('The cover is arranged anew for a square or an upright page. The other pages are fitted, not yet rearranged.'), 'y-fmt', False),
  card('BookMarked','Your decks, and sharing', btn('savedeck','Save these pages as my deck') + box('mydecks') + btn('share','Share this family with my company') + box('shared') + note('In the mock a shared family stays on this device: nothing is sent.'), '', False),
@@ -72,7 +73,8 @@ p_coach = ''.join([
  card('Pencil','Headlines that say something', toggle('heads','Titles that say the message') + note('Each title becomes its message, and the figures get a "so what" line. Simple rules write them here; a model would write better ones.')),
  card('Globe','Any language', seg('lang',[('en','English'),('es','Espa\u00f1ol'),('de','Deutsch'),('hi','\u0939\u093f\u0928\u094d\u0926\u0940')],'Language') + note('The mock translates the page headings only. A model would translate everything and fit each page anew.'), '', False),
  card('Mic','Speaker notes and a rehearsal', btn('notes','Write my notes'), '', False),
- card('Images','One content, every form', btn('film','Play it as a film') + btn('poster','A one-page summary') + btn('social','Square posts for social media') + note('The HTML download is the web story.'), '', False),
+ card('MessagesSquare','Words for every picture', toggle('alt','Show them under each page') + note('For readers who cannot see it. Both downloads carry them, Madav Studio drops them. Simple rules write them; a model would write better ones.'), 'y-alt'),
+ card('Images','One content, every form', btn('film','Play it as a film') + btn('poster','A one-page summary') + btn('social','Square posts for social media') + btn('handout','A handout') + note('The HTML download is the web story.'), '', False),
 ])
 p_design = ''.join([
  card('Folder','Ready designs', '<div id="designs"></div>' + note('Each design is shown in your own colours. A design changes shape, look, frame, headings and format. Your colours and your pages stay.'), 'y-design'),
@@ -92,6 +94,7 @@ p_look = ''.join([
  card('Globe','Living ground', picks('pat',[('none','None'),('waves','Waves'),('dots','Dots'),('circuit','Circuit'),('map','Map lines'),('aurora','Aurora')],'Living ground') + field('Pattern', rng('patS','Faint','Strong','Pattern'),'patS') + field('Flow', rng('flow','Here','There','Flow'),'flow'), 'y-pat', False),
  card('Camera','Style from a picture', drop('sdrop','sfile','sdroptx','Choose a photo, a poster or a product shot') + note('Colours, mood and look are taken from it. It stays on your device.','stx'), '', False),
  card('RotateCw','Motion', picks('motion',[('none','None'),('rise','Rise'),('fade','Fade'),('zoom','Zoom'),('draw','Draw')],'Motion') + btn('play','Play it'), 'y-motion', False),
+ card('ListTree','Item by item', toggle('build','Build up every page') + note('Or the list button under one page. HTML: press, or the arrow keys. PowerPoint and Madav Studio: a press each, none dimmed.'), 'y-build'),
 ])
 p_brand = ''.join([
  card('FileImage','Your logo', drop('drop','logo','droptx','Choose a logo, or drop one here') + seg('as',[('1','As first colour'),('2','As second colour')],'Use a found colour as') + '<div class="at-swatches"><div id="found" role="group" aria-label="Colours found in the logo"></div></div>' + note('The picture stays on your device: only its colours are read.','foundtx') + toggle('showLogo','The logo on the cover and the closing')),
@@ -111,6 +114,7 @@ p_make = ''.join([
  card('FileDiff','Then and now', area('vs','Revenue, 95, 120&#10;Customers, 310, 340&#10;Returns, 24, 18','A name, the figure then, the figure now',4) + note('','vstx') + field('What the two are called', inp('vsl','2025, 2026','What the two sets are called'),'vsl')),
  card('Target','One big number', box('bigpick') + note('Press a figure: it gets a page of its own.')),
  card('MessageCircle','Point at it', pchips('pointers',[('growth','Growth'),('finance','Finance'),('table','Your table')],'Charts that take a callout') + note('Press any bar or point on these pages, then type your "so what".')),
+ card('Smartphone','A code to scan', inp('link','example.com','Your web address') + toggle('linkAt','On the closing page too') + '<p class="at-quiet" id="linktx" role="status"></p>', 'y-link'),
  card('SquareSplitHorizontal','Layouts', field('The timeline drawn as', seg('lt',[('0','Line'),('1','Wave')],'The timeline drawn as')) + field('The figures drawn as', seg('lf',[('0','Rings'),('1','Bars')],'The figures drawn as')), '', False),
  card('Camera','A photo that wears the colours', drop('pdrop','photo','pdroptx','Choose a photo for the profile slide') + note('It is tinted in your two colours, so any picture matches.'), '', False),
  card('Puzzle','Your own slide, from blocks', chips('blocks',[('title','Title'),('ribbons','Items'),('ring','Ring'),('cards','Cards'),('figures','Figures'),('picture','Picture'),('words','Words')]) + note('Switch blocks on in the order you want them. Add "Your own slide" to the deck to see it. Up to four besides the title.'), '', False),
@@ -189,16 +193,17 @@ fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:col
 #wall-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--grid-gap)}
 .wallpick{padding:var(--space-2)}.wallpick svg{display:block;width:100%;border-radius:var(--radius-small)}
 .win h2{font-family:var(--font-title);font-size:var(--size-heading);font-weight:var(--weight-semibold);line-height:var(--line-tight);margin:0}
+.b-off{opacity:0;visibility:hidden}.b-dim{opacity:.4}.b-on{opacity:1}figure.slide g.mv{transition:opacity .25s}@media (prefers-reduced-motion:reduce){figure.slide g.mv{transition:none}}
 .mv{transform-box:fill-box;transform-origin:center}
 .play .mv{animation:var(--an,rise) .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*110ms + 150ms)}
 .play .dr{stroke-dasharray:100;stroke-dashoffset:100;animation:draw 1.1s ease-out forwards}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}}@keyframes fade{from{opacity:0}}@keyframes zoom{from{opacity:0;transform:scale(.6)}}@keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.play .mv,.play .dr{animation:none;stroke-dashoffset:0}}
 @media (max-width:1180px){body{grid-template-columns:var(--session-panel) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#side{grid-column:1;grid-row:1;max-height:46vh}.props{grid-column:1;grid-row:2}#main{grid-column:2;grid-row:1 / 3}}
-@media (max-width:760px){html,body{height:auto}body{display:flex;flex-direction:column;height:auto;overflow:visible}#side{max-height:none}.at-side-scroll{max-height:32vh}.props{order:2;overflow:visible}#main{order:3;height:auto;overflow:visible}.scrim{align-items:flex-end;padding:0}.win{width:100%;max-height:94vh;border-radius:var(--radius) var(--radius) 0 0}.cw-main{grid-template-columns:minmax(0,1fr)}.cw-lt{border-right:0;border-bottom:1px solid var(--line)}.cw-sq{height:112px}}
+@media (max-width:760px){html,body{height:auto}body{display:flex;flex-direction:column;height:auto;overflow:visible}#side{max-height:none}.at-side-scroll{max-height:32vh}.props{order:2;overflow:visible}#main{order:3;height:auto;overflow:visible}figure.slide .at-card-head{flex-wrap:wrap}figure.slide .at-card-head h3{white-space:nowrap}figure.slide .at-card-tail{margin-left:auto}.scrim{align-items:flex-end;padding:0}.win{width:100%;max-height:94vh;border-radius:var(--radius) var(--radius) 0 0}.cw-main{grid-template-columns:minmax(0,1fr)}.cw-lt{border-right:0;border-bottom:1px solid var(--line)}.cw-sq{height:112px}}
 '''
 theme=open(T+'/components/bundle.css').read()
-IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','Pencil','Maximize2']}
+IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','ArrowLeft','Pencil','Maximize2','ListTree']}
 js='const $ = (id) => document.getElementById(id);\nconst clamp = (v, a, b) => Math.max(a, Math.min(b, v));\nconst IC = %s;\nconst FONTFACE = %s;\n' % (json.dumps(IC), json.dumps({'modern':F_TEXT,'classic':F_DISP,'madav':F_SERIF}))
 ui=open('ui.js').read(); assert ui.count('FONTCSS')>=2; ui=ui.replace('FONTCSS','FONTFACE[state.font]')
 cwjs=open('cwjs.txt').read(); q="if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return;"; assert cwjs.count(q)==1; cwjs=cwjs.replace(q,'return;')

@@ -155,6 +155,8 @@ All five can be tried in the mock: colour by meaning under Colours, the icon sty
 
 ### In front of people
 
+All five can be tried in the mock: the menu under Pages, the build-up under Look, the code under Create, the handout and the words for pictures under Coach. Rules write the notes and the sentences; Madav Studio drops the menu's jumps and the words for pictures, and keeps the build-up.
+
 | Idea | What a person does | What he sees |
 |---|---|---|
 | A menu page | Adds a page of tiles, one for each section | In Madav Studio a press on a tile jumps to that section and back: he presents in any order |

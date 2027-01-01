@@ -34,7 +34,7 @@ No worker of the plan. The coordinator puts the sixth round of ideas into the mo
 
 1. Infographics that think (seven ideas): in the mock and its artifact since 1 January 2027; checked by `play9.cjs`, the older checks, and its PowerPoint file pressed through the Studio (27 slides, all match).
 2. One meaning, one colour (five): in the mock and its artifact since 1 January 2027; checked by `play10.cjs`, the older checks, and its PowerPoint file pressed through the Studio (9 slides, all match).
-3. In front of people (five).
+3. In front of people (five): in the mock and its artifact since 1 January 2027; checked by `play11.cjs`, the older checks, and its PowerPoint file pressed through the Studio (10 slides, all match). The scan codes were read by a decoder: 24 of 24 pictures.
 4. With Madav Studio, both ways (five): shown as it would look, and said so.
 
 After each group: the mock built, its checks run (`open5.js`, `play8.js`, `studio-file.cjs`, and a new `play9` for the round), the pictures looked at, the mock's artifact updated. What is done so far stands in pull request 5's commits.
@@ -66,6 +66,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- Madav Studio drops the menu page's jumps and the words for pictures from the PowerPoint file; it keeps the build-up. The mock says so.
+- The small scan code on the closing page was not read once, with the longest address, from the PowerPoint file as LibreOffice draws it. No real phone was tried.
 - With 12 items, icons, status marks and every house rule on at once, some pages of the mock hold more than 80 things (up to 109 were measured before a mending; not measured again). The Studio then leaves things out.
 - An own logo given as SVG makes its page a picture in the PowerPoint file. A dark guest logo on a dark cover gets no light ground.
 - Editing in Madav Studio is proven for the mock's 33 pages as they stand (decision 34, `docs/pages/studio-editing.md`). Not carried yet: the mock's fonts, the ground of dots, true curves; words filled with a gradient come in one colour.

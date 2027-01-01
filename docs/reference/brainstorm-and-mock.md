@@ -60,6 +60,11 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - Divisions: three made-up examples. His own are kept on the device, and no company stands behind them.
 - A guest logo: its most used colour, moved a little lighter or darker so that it is seen. It is gone when the page is opened anew.
 - Approved pages: sample words, kept on the device when changed. Anybody can press "I am the company's owner": no sign-in stands behind it.
+- The handout: its notes are the speaker notes, by rule. It is made in the light face, as a page to print.
+- Words for every picture: a rule writes them from the page's kind and its words. Both downloads carry them; Madav Studio drops them when it takes the file in.
+- A menu's tiles are the kinds of page in the deck (Explain, Steps, Numbers), not chapters of his own. HTML and PowerPoint keep the jumps; Madav Studio drops them.
+- Item by item: in PowerPoint and Madav Studio the items come one a press, but those before are not dimmed.
+- A code to scan: real, up to 62 letters. Whether the address exists is not checked.
 - From a sketch: not there at all.
 
 ## What must never happen
