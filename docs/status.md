@@ -34,7 +34,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Running
 
-None.
+No worker of the plan. The coordinator puts "the file stays the truth" into the mock (decision 43), on the branch `claude/too-complicated`, draft pull request 8: an uploaded PowerPoint file is kept as it is, its colours are sorted into roles, the sliders recolour them, and the PowerPoint tile gives the same file back with only its colours changed. A helper inside the session builds it; the coordinator checks it, has it reviewed and merges.
 
 ## The short list of the handover
 
@@ -81,9 +81,6 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
-- The brainstorm of your first point, an uploaded PowerPoint file kept whole and recoloured by the sliders (decision 42). Nothing of it is built.
-  - Open: the file itself stays the truth and only its colours are changed (the agent's advice), or it is translated into the engine's own slides.
-  - Open: where "everything as it is" must hold: in the downloaded file, on the engine's screen, in Madav Studio.
 - Your next points of feedback: you named this one "the first".
 - Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
