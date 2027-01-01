@@ -1,7 +1,7 @@
 // Writes every page of the built mock as template files of Madav Studio ("Bring your own template" > "A template file"),
 // each thing on a page as one of the Studio's own editable kinds, and prints what could not be carried.
 // The form is the Studio's published one: its docs/data-contract.md ("Templates") and docs/canvas-contract.md.
-//   node checks/studio-file.cjs <the built mock> <a folder to write to> [units to the inch, 96: a slide of 10 inches]
+//   node checks/studio-file.cjs <the built mock> <a folder to write to> [units to the inch, 96: a slide of 10 inches] [the mock's settings to try, as JSON]
 // Nothing of the Studio is needed to run it. A mock's check, not product code.
 const { chromium } = require('playwright'); const fs = require('fs');
 
@@ -15,10 +15,10 @@ function carry(svg, U) {
   const straight = (M) => Math.abs(M.b) < 1e-6 && Math.abs(M.c) < 1e-6 && M.a > 0 && M.d > 0, scaleOf = (M) => Math.sqrt(Math.abs(M.a * M.d - M.b * M.c));
   const num = (el, k) => parseFloat(el.getAttribute(k)) || 0;
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path'); svg.appendChild(probe);
-  // a curve as short straight sides, three units long at most
-  const curve = (from, cmd) => { probe.setAttribute('d', 'M' + from[0] + ' ' + from[1] + cmd); const L = probe.getTotalLength(), n = lim(Math.ceil(L / 3), 2, 60), out = []; for (let i = 1; i <= n; i++) { const p = probe.getPointAtLength(L * i / n); out.push([p.x, p.y]); } return out; };
+  // a curve as short straight sides, two units of the slide long at most
+  const curve = (from, cmd, s) => { probe.setAttribute('d', 'M' + from[0] + ' ' + from[1] + cmd); const L = probe.getTotalLength(), n = lim(Math.ceil(L * s / 2), 6, 60), out = []; for (let i = 1; i <= n; i++) { const p = probe.getPointAtLength(L * i / n); out.push([p.x, p.y]); } return out; };
   // a path's runs: [{ pts, closed }]
-  function runs(d) {
+  function runs(d, s) {
     const out = []; let run = null, cur = [0, 0], start = [0, 0], ctl = null, last = '';
     const toks = d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/g) || []; let i = 0, cmd = '';
     const n = () => parseFloat(toks[i++]), open = () => { if (!run) { run = { pts: [cur.slice()], closed: false }; out.push(run); } };
@@ -38,7 +38,7 @@ function carry(svg, U) {
         else if (C === 'T') { const c1 = ctl && /[QT]/.test(last) ? [2 * cur[0] - ctl[0], 2 * cur[1] - ctl[1]] : cur; a = [c1[0], c1[1], ox + n(), oy + n()]; }
         else if (C === 'A') a = [n(), n(), n(), n(), n(), ox + n(), oy + n()];
         else { note('a path the check cannot read'); return out; }
-        const abs = C === 'S' ? 'C' : C === 'T' ? 'Q' : C; curve(cur, abs + a.join(' ')).forEach((p) => run.pts.push(p));
+        const abs = C === 'S' ? 'C' : C === 'T' ? 'Q' : C; curve(cur, abs + a.join(' '), s).forEach((p) => run.pts.push(p));
         ctl = abs === 'A' ? null : [a[a.length - 4], a[a.length - 3]]; cur = [a[a.length - 2], a[a.length - 1]];
       }
       last = C;
@@ -73,6 +73,7 @@ function carry(svg, U) {
     if (rs.length === 1 && rs[0].pts.length === 2 && !rs[0].closed) { const [a, b] = rs[0].pts, o = { k: 'shape', p: 'line', x: r2(x0 / U), y: r2(y0 / U), w: r2(w / U), h: r2(h / U), f }; if ((b[0] - a[0]) * (b[1] - a[1]) < 0) o.fv = 1; return put(o); }
     const least = 0.05 * U; if (w < least) { x0 -= (least - w) / 2; w = least; } if (h < least) { y0 -= (least - h) / 2; h = least; }
     if (all.length > 4000 || rs.length > 256) note('a form of more than 4000 points');
+    rs.forEach((r) => { if (r.pts.length === 2) r.pts.splice(1, 0, [(r.pts[0][0] + r.pts[1][0]) / 2, (r.pts[0][1] + r.pts[1][1]) / 2]); });
     const o = { k: 'shape', p: 'free', x: r2(x0 / U), y: r2(y0 / U), w: r2(w / U), h: r2(h / U), f, fp: rs.map((r) => [].concat(...r.pts.map((p) => [Math.round((p[0] - x0) / w * 100000), Math.round((p[1] - y0) / h * 100000)]))) };
     if (rs.some((r) => !r.closed)) o.fq = rs.map((r) => (r.closed ? 0 : [1]));
     put(o);
@@ -89,20 +90,24 @@ function carry(svg, U) {
   function shape(el, M, op, cs) {
     const t = el.tagName, s = scaleOf(M), fo = parseFloat(cs.fillOpacity), so = parseFloat(cs.strokeOpacity), sw = parseFloat(cs.strokeWidth) * s * PT, hasLine = cs.stroke !== 'none' && sw > 0;
     const d = dOf(el), ring = /^M\s*(-?[\d.]+)[ ,](-?[\d.]+)a([\d.]+) ([\d.]+) 0 1 1 (-?[\d.]+) 0a[\d.]+ [\d.]+ 0 1 1 -?[\d.]+ 0Z$/i.exec(t === 'path' ? d.trim() : '');
-    let box = null, p = '', av = null;
-    if (straight(M)) {
+    let box = null, p = '', av = null, part = 1, dashed = false;
+    if (hasLine && cs.strokeDasharray !== 'none') { const da = cs.strokeDasharray.match(/[\d.]+/g).map(Number), total = el.getTotalLength(), unit = el.hasAttribute('pathLength') ? total / num(el, 'pathLength') : 1;
+      if (da.length === 2 && da[1] * unit >= total * 0.98) part = Math.min(1, da[0] * unit / total); else dashed = true; }
+    const cutAt = (r) => { if (part >= 1) return r; let L = 0; const P = r.closed ? r.pts.concat([r.pts[0]]) : r.pts, seg = P.map((q, i) => (i ? Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0)); seg.forEach((v) => { L += v; });
+      const out = [P[0]]; let go = L * part; for (let i = 1; i < P.length && go > 0; i++) { if (seg[i] <= go) out.push(P[i]); else out.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * go / seg[i], P[i - 1][1] + (P[i][1] - P[i - 1][1]) * go / seg[i]]); go -= seg[i]; } return { pts: out, closed: false }; };
+    if (straight(M) && part >= 1) {
       if (t === 'rect') { const w = num(el, 'width'), h = num(el, 'height'), rx = Math.min(num(el, 'rx') || num(el, 'ry'), w / 2, h / 2); box = [num(el, 'x'), num(el, 'y'), w, h]; p = rx > 0.2 ? 'roundRect' : 'rect'; if (rx > 0.2) av = { adj: Math.round(rx / Math.min(w, h) * 100000) }; }
       else if (t === 'circle' || t === 'ellipse') { const rx = num(el, t === 'circle' ? 'r' : 'rx'), ry = num(el, t === 'circle' ? 'r' : 'ry'); box = [num(el, 'cx') - rx, num(el, 'cy') - ry, 2 * rx, 2 * ry]; p = 'ellipse'; }
       else if (ring) { box = [+ring[1], +ring[2] - +ring[4], 2 * +ring[3], 2 * +ring[4]]; p = 'ellipse'; }
     }
-    const rs = () => runs(d).map((r) => ({ pts: r.pts.map((q) => at(M, q[0], q[1])), closed: r.closed }));
+    const rs = () => runs(d, s).map(cutAt).filter((r) => r.pts.length > 1).map((r) => ({ pts: r.pts.map((q) => at(M, q[0], q[1])), closed: r.closed }));
     const bw = box ? box[2] * M.a : 0, bh = box ? box[3] * M.d : 0;
     let all = null; const size = () => { if (box) return [bw, bh]; all = all || rs(); const q = [].concat(...all.map((r) => r.pts)), xs = q.map((v) => v[0]), ys = q.map((v) => v[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
     const [w, h] = size(), fp = cs.fill === 'none' ? null : paint(cs.fill, fo * op, w, h), lp = hasLine ? paint(cs.stroke, so * op, w, h) : null;
     if (!fp && !lp) return;
     const wide = lp && sw > 12, f = { ln: 'none' };
     if (fp) fill(f, fp); else f.fill = 'none';
-    if (lp && !wide) { f.ln = lp.c; f.lw = lim(r2(sw), 0.25, 12); const lt = Math.round(100 - (lp.gs ? 1 : lp.a) * 100); if (lt >= 1) f.lt = lim(lt, 1, 95); if (lp.gs && lp.gs.length >= 2) { f.lgs = lp.gs; if (lp.grad === 'lin') f.lga = lp.ga; } if (cs.strokeLinecap === 'round') f.cap = 'rnd'; if (cs.strokeDasharray !== 'none' && !el.hasAttribute('pathLength')) f.ld = 'dash'; }
+    if (lp && !wide) { f.ln = lp.c; f.lw = lim(r2(sw), 0.25, 12); const lt = Math.round(100 - (lp.gs ? 1 : lp.a) * 100); if (lt >= 1) { if (fp) f.lt = lim(lt, 1, 95); else f.op = Math.max(1, 100 - lt); } if (lp.gs && lp.gs.length >= 2) { f.lgs = lp.gs; if (lp.grad === 'lin') f.lga = lp.ga; } if (cs.strokeLinecap === 'round') f.cap = 'rnd'; if (dashed) f.ld = 'dash'; }
     if (fp || (lp && !wide)) {
       if (box) { const o = { k: 'shape', p, x: r2((M.a * box[0] + M.e) / U), y: r2((M.d * box[1] + M.f) / U), w: r2(bw / U), h: r2(bh / U), f }; if (av) o.av = av; put(o); }
       else { all = all || rs(); let q = all; if (fp) q = q.map((r) => ({ pts: r.pts, closed: true })); if (q.length) free(q, f); }
@@ -113,7 +118,7 @@ function carry(svg, U) {
     const t = el.textContent.replace(/\s+/g, ' ').trim(); if (!t) return;
     if (el.querySelector('tspan[x],tspan[dy],textPath')) note('words on several lines or on a curve');
     const s = scaleOf(M), fs = parseFloat(cs.fontSize), p0 = el.getStartPositionOfChar(0), len = el.getComputedTextLength(), slack = len * 0.12 + 6, an = cs.textAnchor;
-    const c = rgb(cs.fill); if (!c) { note('words filled with a gradient'); return; }
+    let c = rgb(cs.fill); if (!c) { const g = paint(cs.fill, 1, 1, 1); if (!g) return; note('words filled with a gradient, carried in its first colour'); c = { c: g.c, a: 1 }; }
     const x = an === 'middle' ? p0.x - slack / 2 : an === 'end' ? p0.x - slack : p0.x, y = p0.y - fs, w = len + slack, h = fs * 1.3, mid = at(M, x + w / 2, y + h / 2), rot = (Math.atan2(M.b, M.a) * 180 / Math.PI + 360) % 360;
     const f = { font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().slice(0, 60), pt: lim(r1(fs * s * PT), 3, 96), c: c.c, al: an === 'middle' ? 'center' : an === 'end' ? 'right' : 'left', an: 'm', fit: 'none', wrap: 'none', ins: [0, 0, 0, 0] };
     const fw = lim(Math.round(parseFloat(cs.fontWeight) / 100) * 100, 300, 700); if (fw !== 400) f.fw = fw; if (parseFloat(cs.fontWeight) < 300) note('words lighter than the lightest weight (300)');
@@ -138,10 +143,10 @@ function carry(svg, U) {
 }
 
 (async () => {
-  const [mock, out, unit] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
+  const [mock, out, unit, state] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await p.goto('file://' + mock); await p.waitForTimeout(900);
-  const keys = await p.evaluate(() => { setPages(PAGES.map((x) => x[0]).join(',')); return PAGES.map((x) => x[0]); });
+  const keys = await p.evaluate((st) => { setPages(PAGES.map((x) => x[0]).join(','), st); return PAGES.map((x) => x[0]); }, state ? JSON.parse(state) : null);
   await p.waitForTimeout(2500);
   const pages = await p.evaluate(([fn, U]) => { const carry = new Function('return ' + fn)();
     return [...document.querySelectorAll('figure.slide:not([hidden])')].map((f) => { const svg = f.querySelector('svg[role="img"]'); return Object.assign({ key: f.dataset.k, name: svg.getAttribute('aria-label') || f.dataset.k }, carry(svg, U)); }); }, [carry.toString(), +unit || 96]);

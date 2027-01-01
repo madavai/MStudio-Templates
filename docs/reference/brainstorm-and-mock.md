@@ -27,6 +27,17 @@ The session that talks with the owner changes the mock itself, a coordinator too
 6. Send the built file to the owner's artifact, slug `56b0a2f2-e0f3-4263-b86e-73dba733584e`, as `index.html`. Its capability `downloads` is declared.
 7. Then the papers: his words and the ideas written down, `node tools/report.mjs`, the gate, a commit, a push, and the status page sent to its artifact, slug `b4f3fb7d-a2c2-4480-a4a8-15127d8512fc`.
 
+## The proof of editing in Madav Studio
+
+Decision 26 says every page can be edited in Madav Studio. Two checks of the mock prove it for the pages as they are, and are run again when the mock's drawing changes.
+
+1. Add the repository `DTCKit/dtckit`, to read, and build its page: `python3 -m engine build --test` there writes `.test/index.html`.
+2. `node checks/studio-file.cjs <the built mock> <a folder>` writes every page as template files in the form the Studio publishes (`docs/data-contract.md`, "Templates", and `docs/canvas-contract.md` there), and prints what it could not carry.
+3. `node checks/studio-open.cjs <.test/index.html> <a template file> <pages.json> <a folder>` brings a file in as a person does, counts the things to choose on each slide and changes three.
+4. Look at the pictures it writes beside the mock's. What was found and what is left: `docs/pages/studio-editing.md`.
+
+What holds for the engine from it: the Studio's slide is 10 inches wide, a slide takes 80 things and a template 30 slides, so a ground is written as one thing.
+
 ## Where simple rules stand in
 
 These need a model or a service, which a mock has not. Each says so on the page, and each is named to the owner when it is shown.

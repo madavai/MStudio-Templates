@@ -9,7 +9,8 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far. The owner chose to prove editing in Madav Studio before more ideas; the proof is under way. A coordinator took over from the session that set the project up on 1 January 2027.
+The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far.
+The owner chose to prove editing in Madav Studio before more ideas: it is proven for the mock's pages, with the limits on the page "Can a page of the engine be edited in Madav Studio?". A coordinator took over from the session that set the project up on 1 January 2027.
 
 ## Which build
 
@@ -27,12 +28,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Running
 
-No worker. The coordinator itself runs the proof that a page can be edited in Madav Studio (the owner, 1 January 2027: "Prove Studio editing"), on the branch `claude/prove-studio-editing`. It is a check of the mock, not product code.
-
-- `docs/materials/engine-mock/checks/studio-file.cjs` writes every page of the built mock as template files of Madav Studio, in the form its own pages publish (`docs/data-contract.md`, "Templates", and `docs/canvas-contract.md` there).
-- Found so far, in a local copy of the Studio built with `python3 -m engine build --test`, nothing changed there: all 33 pages carry as shapes, free forms and texts, 63 objects at most on a page (the limit is 80); the Studio takes the file under New presentation > Bring your own template > A template file, makes 30 slides "exactly as designed", and on its editing screen a click chooses a single thing with its Fill, Border and Points. The Studio's slide is 10 inches wide (96 units of the mock to the inch); a template holds 30 slides, so 33 pages are two files.
-- Still to do: press through the pages and change a fill, words and a place; look at every page beside the mock's; write the limits down (the mock's font and its lightest weight, words filled with a gradient, curves as short straight sides); a page for the owner in `docs/pages/`; a pull request.
-- The checkouts are outside this repository: `/home/user/dtckit` and `/home/user/madavai/madav-house-theme`. The locks went off when they were added; the set-up was run again.
+None.
 
 ## The short list of the handover
 
@@ -60,7 +56,9 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
-- Not proven: that every page can be edited in Madav Studio (decision 26). The mock writes no Studio template file.
+- Editing in Madav Studio is proven for the mock's 33 pages as they stand (decision 34, `docs/pages/studio-editing.md`). Not carried yet: the mock's fonts, the glow, the ground of dots, true curves; words filled with a gradient come in one colour.
+- A ground pattern drawn from many lines puts a page over the Studio's 80 things: the engine must write a ground as one thing.
+- The mock itself still writes no Studio template file: the check `studio-file.cjs` does, from the built mock.
 - Not tried: the mock's downloads inside the Claude app, where each save is confirmed, and its microphone.
 - The reader of uploaded files does not carry over shadows, glows, 3D, charts, tables, animation, drawings of the slide master, or a font the device lacks.
 - Only the cover is arranged anew for a square or an upright page; the other pages are fitted.
@@ -69,6 +67,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
+- What the proof of editing found, to read: the page "Can a page of the engine be edited in Madav Studio?" on your status page. You can bring the file `engine-mock-1.json` into Madav Studio yourself.
+- Whether the mock gets a button that downloads a page as a Studio template file, now that it is proven.
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
 - "Start creating", when the brainstorm has arrived: then the blueprint is drafted from the final version for you to approve (decision 23).
 - Still open from before: how many company colours a person can set, two or up to five; an open page or a sign-in for customers, and where the engine runs; the font on the slides.

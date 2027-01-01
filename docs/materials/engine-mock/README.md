@@ -17,5 +17,6 @@ The built file is kept as the owner's artifact, named in `docs/status.md`, not i
 `checks/` holds the scripts that press the mock's controls in a browser and write pictures to look at:
 `node checks/play8.js <the built file> <a folder for the pictures>`. `open5.js` only opens the page in both faces; `play7.js` tries the designs; `play8.js` the newest round.
 They need a small picture named `logo.png` in the folder for the pictures. `play6.js` also takes a third folder with the owner's example presentations, named `t01.pptx` to `t15.pptx`, which are not in this repository.
+`studio-file.cjs` and `studio-open.cjs` prove that the pages can be edited in Madav Studio: each says at its head how it is run.
 How the mock is changed and shown to the owner: `docs/reference/brainstorm-and-mock.md`.
 
