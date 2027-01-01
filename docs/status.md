@@ -36,6 +36,7 @@ None.
 
 Handed over by `session_01AxkzwaSso3Sp1GjRj23BsH`. What this page held before: `docs/history/handover-first-version-2027-01-01.md`.
 
+- On 1 January 2027, after the PowerPoint download, he asked for more ideas ("More ideas"): a sixth round of 22 stands on `docs/pages/more-ideas.md`, as notes.
 - Where the owner stands: he asks for ideas, has each one put into the mock, and tries it. The last round put in twenty-two ideas and one press for a light or a dark presentation (decision 30 and decision 31). He has not answered yet what he thinks of them.
 - The agent's advice, not answered yet: before more ideas, prove that a page can be edited in Madav Studio, by writing a real template file from the mock and opening it in a local copy of the Studio, changing nothing there.
 - Every idea stands on the page `docs/pages/more-ideas.md`, in five rounds. His own words stand in `docs/decisions.md`, 1 to 31.
@@ -70,6 +71,7 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
+- Which ideas of the sixth round go into the mock: the page "More ideas for the engine", its last part. None is in the mock yet.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V

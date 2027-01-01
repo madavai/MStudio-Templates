@@ -123,3 +123,49 @@ Proposed on 1 January 2027, when the owner asked for ideas without limit. All of
 | Find any slide he ever made | Types what he remembers | The page, from any old deck, ready to use again |
 | Seasons and events | Opens the engine | New design packs for the season, a fair or a year's end |
 
+## A sixth round: pictures that think, and a way back from Madav Studio
+
+Proposed on 1 January 2027, after editing in Madav Studio was proven and the owner asked for more ideas. Notes only: none is in the mock or in the plan yet. Where an idea needs a model or a service, the row says so.
+
+### Infographics that think
+
+| Idea | What a person does | What he sees |
+|---|---|---|
+| Numbers pick their picture | Types his numbers | The engine proposes the picture that fits them: shares as a ring, a trend as a line, a ranking as bars, with one line that says why |
+| Any number of items | Changes the count from 2 to 12 | The same page re-arranges itself: one row, two rows, a grid or a wheel, never a crowded page |
+| Then and now | Gives last year's and this year's figures | One page with both, and the change drawn: arrows, plus and minus, what grew most |
+| Overview, then detail | Presses "zoom" on a process or a map | One page shows the whole, and the next pages each enlarge one part, in the same picture |
+| One big number | Picks a named figure | A page that is only that number, its label and its change, for the moment that must land |
+| Point at it | Presses a point on a chart | A callout there with the "so what", and the rest of the chart steps back |
+| Words that always fit | Types as much as he likes | The words shrink, wrap or move to a second page by rule; no text ever leaves its shape |
+
+### One meaning, one colour
+
+| Idea | What a person does | What he sees |
+|---|---|---|
+| Colour by meaning | Says once that revenue is violet and cost is teal | Every chart, icon and figure in the deck keeps that meaning, with one legend |
+| One icon style | Chooses line, solid or two-tone | Every icon of the deck changes together |
+| Sub-brands | A company keeps a colour set for each division | One press switches the whole deck to that division, same design |
+| A guest logo | Adds a customer's logo for one deck | The logo stands beside his own, and one accent colour is taken from it, for that deck only |
+| Approved pages | A company locks pages such as "About us" and the legal line | People add them as they are; nobody rewrites them |
+
+### In front of people
+
+| Idea | What a person does | What he sees |
+|---|---|---|
+| A menu page | Adds a page of tiles, one for each section | In Madav Studio a press on a tile jumps to that section and back: he presents in any order |
+| Item by item | Switches "build up" on for a page | In Madav Studio the items appear one at a time as he presses, each lit while he speaks about it |
+| A code to scan | Types a web address | A page with a scan code drawn in the design's colours, and the address in words |
+| A handout | Presses once | Each page with its notes beside it, on paper pages, for those who read afterwards |
+| Words for every picture | Nothing (a model writes better ones) | Each picture carries a sentence that says what it shows, for readers who cannot see it |
+
+### With Madav Studio, both ways
+
+| Idea | What a person does | What he sees |
+|---|---|---|
+| Back from the Studio | Brings a deck he changed in Madav Studio back into the engine | His changed words and places are kept, and he recolours or restyles it again |
+| A new dress for an old deck | Chooses a deck he already has in Madav Studio and a design of the engine | The same words and figures in the new design; nothing retyped |
+| Places to type | Nothing | In Madav Studio every bracket text is a place that says what to write; a click on it starts typing over it |
+| Figures from a dashboard | Links a ring or a bar to a figure of one of his Madav Studio dashboards | The page shows today's figure whenever it is opened |
+| Versions | Nothing | Every saved state of a deck in a row, two of them side by side, and a press that goes back |
+
