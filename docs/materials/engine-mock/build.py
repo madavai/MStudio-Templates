@@ -55,6 +55,7 @@ p_proc = ''.join([
 ])
 p_col = ''.join([
  card('Target','Your two colours', '<p class="at-quiet" id="locked" hidden>The colours are locked by the company. Shape, look and layout stay free.</p><fieldset id="colfs">' + colour(1,'First') + colour(2,'Second') + field('Goes with your first colour','<div class="at-swatches"><div id="combos" role="group" aria-label="Combinations"></div></div>') + '</fieldset>', 'y-colours'),
+ card('BookMarked','Colour by meaning', '<div id="means" class="pane"></div>' + btn('meanex','Try it with three figures') + note('','meantx'), 'y-mean'),
  card('Sun','Mood', field('Dark to light', rng('light','Dark','Light','Mood: dark to light'),'light') + btn('twin','Show the light twin') + field('Calm to vivid','<div class="bar" id="vbar"></div>'+rng('vivid','Calm','Vivid','Mood: calm to vivid'),'vivid'), 'y-mood'),
  card('CircleCheck','Readability', '<div class="line" id="guard" role="status"></div>' + toggle('cb','See it as a colour-blind reader'), 'y-read'),
 ])
@@ -87,12 +88,16 @@ p_look = ''.join([
  card('Sparkles','Mood words', picks('moodw',[('calm','Calm'),('bold','Bold'),('tech','Tech'),('luxury','Luxury'),('playful','Playful')],'Mood words') + note('One word sets colours, look, shape, depth and ground at once.')),
  card('Puzzle','Shape family', picks('shape',[('ribbon','Ribbon'),('sharp','Sharp'),('round','Round'),('circle','Circle'),('hex','Hexagon'),('blob','Blob')],'Shape family'), 'y-shape'),
  card('Wrench','Gradient look', picks('look',[('soft','Soft'),('bold','Bold'),('glass','Glass'),('neon','Neon')],'Gradient look') + field('Depth', rng('depth','Flat','Deep','Depth'),'depth'), 'y-look'),
+ card('Images','Icons', picks('icon',[('line','Line'),('solid','Solid'),('two','Two-tone')],'The style of every icon') + btn('iconon','Put icons on my items'), 'y-icon'),
  card('Globe','Living ground', picks('pat',[('none','None'),('waves','Waves'),('dots','Dots'),('circuit','Circuit'),('map','Map lines'),('aurora','Aurora')],'Living ground') + field('Pattern', rng('patS','Faint','Strong','Pattern'),'patS') + field('Flow', rng('flow','Here','There','Flow'),'flow'), 'y-pat', False),
  card('Camera','Style from a picture', drop('sdrop','sfile','sdroptx','Choose a photo, a poster or a product shot') + note('Colours, mood and look are taken from it. It stays on your device.','stx'), '', False),
  card('RotateCw','Motion', picks('motion',[('none','None'),('rise','Rise'),('fade','Fade'),('zoom','Zoom'),('draw','Draw')],'Motion') + btn('play','Play it'), 'y-motion', False),
 ])
 p_brand = ''.join([
  card('FileImage','Your logo', drop('drop','logo','droptx','Choose a logo, or drop one here') + seg('as',[('1','As first colour'),('2','As second colour')],'Use a found colour as') + '<div class="at-swatches"><div id="found" role="group" aria-label="Colours found in the logo"></div></div>' + note('The picture stays on your device: only its colours are read.','foundtx') + toggle('showLogo','The logo on the cover and the closing')),
+ card('Plus','A guest logo', drop('gdrop','guest','gdroptx','Choose the customer\u2019s logo, or drop one here') + '<div id="gfoundf">' + field('The colour taken from it', '<div class="at-swatches"><div id="gfound" role="group" aria-label="Colours found in the guest logo"></div></div>') + '</div>' + note('','gtx') + btn('goff','Take it off'), 'y-guest'),
+ card('GitBranch','Divisions', box('divs') + btn('divoff','Back to the company') + '<div class="line" id="divsaver">'+inp('divname','A name for this division','A name for this division')+btn('divsave','Save')+'</div>' + note('','divtx'), 'y-div'),
+ card('ClipboardCheck','Approved pages', picks('apprs',[('about','About us'),('values','Values'),('legal','Legal line')],'Approved pages') + field('<span id="apprl"></span>', area('apprw','','The words of the approved page',7),'apprw') + '<p class="at-quiet" id="apprtx" role="status"></p>' + btn('apprback','Back to the sample words') + toggle('owner','I am the company\u2019s owner') + note('The first line is the heading. No sign-in stands behind the switch in the mock; changed words stay on this device.'), 'y-appr'),
  card('Settings','House rules', field('The logo on every page', seg('logoAt',[('none','None'),('tl','Top left'),('tr','Top right'),('br','Foot')],'The logo on every page')) + field('The font of the slides', seg('font',[('modern','Modern'),('classic','Classic'),('madav','Madav')],'The font of the slides')) + toggle('margin','Wide margins') + toggle('brandLock','Lock the colours for everybody')
    + note('A company sets these once. Its people then change pages, shape and look, never the rules.'), 'y-rules'),
  card('BookMarked','Company library', note('','libtx'), '', False),
@@ -170,10 +175,11 @@ input[type=range].plain{width:100%;margin:0;accent-color:var(--accent);cursor:po
 .drop{display:flex;align-items:center;justify-content:center;min-height:calc(var(--control) * 2);padding:var(--space-3);border:1px dashed var(--line-strong);border-radius:var(--radius);color:var(--text-2);cursor:pointer;text-align:center}
 .drop:hover,.drop.over{background:var(--accent-tint);color:var(--text)}
 .chip-go{all:unset;cursor:pointer}.dab{display:inline-block;width:var(--space-5);height:var(--space-3);border-radius:var(--radius-small)}
+#icon,#apprs{grid-template-columns:repeat(3,minmax(0,1fr))}#means .line{gap:var(--space-1)}#means .line:first-child{min-height:var(--icon-box)}.meanname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#apprtx:empty{display:none}
 .icon-btn.down svg{transform:rotate(180deg)}
 .codev{font-family:var(--font-code);font-size:var(--size-small);color:var(--text-2)}
 fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}fieldset:disabled{opacity:var(--faded)}
-#combos,#found{display:flex;flex-wrap:wrap;gap:var(--space-2)}.at-swatch>i{display:block;width:100%;height:100%}
+#combos,#found,#gfound{display:flex;flex-wrap:wrap;gap:var(--space-2)}.at-swatch>i{display:block;width:100%;height:100%}
 #propose .fitpick,#propose2 .fitpick{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);align-items:start}.fitpick p{margin:0}#propose2{display:block}
 #designs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}.dpick{padding:var(--space-1);display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--size-small);color:var(--text-2);text-align:left}.dpick svg{display:block;width:100%;border-radius:var(--radius-small)}.dpick span{padding:0 var(--space-1) var(--space-1)}
 #gallery{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}#icgrid{display:flex;flex-wrap:wrap;gap:var(--space-1)}

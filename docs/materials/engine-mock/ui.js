@@ -1,6 +1,8 @@
+// an icon for the page's own controls, in one of the three styles
+const iconSvg = (k, style) => '<svg viewBox="0 0 24 24" class="at-ic" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconMarks(k, style, 'currentColor', 'var(--panel)') + '</svg>';
 // ---- painting: the controls stay in place, only what they show changes
 const holders = {}, TABS = ['start', 'design', 'pages', 'proc', 'col', 'look', 'brand', 'make', 'coach'];
-const SEGS = ['look', 'count', 'many', 'as', 'shape', 'pat', 'lp', 'lt', 'lf', 'motion', 'few', 'fmt', 'logoAt', 'font', 'weight', 'frame', 'headS', 'scope', 'lang', 'pic', 'sched'];
+const SEGS = ['look', 'count', 'many', 'as', 'shape', 'pat', 'lp', 'lt', 'lf', 'motion', 'few', 'fmt', 'logoAt', 'font', 'weight', 'frame', 'headS', 'scope', 'lang', 'pic', 'sched', 'icon'];
 const TOGS = ['kCol', 'kLook', 'kShape', 'kLay', 'showLogo', 'brandLock', 'pageNo', 'footer', 'secCol', 'where', 'cb', 'margin', 'heads', 'zoomP', 'zoomM', 'tso'];
 const POINTS = { growth: 'point', finance: 'bar', table: 'bar or point' };   // the charts that take a callout
 const ZOOM = { process: 'zoomP', map: 'zoomM' };
@@ -41,6 +43,7 @@ function makeHolder(k, name, up) {
     + (LAYS[k] ? '<button type="button" class="icon-btn" data-lay="' + LAYS[k] + '" title="Another layout" aria-label="Another layout of ' + name + '">' + IC.RotateCw + '</button>' : '')
     + '<button type="button" class="icon-btn" data-sel="' + k + '" title="Change this page only" aria-label="Change ' + name + ' only">' + IC.Pencil + '</button><button type="button" class="icon-btn" data-rm="' + k + '" title="Take out of the deck" aria-label="Take ' + name + ' out of the deck">' + IC.X + '</button></div></div>'
     + (POINTS[k] ? '<p class="at-quiet" data-callhint="' + k + '">Press a ' + POINTS[k] + ' to point at it.</p><div class="line" data-callrow="' + k + '" hidden><input class="at-box at-input grow" type="text" data-callt="' + k + '" placeholder="So what?" aria-label="What the callout says" autocomplete="off"><button type="button" class="icon-btn" data-calloff="' + k + '" title="Take the callout away" aria-label="Take the callout away">' + IC.X + '</button></div>' : '');
+  if (isAppr(k)) f.insertAdjacentHTML('beforeend', '<p class="at-quiet" data-appr="' + k + '" role="status" hidden></p>');
   $('slides').appendChild(f); holders[k] = f; return f;
 }
 function build() { PAGES.forEach(([k, name]) => makeHolder(k, name)); }
@@ -97,6 +100,7 @@ function paint() {
         + (pg[2] ? pg[1] : '<g transform="translate(' + tx + ' ' + ty + ') scale(' + k0 + ')">' + Sk.deco + (sc < 1 ? '<g transform="translate(' + 480 * (1 - sc) + ' ' + 270 * (1 - sc) + ') scale(' + sc + ')">' + pg[1] + '</g>' : pg[1]) + '</g>') + dress(P, k, i, chosen, secs, secIts, W, H); }
     objs[k] = pg ? svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,text,image,line').length - 1 : 0;
     h.querySelector('.at-card-says').textContent = (i + 1) + ' of ' + chosen.length + ' \u00b7 ' + (pg ? pg[0] + ' \u00b7 ' + objs[k] + ' objects' : 'From your file');
+    const ah = h.querySelector('[data-appr]'); if (ah) { const own = !!state.owner; if (own) ah.textContent = 'Its words: Brand, Approved pages.'; if (own || ah.dataset.said !== '1') ah.hidden = !own; if (own) ah.dataset.said = ''; }
     const zb = h.querySelector('[data-zoom]'); if (zb && ZOOM[k]) press(zb, state[ZOOM[k]]);
     if (POINTS[k]) { const c = state.call[k], at = (k === 'table' && [0, 4].indexOf(state.tv) < 0), row = h.querySelector('[data-callrow]'), hint = h.querySelector('[data-callhint]'), on = !!c && !at && !!svg.querySelector('[data-point="' + k + ':' + c.i + '"]'), inp = h.querySelector('[data-callt]'); row.hidden = !on; hint.hidden = on || at; if (on && document.activeElement !== inp) inp.value = c.t; } });
   $('empty').hidden = chosen.length > 0; $('slides').classList.toggle('cb', !!state.cb);
@@ -151,7 +155,7 @@ function paint() {
     'y-motion': state.motion[0].toUpperCase() + state.motion.slice(1), 'y-every': state.few ? 'Few words' : 'More detail', 'y-rules': state.logoAt === 'none' ? 'No logo place' : 'Logo on every page', 'y-read': g.tone === 'ok' ? 'Good' : 'Look', 'y-design': now ? now.name : 'Your own', 'y-scope': paged() ? PAGE[state.sel] : 'All pages', 'y-score': String(score) };
   says['y-zoom'] = state.zoomP || state.zoomM ? 'On' : 'Off'; says['y-count'] = n + (n === 2 || n <= 6 ? ' in one row' : ' in rows');
   Object.keys(says).forEach((id) => { $(id).textContent = says[id]; });
-  thinking(S);
+  thinking(S); company(P);
   wearUpload(P);
 }
 function set(part0) { const part = Object.assign({}, part0);
@@ -183,6 +187,7 @@ function pageClick(e) {
   if (zoom) { set({ [zoom.dataset.zoom]: state[zoom.dataset.zoom] ? 0 : 1 }); return; }
   if (off) { pointAt(off.dataset.calloff, -1); return; }
   if (pt) { const q = pt.dataset.point.split(':'), c = state.call[q[0]]; pointAt(q[0], c && c.i === +q[1] ? -1 : +q[1]); return; }
+  if (sel && locked(sel.dataset.sel)) { approvedSays(sel.dataset.sel); return; }
   if (sel) { const k = sel.dataset.sel, on = state.sel !== k; set({ sel: on ? k : '', scope: on ? 'page' : 'all', tab: 'design' }); }
   else if (lay) { const k = lay.dataset.lay; set({ [k]: (state[k] + 1) % LMAX[k] }); }
   else if (rm) setPages(deckOf().filter((x) => x !== rm.dataset.rm).join(','));
@@ -202,7 +207,7 @@ $('clearover').addEventListener('click', () => { const o = Object.assign({}, sta
 listPress('mine', () => mine, (d) => { const q = Object.assign({}, d); delete q.name; set(q); }, (i) => mine.splice(i, 1));
 // a page found by what a person wants to show
 const NEED = { plain: 'plain empty blank free own words write text notes', cover: 'start open title begin', closing: 'end close thanks contact', agenda: 'agenda contents overview topics', statement: 'quote message vision statement belief', process: 'steps how process flow method way', timeline: 'when history dates milestones time past',
-  tabs: 'detail explain each step deep', next: 'actions next todo tasks follow plan', supply: 'supply chain logistics delivery source stock', figures: 'numbers figures results percent share', compare: 'compare versus options offers choose two against', table: 'table list rows data ranking', big: 'one big number single figure moment', then: 'then now before after change last year this compare',
+  tabs: 'detail explain each step deep', next: 'actions next todo tasks follow plan', supply: 'supply chain logistics delivery source stock', about: 'about us company who we are approved', values: 'values principles culture stand for approved', legal: 'legal disclaimer copyright imprint notice approved', figures: 'numbers figures results percent share', compare: 'compare versus options offers choose two against', table: 'table list rows data ranking', big: 'one big number single figure moment', then: 'then now before after change last year this compare',
   metrics: 'kpi metrics dashboard performance numbers', finance: 'money budget cost profit finance bridge revenue', growth: 'growth trend rise trajectory future forecast', sales: 'sales funnel pipeline leads customers win', matrix: 'priorities two axes matrix effort impact',
   swot: 'strengths weaknesses opportunities threats position', pyramid: 'levels hierarchy priority layers foundation', flywheel: 'loop cycle momentum repeat flywheel', journey: 'customer journey experience feel stages', lanes: 'who does what responsibilities roles teams lanes',
   tree: 'decision choices if yes no decide', org: 'people team organisation organization who leads structure', roadmap: 'plan quarters roadmap year schedule', profile: 'person profile speaker cv about', team: 'team people members faces', questions: 'questions answers discuss', divider: 'section part chapter break' };
@@ -261,7 +266,7 @@ function thinking(S) {
   const F = S.fits, title = { 'as it is': 'fits as it is', smaller: 'made smaller', 'two lines': 'on two lines', 'cut short': 'cut short, the last resort' }[F.title];
   $('fittx').innerHTML = state.title ? '<span class="at-chip">Title \u00b7 ' + title + '</span>' + (F.points ? '<span class="at-chip">' + F.points + (F.points === 1 ? ' point' : ' points') + ' \u00b7 ' + (F.agenda > 1 ? 'goes on over ' + F.agenda + ' agenda pages' : 'one agenda page') + '</span>' : '') : '';
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure.forget(); thought = ''; if (holders.cover) paint(); });
+if (document.fonts && document.fonts.ready) { const anew = () => { measure.forget(); thought = ''; if (holders.cover) paint(); }; document.fonts.ready.then(anew); document.fonts.addEventListener('loadingdone', anew); }   // a design's own font comes in when it is first worn: then the words are measured once more
 
 // ---- mood words, and Surprise me with its locks
 const MOODS = { calm: { c1: '#2a9d8f', c2: '#8ecae6', light: 90, vivid: 35, look: 'soft', shape: 'round', depth: 35, pat: 'waves' }, bold: { c1: '#e63946', c2: '#1d4ed8', light: 12, vivid: 95, look: 'bold', shape: 'sharp', depth: 70, pat: 'none' },
@@ -305,11 +310,11 @@ function readPicture(file, done, fail) { if (!file || !/^image\//.test(file.type
         if (o.C < 0.06 || o.L < 0.18 || o.L > 0.95) continue; const k = Math.round(o.H / 24) + ':' + Math.round(o.L * 3), b = bins[k] || (bins[k] = { n: 0, r: 0, g: 0, b: 0 }); b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2]; }
       const list = Object.values(bins).sort((a, b) => b.n - a.n).map((b) => '#' + [b.r, b.g, b.b].map((v) => Math.round(v / b.n).toString(16).padStart(2, '0')).join('')), cols = [];
       list.forEach((c) => { if (cols.length < 6 && cols.every((f) => { const p = lch(f), r = lch(c); return Math.min(Math.abs(p.H - r.H), 360 - Math.abs(p.H - r.H)) > 18 || Math.abs(p.L - r.L) > 0.18; })) cols.push(c); });
-      done({ url: fr.result, cols, L: cnt ? sl / cnt : 0.5, C: cnt ? sc / cnt : 0 }); };
+      done({ url: fr.result, img, ar: img.naturalWidth > 0 && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1, cols, L: cnt ? sl / cnt : 0.5, C: cnt ? sc / cnt : 0 }); };
     img.src = fr.result; };
   fr.readAsDataURL(file);
 }
-function readLogo(file) { readPicture(file, (r) => { logoUrl = r.url; found = r.cols; $('droptx').textContent = safe(file.name);
+function readLogo(file) { readPicture(file, (r) => { logoUrl = r.url; logoAR = r.ar; found = r.cols; $('droptx').textContent = safe(file.name);
   if (!found.length) { $('foundtx').textContent = 'The logo is placed. No colour was found in it: it is black, white or grey.'; paint(); return; }
   if (state.brandLock) { $('foundtx').textContent = 'The logo is placed. The colours are locked, so they stay.'; paint(); return; }
   $('foundtx').textContent = found.length > 1 ? 'The two most used became your first and second colour. Press another to swap it in.' : 'One colour was found and became your first colour.';
@@ -318,10 +323,15 @@ function readPhoto(file) { readPicture(file, (r) => { photoUrl = r.url; $('pdrop
 function readStyle(file) { readPicture(file, (r) => { const dark = r.L < 0.55, p = { light: dark ? 14 : 90, vivid: clamp(Math.round(r.C * 560), 20, 95), look: r.C > 0.12 && dark ? 'neon' : r.C < 0.05 ? 'glass' : r.C > 0.1 ? 'bold' : 'soft', depth: dark ? 70 : 45, pat: 'aurora' };
   if (!state.brandLock && r.cols.length) { p.c1 = r.cols[0]; if (r.cols[1]) p.c2 = r.cols[1]; }
   $('sdroptx').textContent = safe(file.name); $('stx').textContent = 'Taken from the picture: ' + (r.cols.length ? Math.min(2, r.cols.length) + ' colours, ' : '') + 'a ' + (dark ? 'dark' : 'light') + ' mood and the ' + p.look + ' look.' + (state.brandLock ? ' The colours are locked, so they stay.' : ''); set(p); }, (why) => { $('stx').textContent = why; }); }
-[['logo', 'drop', readLogo], ['photo', 'pdrop', readPhoto], ['sfile', 'sdrop', readStyle]].forEach(([inp, zone, fn]) => {
+[['logo', 'drop', readLogo], ['guest', 'gdrop', readGuest], ['photo', 'pdrop', readPhoto], ['sfile', 'sdrop', readStyle]].forEach(([inp, zone, fn]) => {
   $(inp).addEventListener('change', (e) => { fn(e.target.files[0]); e.target.value = ''; });
   ['dragover', 'dragleave', 'drop'].forEach((k) => $(zone).addEventListener(k, (e) => { e.preventDefault(); $(zone).classList.toggle('over', k === 'dragover'); if (k === 'drop') fn(e.dataTransfer.files[0]); }));
 });
+
+// a customer's logo, for this deck only: it stands beside his own, and one of its colours is worn by the line under each heading
+function readGuest(file) { readPicture(file, (r) => { guestUrl = r.url; guestAR = clamp(r.ar, 0.2, 12); guestFound = r.cols.slice(0, 5); guestCol = guestFound[0] || ''; $('gdroptx').textContent = safe(file.name);
+  if (!/^data:image\/(png|jpeg|gif)/.test(r.url) || r.url.length > 600000) { const cv = document.createElement('canvas'), w = guestAR >= 1 ? 600 : 600 * guestAR; cv.width = Math.round(w); cv.height = Math.max(1, Math.round(w / guestAR)); cv.getContext('2d').drawImage(r.img, 0, 0, cv.width, cv.height); guestUrl = cv.toDataURL('image/png'); }   // a form every download can hold
+  paint(); }, (why) => { $('gtx').textContent = why; }); }
 
 // ---- saved colour sets, kept on this device
 const KEPT = ['c1', 'c2', 'light', 'vivid', 'many'];
@@ -332,6 +342,48 @@ $('saveset').addEventListener('click', saveSet);
 $('setname').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveSet(); });
 listPress('sets', () => sets, (v) => { if (state.brandLock) return; const p = {}; KEPT.forEach((k) => { if (v[k] !== undefined) p[k] = v[k]; }); set(p); }, (i) => { sets.splice(i, 1); keepSets(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('wall').hidden) $('wall').hidden = true; });
+
+// ---- one meaning, one colour: names with a colour of their own, the icons' style, divisions, a guest's logo, approved pages
+const kept1 = (key, fit) => { try { const v = JSON.parse(localStorage.getItem(key)); return fit(v) ? v : null; } catch (e) { return null; } }, keep1 = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* kept for this visit only */ } };
+const SHOWS = [['table', ['table', 'map']], ['vs', ['then']], ['nums', ['figures', 'metrics', 'sales']]];   // where each kind of name is shown
+$('means').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const name = b.dataset.m, j = +b.dataset.s, k = meanKey(name), m = Object.assign({}, state.mean); if (j < 0 || m[k] === j) delete m[k]; else m[k] = j; set({ mean: m });
+  if (m[k] === undefined) return; const inIt = { table: () => rowsIn(state.table), vs: () => vsRows(state.vs), nums: () => figsIn(state.nums) }, homes = SHOWS.filter((x) => inIt[x[0]]().some((r) => meanKey(r[0]) === k)); if (homes.length && !homes.some((x) => x[1].some((p) => deckOf().indexOf(p) >= 0))) addPage(homes[0][1][0]); });
+$('meanex').addEventListener('click', () => { const t = 'Revenue: 120, Cost: 80, Profit: 40'; $('nums').value = t; set({ nums: t }); if (deckOf().indexOf('figures') < 0) addPage('figures'); });
+$('icon').querySelectorAll('button').forEach((b) => b.insertAdjacentHTML('afterbegin', iconSvg('home', b.dataset.v)));
+const ICONW = 'idea, team, build, launch, grow, money, time, mail, secure, love, world, home';
+$('iconon').addEventListener('click', () => { const t = state.words.trim() ? '' : ICONW; $('words').value = t; set({ words: t }); });
+// three divisions as an example; his own are kept on this device
+const DIVS = [{ name: 'Energy', c1: '#f2a33a', c2: '#d9483b', vivid: 85 }, { name: 'Health', c1: '#35b58a', c2: '#2f7fd6', vivid: 70 }, { name: 'Finance', c1: '#5b7cfa', c2: '#9aa9c9', vivid: 55 }], HEX6 = /^#[0-9a-f]{6}$/i;
+divs = (kept1('engine-mock-divisions', Array.isArray) || []).filter((d) => d && HEX6.test(d.c1) && HEX6.test(d.c2) && typeof d.name === 'string' && isFinite(d.vivid)).slice(0, 8);
+$('divs').addEventListener('click', (e) => { const x = e.target.closest('[data-x]'), c = e.target.closest('[data-i]'); if (x) { divs.splice(+x.dataset.x - DIVS.length, 1); keep1('engine-mock-divisions', divs); paint(); return; } if (!c) return;
+  const d = DIVS.concat(divs)[+c.dataset.i], home = divOn(state) ? state.home : { c1: state.c1, c2: state.c2, vivid: state.vivid }; set({ c1: d.c1, c2: d.c2, vivid: d.vivid, div: d.name, divC: d.c1 + d.c2, home }); });
+$('divoff').addEventListener('click', () => set(Object.assign({}, state.home, { div: '', divC: '', home: {} })));
+function saveDiv() { const name = $('divname').value.trim() || 'Division ' + (divs.length + 1), d = { name, c1: state.c1, c2: state.c2, vivid: state.vivid }; divs = divs.filter((x) => x.name !== name).concat([d]).slice(-8); $('divname').value = ''; keep1('engine-mock-divisions', divs); paint(); }
+$('divsave').addEventListener('click', saveDiv); $('divname').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDiv(); });
+$('goff').addEventListener('click', () => { guestUrl = guestCol = ''; guestFound = []; $('gdroptx').textContent = 'Choose the customer\u2019s logo, or drop one here'; paint(); });
+$('gfound').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { guestCol = b.dataset.c; paint(); } });
+// pages the company approved: added as they are; only its owner changes the words
+let apNow = 'about'; { const v = kept1('engine-mock-approved', (x) => x && typeof x === 'object' && !Array.isArray(x)) || {}; Object.keys(APPR).forEach((k) => { if (typeof v[k] === 'string' && v[k].trim()) appr[k] = v[k].slice(0, 1200); }); }
+const APSAYS = 'This page is approved: it stays as it is.';
+function approvedSays(k) { const p = holders[k].querySelector('[data-appr]'); p.textContent = APSAYS; p.dataset.said = '1'; p.hidden = false; }
+$('apprs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; apNow = b.dataset.v; $('apprtx').textContent = ''; if (deckOf().indexOf(apNow) < 0) addPage(apNow); else paint(); holders[apNow].scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+['pointerdown', 'keydown', 'paste'].forEach((k) => $('apprw').addEventListener(k, (e) => { if (!state.owner && e.key !== 'Tab') $('apprtx').textContent = APSAYS; }));
+$('apprw').addEventListener('input', (e) => { if (!state.owner) return; if (e.target.value.trim()) appr[apNow] = e.target.value.slice(0, 1200); else delete appr[apNow]; keep1('engine-mock-approved', appr); paint(); });
+$('apprback').addEventListener('click', () => { delete appr[apNow]; keep1('engine-mock-approved', appr); paint(); });
+$('owner').addEventListener('click', () => { const on = !state.owner; $('apprtx').textContent = ''; set(Object.assign({ owner: on ? 1 : 0 }, !on && isAppr(state.sel) ? { sel: '', scope: 'all' } : {})); });
+function company(P) {
+  const names = bigList(state).map((o) => o[0]).slice(0, 12), slots = state.brandLock ? [0, 1, 2] : [0, 1, 2, 3, 4, 5], n = names.filter((x) => state.mean[meanKey(x)] !== undefined).length;
+  // two places that look alike are shown once
+  const like2 = (i, j) => { const a = lch(P.mean[i].a), b = lch(P.mean[j].a), d = Math.abs(a.H - b.H); return Math.min(d, 360 - d) < 12 && Math.abs(a.L - b.L) < 0.09; };
+  $('means').innerHTML = names.map((x) => { const now = state.mean[meanKey(x)]; return '<div><div class="line"><span class="at-field-l grow meanname" title="' + esc(x) + '">' + esc(x) + '</span>' + (now === undefined ? '' : '<button type="button" class="icon-btn" data-m="' + esc(x) + '" data-s="-1" title="Take the meaning off" aria-label="Take the meaning off ' + esc(x) + '">' + IC.X + '</button>') + '</div><div class="line">' + slots.filter((j) => j === now || !slots.some((q) => q < j && like2(q, j))).map((j) => '<button type="button" class="at-swatch at-press' + (j === now ? ' on' : '') + '" data-m="' + esc(x) + '" data-s="' + j + '" aria-pressed="' + (j === now) + '" title="' + MEANS[j] + '" aria-label="' + esc(x) + ': ' + MEANS[j] + ' colour"><i style="background:' + P.mean[j].a + '"></i></button>').join('') + '</div></div>'; }).join('');
+  $('meanex').hidden = names.length > 0; $('meantx').textContent = names.length ? 'Press a colour beside a name. On its pages the others turn quiet.' : 'Name your figures or your table under Create first.'; $('y-mean').textContent = n ? n + (n === 1 ? ' name' : ' names') : 'None';
+  if (gridStyle !== state.icon) iconGrid(); $('y-icon').textContent = { line: 'Line', solid: 'Solid', two: 'Two-tone' }[state.icon]; $('iconon').textContent = state.words.trim() ? 'Take the icons off my items' : 'Put icons on my items';
+  const wears = divOn(state), lk = !!state.brandLock; $('divs').innerHTML = DIVS.concat(divs).map((d, i) => { const on = wears && state.div === d.name && state.divC === d.c1 + d.c2; return '<span class="at-press at-chip' + (on ? ' on' : '') + '"><i class="dab" style="background:linear-gradient(90deg,' + d.c1 + ',' + d.c2 + ')"></i><button type="button" class="chip-go at-chip-t" data-i="' + i + '" aria-pressed="' + on + '">' + safe(d.name) + '</button>' + (i >= DIVS.length && !lk ? '<button type="button" class="at-chip-x" data-x="' + i + '" title="Remove ' + safe(d.name) + '" aria-label="Remove ' + safe(d.name) + '">' + IC.X + '</button>' : '') + '</span>'; }).join('');
+  $('divoff').hidden = !wears; $('divsaver').hidden = lk; $('y-div').textContent = wears ? state.div : 'The company'; $('divtx').textContent = lk ? 'The colours are locked. The company\u2019s own divisions stay free.' : 'Three examples. Yours are kept on this device only.';
+  $('goff').hidden = !guestUrl; $('gfoundf').hidden = guestFound.length < 1; $('gfound').innerHTML = guestFound.map((c) => '<button type="button" class="at-swatch at-press' + (c === guestCol ? ' on' : '') + '" data-c="' + c + '" title="' + c.toUpperCase() + '" aria-label="' + c.toUpperCase() + '" aria-pressed="' + (c === guestCol) + '"><i style="background:' + c + '"></i></button>').join('');
+  $('gtx').textContent = !guestUrl ? 'For this deck only. The picture stays on your device.' : guestCol ? 'It stands beside yours on cover and closing. The line under each heading wears its colour.' : 'It stands beside yours. No colour was found in it, so the lines stay yours.'; $('y-guest').textContent = guestUrl ? 'On' : 'None';
+  const own = !!state.owner, w = $('apprw'); press($('owner'), own); $('apprs').querySelectorAll('button').forEach((b) => press(b, b.dataset.v === apNow && deckOf().indexOf(b.dataset.v) >= 0)); w.readOnly = !own; if (!own || document.activeElement !== w || !appr[apNow]) { const t = appr[apNow] || APPR[apNow]; if (w.value !== t) w.value = t; } $('apprback').hidden = !own || !appr[apNow]; $('y-appr').textContent = own ? 'You can change them' : 'Locked'; $('apprl').textContent = 'The words of "' + PAGE[apNow] + '"';
+}
 
 // ---- taking the deck out: as an HTML page, or as a presentation document
 let saver = null; if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { saver = d; }, () => {});
@@ -451,7 +503,8 @@ const PACKS = { newyear: { c1: '#f5c542', c2: '#7c4dff', light: 8, vivid: 80, pa
 $('packs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const p = Object.assign({}, PACKS[b.dataset.v]); if (state.brandLock) { delete p.c1; delete p.c2; } set(p); });
 
 // ---- Create: the icon library, and a picture drawn in the person's colours
-function iconGrid() { const q = $('icq').value.toLowerCase().trim(); $('icgrid').innerHTML = Object.keys(ICONS).filter((k) => k !== 'tick' && (!q || k.indexOf(q) >= 0 || (CALLS[k] || '').indexOf(q) >= 0)).map((k) => '<button type="button" class="icon-btn at-press" data-ic="' + k + '" title="' + k + '" aria-label="' + k + '"><svg viewBox="0 0 24 24" class="at-ic" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICONS[k] + '"/></svg></button>').join('') || '<span class="at-quiet">No icon for this word yet.</span>'; }
+let gridStyle = 'line';
+function iconGrid() { gridStyle = state.icon; const q = $('icq').value.toLowerCase().trim(); $('icgrid').innerHTML = Object.keys(ICONS).filter((k) => k !== 'tick' && (!q || k.indexOf(q) >= 0 || (CALLS[k] || '').indexOf(q) >= 0)).map((k) => '<button type="button" class="icon-btn at-press" data-ic="' + k + '" title="' + k + '" aria-label="' + k + '">' + iconSvg(k, state.icon) + '</button>').join('') || '<span class="at-quiet">No icon for this word yet.</span>'; }
 $('icq').addEventListener('input', iconGrid); iconGrid();
 $('icgrid').addEventListener('click', (e) => { const b = e.target.closest('[data-ic]'); if (!b) return; const l = state.words.split(',').map((x) => x.trim()).filter(Boolean); l.push(b.dataset.ic); $('words').value = l.join(', '); set({ words: l.join(', ') }); });
 $('drawpic').addEventListener('click', () => { const P = rule(state), f = P.set(5);
@@ -461,14 +514,14 @@ $('drawpic').addEventListener('click', () => { const P = rule(state), f = P.set(
 // ---- Coach: mend everything, a better page, notes, and the same content in other forms
 $('mendall').addEventListener('click', () => { for (let i = 0; i < 8; i++) { const x = healthNow.find((h) => h[2]); if (!x) break; MEND[x[2]](); } });
 const SHAPES = ['ribbon', 'sharp', 'round', 'circle', 'hex', 'blob'], LOOKS = ['soft', 'bold', 'glass', 'neon'], nextOf = (l, v) => l[(l.indexOf(v) + 1) % l.length];
-$('better').addEventListener('click', () => { const ks = deckOf().filter((k) => !/^u\d+$/.test(k)), k = ks.indexOf(state.sel) >= 0 ? state.sel : ks.find((x) => LAYS[x]) || ks[0]; if (!k) return;
+$('better').addEventListener('click', () => { const ks = deckOf().filter((k) => !/^u\d+$/.test(k) && !locked(k)), k = ks.indexOf(state.sel) >= 0 ? state.sel : ks.find((x) => LAYS[x]) || ks[0]; if (!k) return;
   const lk = LAYS[k], cur = Object.assign({}, state, state.over[k] || {});
   wallList = [{ frame: 'frame', headS: 'centre' }, { shape: nextOf(SHAPES, cur.shape), frame: 'band', headS: 'bar' }, { look: nextOf(LOOKS, cur.look), shape: nextOf(SHAPES, nextOf(SHAPES, cur.shape)), frame: 'orbit', headS: 'left' }].map((v, i) => Object.assign({ page: k }, v, lk ? { lay: (state[lk] + i + 1) % LMAX[lk] } : {}));
   $('wall-t').textContent = 'Three stronger versions of "' + PAGE[k] + '"';
   $('wall-b').innerHTML = wallList.map((v, i) => { const s2 = Object.assign({}, cur, v, lk ? { [lk]: v.lay } : {}); return '<button type="button" class="at-box at-press wallpick" data-k="' + i + '"><svg viewBox="0 0 960 540" font-family="' + FONTS[state.font] + '" aria-label="Version ' + (i + 1) + '">' + slides(rule(s2), s2).pages[k][1] + '</svg></button>'; }).join('');
   $('wall').hidden = false; $('wall-no').focus(); });
 const NOTE = { cover: [20, 'Open with the title, and say in one sentence why the people in the room should care.'], agenda: [25, 'Name the points. Do not explain them yet.'], closing: [20, 'Say the one thing to remember, then what you ask of them.'], questions: [120, 'Repeat each question before you answer it.'],
-  Steps: [60, 'Walk through the steps in order. Stop at the one that matters most and say why.'], Numbers: [50, 'Say the biggest figure first, then what it means for the people in the room.'], Frameworks: [60, 'Explain how to read the picture before you say what it shows.'], People: [30, 'One sentence a person: what they bring.'], Explain: [40, 'Say the message of the page, then give one example.'] };
+  Steps: [60, 'Walk through the steps in order. Stop at the one that matters most and say why.'], Numbers: [50, 'Say the biggest figure first, then what it means for the people in the room.'], Frameworks: [60, 'Explain how to read the picture before you say what it shows.'], People: [30, 'One sentence a person: what they bring.'], Approved: [20, 'Say it as it stands: the company approved these words.'], Explain: [40, 'Say the message of the page, then give one example.'] };
 $('notes').addEventListener('click', () => { const ks = deckAll(); let tot = 0;
   const rows = ks.map((k, i) => { const x = NOTE[baseOf(k)] || NOTE[groupOf(k)] || NOTE.Explain; tot += x[0]; return '<div class="line"><span class="at-chip">' + (i + 1) + '</span><span class="grow"><b>' + PAGE[k] + '</b> \u00b7 ' + x[0] + ' seconds<br><span class="at-quiet">' + x[1] + '</span></span></div>'; }).join('');
   info('Speaker notes and a rehearsal', 'About ' + Math.max(1, Math.round(tot / 60)) + ' minutes for ' + ks.length + ' pages. Simple rules wrote these; a model would write them from your own words.', rows + '<p class="at-field-l">Questions you may be asked</p>' + ['What does it cost, and when does it pay back?', 'What happens if the first step slips?', 'Who owns each step?'].map((q) => '<p class="at-quiet">' + q + '</p>').join('')); });

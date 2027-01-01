@@ -143,6 +143,8 @@ All seven can be tried in the mock: under Create, and under Process for the numb
 
 ### One meaning, one colour
 
+All five can be tried in the mock: colour by meaning under Colours, the icon style under Look, divisions, a guest logo and approved pages under Brand. The divisions are made up and kept on the device; no sign-in stands behind the owner's switch.
+
 | Idea | What a person does | What he sees |
 |---|---|---|
 | Colour by meaning | Says once that revenue is violet and cost is teal | Every chart, icon and figure in the deck keeps that meaning, with one legend |

@@ -56,6 +56,10 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - The page for each step or region: the large words are places to fill, and only a region's rank and share are worked out.
 - "Grew most" is the largest rise in percent. The rule does not know whether a rise is good.
 - Words that fit: measured in the browser's own font. In PowerPoint another font can run a little wider.
+- Colour by meaning: a name is matched letter for letter, capitals apart. "Sales" and "Revenue" are two names. The names without a meaning turn quiet on those pages.
+- Divisions: three made-up examples. His own are kept on the device, and no company stands behind them.
+- A guest logo: its most used colour, moved a little lighter or darker so that it is seen. It is gone when the page is opened anew.
+- Approved pages: sample words, kept on the device when changed. Anybody can press "I am the company's owner": no sign-in stands behind it.
 - From a sketch: not there at all.
 
 ## What must never happen
