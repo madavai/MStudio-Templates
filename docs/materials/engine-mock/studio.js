@@ -43,7 +43,7 @@ function carry(svg, U) {
   const dOf = (el) => { const t = el.tagName;
     if (t === 'path') return el.getAttribute('d') || '';
     if (t === 'rect') { const x = num(el, 'x'), y = num(el, 'y'), w = num(el, 'width'), h = num(el, 'height'); return 'M' + x + ' ' + y + 'h' + w + 'v' + h + 'h' + -w + 'Z'; }
-    if (t === 'circle' || t === 'ellipse') { const cx = num(el, 'cx'), cy = num(el, 'cy'), rx = num(el, t === 'circle' ? 'r' : 'rx'), ry = num(el, t === 'circle' ? 'r' : 'ry'); return 'M' + (cx - rx) + ' ' + cy + 'a' + rx + ' ' + ry + ' 0 1 1 ' + 2 * rx + ' 0a' + rx + ' ' + ry + ' 0 1 1 ' + -2 * rx + ' 0Z'; }
+    if (t === 'circle' || t === 'ellipse') { const cx = num(el, 'cx'), cy = num(el, 'cy'), rx = num(el, t === 'circle' ? 'r' : 'rx'), ry = num(el, t === 'circle' ? 'r' : 'ry'); return 'M' + (cx + rx) + ' ' + cy + 'a' + rx + ' ' + ry + ' 0 1 1 ' + -2 * rx + ' 0a' + rx + ' ' + ry + ' 0 1 1 ' + 2 * rx + ' 0Z'; }   // from its right point, clockwise, as the page draws it
     if (t === 'line') return 'M' + num(el, 'x1') + ' ' + num(el, 'y1') + 'L' + num(el, 'x2') + ' ' + num(el, 'y2');
     return 'M' + (el.getAttribute('points') || '').trim() + (t === 'polygon' ? 'Z' : ''); };
   // a paint (a colour or a gradient of the page) as the format's names, for a fill ('') or a line ('l')
@@ -90,7 +90,7 @@ function carry(svg, U) {
     const d = dOf(el), ring = /^M\s*(-?[\d.]+)[ ,](-?[\d.]+)a([\d.]+) ([\d.]+) 0 1 1 (-?[\d.]+) 0a[\d.]+ [\d.]+ 0 1 1 -?[\d.]+ 0Z$/i.exec(t === 'path' ? d.trim() : '');
     let box = null, p = '', av = null, part = 1, dashed = false;
     if (hasLine && cs.strokeDasharray !== 'none') { const da = cs.strokeDasharray.match(/[\d.]+/g).map(Number), total = el.getTotalLength(), unit = el.hasAttribute('pathLength') ? total / num(el, 'pathLength') : 1;
-      if (da.length === 2 && da[1] * unit >= total * 0.98) part = Math.min(1, da[0] * unit / total); else dashed = true; }
+      if (da.length === 2 && (da[0] + da[1]) * unit >= total * 0.98) part = Math.min(1, da[0] * unit / total); else dashed = true; }
     const cutAt = (r) => { if (part >= 1) return r; let L = 0; const P = r.closed ? r.pts.concat([r.pts[0]]) : r.pts, seg = P.map((q, i) => (i ? Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0)); seg.forEach((v) => { L += v; });
       const out = [P[0]]; let go = L * part; for (let i = 1; i < P.length && go > 0; i++) { if (seg[i] <= go) out.push(P[i]); else out.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * go / seg[i], P[i - 1][1] + (P[i][1] - P[i - 1][1]) * go / seg[i]]); go -= seg[i]; } return { pts: out, closed: false }; };
     if (straight(M) && part >= 1 && !(held && cs.fill === 'none')) {
@@ -110,7 +110,7 @@ function carry(svg, U) {
       if (box) { const o = { k: 'shape', p, x: r2((M.a * box[0] + M.e) / U), y: r2((M.d * box[1] + M.f) / U), w: r2(bw / U), h: r2(bh / U), f }; if (av) o.av = av; put(o); }
       else { all = all || rs(); let q = all; if (fp) q = q.map((r) => ({ pts: r.pts, closed: true })); if (q.length) free(q, f); }
     }
-    if (wide) { const g = { ln: 'none' }; fill(g, lp); const q = thick(rs(), sw / PT); if (cs.strokeLinecap === 'round') note('a round end of a thick line, drawn square'); if (q.length) free(q, g); }
+    if (wide) { const g = { ln: 'none' }; fill(g, lp); const q = thick(rs(), sw / PT); if (cs.strokeLinecap === 'round') note('a round end of a thick line, drawn square'); if (dashed) note('a thick dashed line, drawn whole'); if (q.length) free(q, g); }
   }
   function words(el, M, op, cs) {
     const t = el.textContent.replace(/\s+/g, ' ').trim(); if (!t) return;
@@ -125,6 +125,12 @@ function carry(svg, U) {
     const o = { k: 'text', x: r2((mid[0] - w * s / 2) / U), y: r2((mid[1] - h * s / 2) / U), w: r2(w * s / U), h: r2(h * s / U), f, paras: [{ t: t.slice(0, 2000) }] }; if (rot > 0.05 && rot < 359.95) o.rot = r1(rot); put(o);
   }
   let glow = 0;
+  // a picture's own size, read from its first bytes: [w, h], or null
+  const sizeOf = (src) => { try { const m = /^data:image\/(png|jpeg|gif);base64,(.*)$/.exec(src); if (!m) return null; const b = atob(m[2].slice(0, 400000)), at8 = (i) => b.charCodeAt(i);
+    if (m[1] === 'png') return [at8(16) * 16777216 + at8(17) * 65536 + at8(18) * 256 + at8(19), at8(20) * 16777216 + at8(21) * 65536 + at8(22) * 256 + at8(23)];
+    if (m[1] === 'gif') return [at8(6) + at8(7) * 256, at8(8) + at8(9) * 256];
+    for (let i = 2; i + 9 < b.length;) { if (at8(i) !== 255) return null; const k = at8(i + 1); if (k >= 192 && k <= 207 && k !== 196 && k !== 200 && k !== 204) return [at8(i + 7) * 256 + at8(i + 8), at8(i + 5) * 256 + at8(i + 6)]; i += 2 + at8(i + 2) * 256 + at8(i + 3); }
+    return null; } catch (e) { return null; } };
   function walk(el, M0, op0, inUse) {
     const t = el.tagName; if (el === probe || /^(defs|title|desc|style|script|metadata|linearGradient|radialGradient|pattern|filter|clipPath|mask|animate.*|set)$/.test(t)) return;
     const cs = getComputedStyle(el); if (!inUse && (cs.display === 'none' || cs.visibility === 'hidden')) return;
@@ -134,7 +140,12 @@ function carry(svg, U) {
     else if (t === 'use') { const ref = document.getElementById((el.getAttribute('href') || el.getAttribute('xlink:href') || '').slice(1)); if (ref) { const g = ref.id === 'ground' && !inGround; if (g) { inGround = true; held = {}; } walk(ref, M.translate(num(el, 'x'), num(el, 'y')), op, true); if (g) { const all = held; held = null; Object.keys(all).forEach((key) => free(all[key].rs, all[key].f)); inGround = false; } } }
     else if (/^(rect|circle|ellipse|polygon|polyline|path|line)$/.test(t)) shape(el, M, op, cs);
     else if (t === 'text') words(el, M, op, cs);
-    else if (t === 'image') { const src = el.getAttribute('href') || el.getAttribute('xlink:href') || ''; if (/^data:image\/(png|jpeg|webp|gif)/.test(src) && src.length <= 700000 && straight(M)) put({ k: 'pic', x: r2((M.a * num(el, 'x') + M.e) / U), y: r2((M.d * num(el, 'y') + M.f) / U), w: r2(num(el, 'width') * M.a / U), h: r2(num(el, 'height') * M.d / U), src, fit: 'fill' }); else note('a picture that is no small PNG, JPEG, WebP or GIF'); }
+    else if (t === 'image') { const src = el.getAttribute('href') || el.getAttribute('xlink:href') || '', how = el.getAttribute('preserveAspectRatio') || 'xMidYMid meet', d = sizeOf(src);
+      let x = num(el, 'x'), y = num(el, 'y'), w = num(el, 'width'), h = num(el, 'height');
+      if (!/^data:image\/(png|jpeg|webp|gif)/.test(src) || src.length > 700000 || !straight(M)) note('a picture that is no small PNG, JPEG, WebP or GIF');
+      else if (how !== 'none' && (!d || /slice/.test(how))) note('a picture cut to a form');
+      else { if (how !== 'none') { const k = Math.min(w / d[0], h / d[1]), nw = d[0] * k, nh = d[1] * k; x += (/xMin/.test(how) ? 0 : /xMax/.test(how) ? 1 : 0.5) * (w - nw); y += (/YMin/.test(how) ? 0 : /YMax/.test(how) ? 1 : 0.5) * (h - nh); w = nw; h = nh; }
+        put({ k: 'pic', x: r2((M.a * x + M.e) / U), y: r2((M.d * y + M.f) / U), w: r2(w * M.a / U), h: r2(h * M.d / U), src, fit: 'fill' }); } }
     else note('a <' + t + '>');
     if (lit) glow--;
   }

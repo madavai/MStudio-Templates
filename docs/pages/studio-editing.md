@@ -44,12 +44,12 @@ The largest page holds 63 things. Madav Studio takes 80 on a slide.
 ## The one rule it needs
 
 The ground patterns drawn from many lines put a page over 80 things: with "circuit", six pages held 82 to 95. Past 80 the Studio leaves things out.
-So the lines of a ground are now written as one thing: with every ground pattern tried, the largest page holds 75.
+So the lines of a ground are now written as one thing: with every ground pattern tried, the largest page holds 76.
 
 ## What was not tried
 
 - The light face, other shapes and other counts of items were counted only, not looked at in the Studio.
-- A logo and a photo: the mock's default pages hold none.
+- A photo: such a page is saved as a picture. A placed logo was tried: it is a picture of its own on the slide, in its own shape.
 - The file in PowerPoint itself: it was opened in LibreOffice, where small spaced-out labels are shown cut though the file holds the whole words.
 - The presentation file the Studio writes from such a slide, and the way back into the engine.
 - Madav Studio as it runs for you, with your sign-in: the proof used a local copy built from its repository.

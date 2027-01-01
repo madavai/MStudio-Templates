@@ -59,7 +59,7 @@ There was no handover before this one: these are the choices taken for him since
 ### Faults found since the last handover
 
 - Editing in Madav Studio is proven for the mock's 33 pages as they stand (decision 34, `docs/pages/studio-editing.md`). Not carried yet: the mock's fonts, the ground of dots, true curves; words filled with a gradient come in one colour.
-- A ground pattern's lines are written as one thing, so that no page passes the Studio's 80 things (75 at most in the settings tried).
+- A ground pattern's lines are written as one thing, so that no page passes the Studio's 80 things (76 at most in the settings tried).
 - Not tried: the file in PowerPoint itself (LibreOffice shows small spaced-out labels cut), and in Madav Studio as it runs for the owner with his sign-in.
 - The ground of dots is left out of the PowerPoint file: a pattern fill covers the whole slide in the Studio. A page with a photo is saved as a picture.
 - Not tried: the mock's downloads inside the Claude app, where each save is confirmed, and its microphone.
