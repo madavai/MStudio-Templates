@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The owner is brainstorming. No blueprint is made until he says "start creating" (decision 22): what stands in the blueprint and the plan is a draft, and none of it is agreed. A playable mock shows every idea so far.
+The owner is brainstorming. The blueprint and the plan hold notes of it, and none of it is agreed. When the discussion is finished, the updated blueprint is drafted from the final version, and only what he approves stands in it (decision 22 and decision 23). A playable mock shows every idea so far.
 
 ## Which build
 
@@ -39,7 +39,7 @@ Nothing yet.
 ## Waiting for the owner
 
 - Nothing about the blueprint or the plan is asked of you while you brainstorm. Say "start creating" when you want the blueprint made.
-- What to do with the draft that is written already: keep it as notes, or take it out until then.
+- The draft that is written already stays, as notes (decision 23).
 - Six ideas for managing content are in the mock and on the page "More ideas for the engine", not yet in the plan: say which stay.
 - Step 37, step 38 and step 39 are new, from your words: choosing pages, defining a process, pages for every subject. Step 19, reading a PowerPoint file, has a working first try in the mock and is in the first version now (decision 21).
 - Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, step 17 and step 19. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
