@@ -41,10 +41,13 @@ Nothing yet.
 - Nothing about the blueprint or the plan is asked of you while you brainstorm. Say "start creating" when you want the blueprint made.
 - The draft that is written already stays, as notes (decision 23).
 - Six ideas for managing content and the eighteen of the third round are in the mock and on the page "More ideas for the engine", as notes, not in the plan.
+- A fifth round of twenty-two ideas, for one place for everything (decision 29), stands on that page as notes: say which to put into the mock.
 - Step 37, step 38 and step 39 are new, from your words: choosing pages, defining a process, pages for every subject. Step 19, reading a PowerPoint file, has a working first try in the mock and is in the first version now (decision 21).
 - Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, step 17 and step 19. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
 - How many company colours a person can set, two or up to five (step 1). An open page or a sign-in for customers, and where the engine runs (step 17).
 - The font on the slides (step 7), and whether the switch for each item's colour stays (step 9).
+- The mock also has six ready designs to switch between and to change, designs of one's own, format sliders for all pages, changes to one page alone, and a plain page (decision 26, decision 27 and decision 28).
+- The mock counts the objects of each page against Madav Studio's 80 on a slide: every page is under it. It does not write the Studio's template file yet, so editing in the Studio is not proven.
 - The mock is now an app in the Madav House theme, with its sidebar, a dark and a light face, thirty kinds of page, and two downloads: an HTML page and a presentation document (decision 24 and decision 25).
 - In the downloaded presentation each page is a picture, not editable shapes. The editable way into Madav Studio is the template file of step 10.
 - Every idea of the three rounds can be tried in it, except "From a sketch", which needs a model: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
