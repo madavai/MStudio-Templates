@@ -26,6 +26,7 @@ The engine also has the colour sliders: two colours and a mood. The user picks a
 
 - A person opens the engine and sees one family of eight slides: cover, agenda, process, timeline, figures, comparison, profile and closing.
 - He moves the sliders, two colours and a mood, and all eight slides change their colours and gradients together.
+- He picks his company's own two colours exactly, or presses one of the combinations the engine offers for his first colour.
 - He changes the number of items on a slide, such as a process of three to six steps, and the slide still looks right.
 - He takes a slide out as a template file, brings it into Madav Studio under "Bring your own template", and it shows there as it did in the engine.
 

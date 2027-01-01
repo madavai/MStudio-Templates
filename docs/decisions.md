@@ -15,3 +15,5 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 10. 1 January 2027: in the engine a person changes the colours and the number of items (a process of three to six steps, and the like); words, icons and pictures are changed in Madav Studio.
 11. 1 January 2027: the first version is used by customers of Madav Studio, not only by the owner and his team.
 12. 1 January 2027: the first version holds one family of eight slides: cover, agenda, process, timeline, figures, comparison, profile and closing.
+13. 1 January 2027: a person picks his own colours, as companies use their own; beside them the engine offers combinations that go with the first colour ("Give the user the capability to pick and choose the color. The color palette should be a combination aligned to the main color."). A picked colour is kept exactly as picked.
+14. 1 January 2027: given access to models, the engine makes more templates, and a person makes new ones of his own, in the same style and taste ("giving the user the ability to create very creative, innovative templates on their own"). How the taste is kept is not decided yet.
