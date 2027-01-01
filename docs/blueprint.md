@@ -51,6 +51,8 @@ The engine also has the colour sliders: two colours and a mood. The user picks a
 - Every template recolours as a whole from its colour sliders: its colours and gradients change together, and the user never changes object by object.
 - Nothing in the DTCKit project (Madav Studio) is changed by this project. The sliders are in this project's engine.
 - The engine is made so that Madav Studio can take the capability in later: a template is a description, never code, and its colours are named by their role, never written as fixed values.
+- Everything is chosen, never made from scratch: a person selects, presses and uses. Pages, processes, colours and looks are all picked from what the engine offers.
+- The templates cater to every kind of business slide: sales, metrics, finance, supply chain, growth, and any kind of process.
 - Every template is a single slide in a family: the slides of one family share one look and one set of sliders.
 - Every template is beautiful, colourful and futuristic: an exceptional infographic, in the taste of the owner's own examples.
 

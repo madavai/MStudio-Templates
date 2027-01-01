@@ -44,3 +44,17 @@ Ideas the agent proposed on 1 January 2027, when the owner asked for more imagin
 | The rest of the family | Presses "make the family" on one slide he loves | The other seven slides in the same shape, look and colours |
 | From a sketch | Shows a photo of a hand drawing (needs a model) | The sketch rebuilt from the family's building blocks |
 | Motion that belongs | Chooses how a family moves | Items rise one by one, a ring draws itself; it plays in the engine and arrives in Madav Studio as its entrances |
+
+## Managing content
+
+Proposed later the same day, when the owner asked for ideas beyond colour. All of them can be tried in the mock; these six are not steps of the plan yet.
+
+| Idea | What a person does | What he sees |
+|---|---|---|
+| Ready decks | Presses a purpose: start and end only, sales, metrics, finance, supply chain, growth or everything | The pages for that purpose, in order, with a fitting process |
+| Your own ready decks | Saves the pages he uses often | His own deck to pick again in one press |
+| An agenda that writes itself | Nothing | The agenda lists the pages he chose, and follows when he changes them |
+| A deck check | Nothing | A line such as "Your deck has no closing page", with "Add it" beside it |
+| How much writing | Presses "few words" or "more detail" | The same pages for presenting or for reading |
+| On every page | Switches page numbers and a company line on or off | All pages follow at once |
+

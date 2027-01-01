@@ -32,9 +32,14 @@ So that the owner's own PowerPoint designs can come in.
 
 1 January 2027: He chose "Originals now, PowerPoint later".
 
+1 January 2027, later that day: "if a presentation is uploaded, this engine should be able to take the presentation and translate it into this convertible format, where the user can play with colors, change the colors, and reuse it."
+
 ### Agent understood
 
 Not in this version. His files write each colour by hand on each object, so the engine must work out which colours belong together.
+
+A first reader stands in the mock and was tried on all fifteen of his example files. Shapes, hand-drawn outlines, gradients, see-through colours, words and pictures came over, and every colour is set anew from the sliders.
+Not carried over: shadows, glows and 3D; charts, tables and ready-made diagrams; animation; drawings of the slide master; and a font the device does not have.
 
 ### Options and advice
 
@@ -46,7 +51,7 @@ None.
 
 ### Still open
 
-None.
+Whether it moves into this version, now that he names it as something the engine should be able to do.
 
 ## Reference
 
