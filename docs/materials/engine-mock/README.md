@@ -8,6 +8,7 @@ These are the parts of the playable mock the owner tries during the brainstorm. 
 - `studio.js`: a page as objects, each thing one of Madav Studio's editable kinds; from them the shapes and texts of the PowerPoint download (decision 37), and a template file of the Studio, which no button downloads (decision 36) and the check `checks/studio-file.cjs` asks for.
 - `colour.txt`, `cwhtml.txt`, `cwjs.txt`, `css.txt`: the colour arithmetic, and the Colours window rebuilt to match Madav Studio's.
 - `icons.json`: the Madav House theme's icons, as its own objects draw them.
+- `both.js`: with Madav Studio, both ways: a deck that comes back, an old deck in a new dress, places to type, figures from a dashboard, versions.
 - `build.py`: puts it all into one HTML file, with the theme's stylesheet, fonts and wordmark.
 
 To build it: `python3 build.py <the project folder of a madav-house-theme checkout> <the file to write>`. The theme is `madavai/madav-house-theme`; the mock was built against its state of 31 December 2026.
@@ -16,7 +17,11 @@ The built file is kept as the owner's artifact, named in `docs/status.md`, not i
 ## The checks
 
 `checks/` holds the scripts that press the mock's controls in a browser and write pictures to look at:
-`node checks/play8.js <the built file> <a folder for the pictures>`. `open5.js` only opens the page in both faces; `play7.js` tries the designs; `play8.js` the newest round.
+`node checks/play8.js <the built file> <a folder for the pictures>`. `open5.js` only opens the page in both faces; `play7.js` tries the designs; `play8.js` the fifth round's.
+`play9.cjs` presses what the sixth round added, "Infographics that think", and counts text over text: `node checks/play9.cjs <the built file> <a folder for the pictures>`.
+`play10.cjs` presses "One meaning, one colour": meanings, icon styles, divisions, a guest logo and approved pages: `node checks/play10.cjs <the built file> <a folder for the pictures>`.
+`play11.cjs` presses "In front of people": a menu page, item by item, a code to scan, a handout and words for every picture: `node checks/play11.cjs <the built file> <a folder for the pictures> [a python with cv2, which reads the codes]`.
+`play12.cjs` presses "With Madav Studio, both ways", with an old presentation and, where given, the Studio's page for the way back: `node checks/play12.cjs <the built file> <a folder for the pictures> <an old .pptx> [the Studio's .test/index.html] [more .pptx]`.
 They need a small picture named `logo.png` in the folder for the pictures. `play6.js` also takes a third folder with the owner's example presentations, named `t01.pptx` to `t15.pptx`, which are not in this repository.
 `studio-file.cjs` and `studio-open.cjs` prove that the pages can be edited in Madav Studio: each says at its head how it is run.
 How the mock is changed and shown to the owner: `docs/reference/brainstorm-and-mock.md`.

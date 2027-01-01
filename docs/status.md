@@ -10,7 +10,8 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 ## In one line
 
 The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far.
-Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37). A coordinator took over from the session that set the project up on 1 January 2027.
+Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
+A sixth round of 22 ideas is in the mock for him to try (decision 38). A coordinator took over from the session that set the project up on 1 January 2027.
 
 ## Which build
 
@@ -27,6 +28,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 - The set-up of the project, the notes of the brainstorm and the handover: pull request 1, merged into `main` on 1 January 2027 on the owner's word (decision 32). Nothing of the product is in it.
 - The proof that the mock's pages can be edited in Madav Studio (decision 34): pull request 3, reviewed, merged on 1 January 2027.
 - The two download tiles, and the PowerPoint download as an editable file that Madav Studio takes as a slide file (decisions 36 and 37): pull request 4.
+- The sixth round of 22 ideas, on the ideas page and all in the mock (decision 38), with its checks `play9.cjs` to `play12.cjs`: pull request 5.
 
 ## Running
 
@@ -36,6 +38,7 @@ None.
 
 Handed over by `session_01AxkzwaSso3Sp1GjRj23BsH`. What this page held before: `docs/history/handover-first-version-2027-01-01.md`.
 
+- On 1 January 2027, after the PowerPoint download, he asked for more ideas ("More ideas"): a sixth round of 22 stands on `docs/pages/more-ideas.md`, as notes.
 - Where the owner stands: he asks for ideas, has each one put into the mock, and tries it. The last round put in twenty-two ideas and one press for a light or a dark presentation (decision 30 and decision 31). He has not answered yet what he thinks of them.
 - The agent's advice, not answered yet: before more ideas, prove that a page can be edited in Madav Studio, by writing a real template file from the mock and opening it in a local copy of the Studio, changing nothing there.
 - Every idea stands on the page `docs/pages/more-ideas.md`, in five rounds. His own words stand in `docs/decisions.md`, 1 to 31.
@@ -58,6 +61,12 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- The way back from Madav Studio reads the PowerPoint file the Studio saves: not tables, charts or animation; in another layout some changes find no place. No way back by a template file was found.
+- In Madav Studio a place to type (`ph: 1`) keeps its bracket words until they are emptied by hand. The figures from a dashboard are made up in the mock.
+- Madav Studio drops the menu page's jumps and the words for pictures from the PowerPoint file; it keeps the build-up. The mock says so.
+- The small scan code on the closing page was not read once, with the longest address, from the PowerPoint file as LibreOffice draws it. No real phone was tried.
+- With 12 items, icons, status marks and every house rule on at once, some pages of the mock hold more than 80 things (up to 109 were measured before a mending; not measured again). The Studio then leaves things out.
+- An own logo given as SVG makes its page a picture in the PowerPoint file. A dark guest logo on a dark cover gets no light ground.
 - Editing in Madav Studio is proven for the mock's 33 pages as they stand (decision 34, `docs/pages/studio-editing.md`). Not carried yet: the mock's fonts, the ground of dots, true curves; words filled with a gradient come in one colour.
 - A ground pattern's lines are written as one thing, so that no page passes the Studio's 80 things (76 at most in the settings tried).
 - Not tried: the file in PowerPoint itself (LibreOffice shows small spaced-out labels cut), and in Madav Studio as it runs for the owner with his sign-in.
@@ -70,6 +79,7 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
+- To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V

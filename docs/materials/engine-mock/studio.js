@@ -1,7 +1,8 @@
 // One page's drawing -> the objects of a slide of one's own in Madav Studio, each thing one of the Studio's editable kinds.
 // The form is the Studio's published one: its docs/data-contract.md ("Templates") and docs/canvas-contract.md.
 // `ground` counts the things the page's ground pattern draws: they stand first.
-function carry(svg, U) {
+// `most` is the largest size of words in points: 96 in the Studio's own form, more in a presentation file.
+function carry(svg, U, most) {
   const PT = 72 / U, objs = [], left = {}, note = (k) => { left[k] = (left[k] || 0) + 1; };
   const r2 = (v) => Math.round(v * 100) / 100, r1 = (v) => Math.round(v * 10) / 10, lim = (v, a, b) => Math.min(b, Math.max(a, v));
   const rgb = (s) => { const m = (s || '').match(/[\d.]+/g); if (!m || m.length < 3) return null; return { c: '#' + m.slice(0, 3).map((v) => Math.round(+v).toString(16).padStart(2, '0')).join('').toUpperCase(), a: m.length > 3 ? +m[3] : 1 }; };
@@ -61,7 +62,7 @@ function carry(svg, U) {
   }
   const seeThrough = (f, a) => { const t = Math.round(100 - a * 100); if (t > 95) { f.fa = 95; f.op = Math.max(1, Math.round(a / 0.05 * 100)); } else if (t >= 1) f.fa = t; };
   const fill = (f, p) => { f.fill = p.c; if (p.gs) { f.fill2 = p.c2; f.grad = p.grad; f.gs = p.gs; if (p.grad === 'lin') f.ga = p.ga; } else seeThrough(f, p.a); };
-  let ground = 0, inGround = false, held = null; const put = (o) => { if (inGround) ground++; if (glow > 0 && o.k === 'shape' && o.f) { const c = o.f.fill && o.f.fill !== 'none' ? o.f.fill : o.f.ln; if (c && c !== 'none') o.f.fx = [{ t: 'glow', b: r1(12 * PT), a: 60, c }]; } objs.push(o); };
+  let now = null, ground = 0, inGround = false, held = null; const put = (o) => { if (inGround) ground++; if (glow > 0 && o.k === 'shape' && o.f) { const c = o.f.fill && o.f.fill !== 'none' ? o.f.fill : o.f.ln; if (c && c !== 'none') o.f.fx = [{ t: 'glow', b: r1(12 * PT), a: 60, c }]; } if (item >= 0) o.item = item; if (go) o.go = go; if (!inGround && now) Object.defineProperty(o, 'el', { value: now }); objs.push(o); };   // `el`: the thing of the drawing it was made of, for the way back (both.js)
   // runs of points on the slide -> a free form in its box
   // the lines a ground pattern draws in one look are one thing: a slide of Madav Studio takes 80
   function free(rs, f) {
@@ -118,7 +119,7 @@ function carry(svg, U) {
     const s = scaleOf(M), fs = parseFloat(cs.fontSize), p0 = el.getStartPositionOfChar(0), len = el.getComputedTextLength(), slack = len * (parseFloat(cs.letterSpacing) ? 0.5 : 0.12) + 6, an = cs.textAnchor;   // room for another font, more where the letters stand apart
     let c = rgb(cs.fill); if (!c) { const g = paint(cs.fill, 1, 1, 1); if (!g) return; note('words filled with a gradient, carried in its first colour'); c = { c: g.c, a: 1 }; }
     const x = an === 'middle' ? p0.x - slack / 2 : an === 'end' ? p0.x - slack : p0.x, y = p0.y - fs, w = len + slack, h = fs * 1.3, mid = at(M, x + w / 2, y + h / 2), rot = (Math.atan2(M.b, M.a) * 180 / Math.PI + 360) % 360;
-    const f = { font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().slice(0, 60), pt: lim(r1(fs * s * PT), 3, 96), c: c.c, al: an === 'middle' ? 'center' : an === 'end' ? 'right' : 'left', an: 'm', fit: 'none', wrap: 'none', ins: [0, 0, 0, 0] };
+    const f = { font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().slice(0, 60), pt: lim(r1(fs * s * PT), 3, most || 96), c: c.c, al: an === 'middle' ? 'center' : an === 'end' ? 'right' : 'left', an: 'm', fit: 'none', wrap: 'none', ins: [0, 0, 0, 0] };
     const fw = lim(Math.round(parseFloat(cs.fontWeight) / 100) * 100, 300, 700); if (fw !== 400) f.fw = fw; if (parseFloat(cs.fontWeight) < 300) note('words lighter than the lightest weight (300)');
     if (cs.fontStyle === 'italic') f.i = 1; const ls = parseFloat(cs.letterSpacing); if (ls) f.ls = lim(r1(ls * s * PT), -5, 20);
     const a = Math.round(c.a * parseFloat(cs.fillOpacity) * op * 100); if (a < 100) f.op = Math.max(1, a);
@@ -131,14 +132,17 @@ function carry(svg, U) {
     if (m[1] === 'gif') return [at8(6) + at8(7) * 256, at8(8) + at8(9) * 256];
     for (let i = 2; i + 9 < b.length;) { if (at8(i) !== 255) return null; const k = at8(i + 1); if (k >= 192 && k <= 207 && k !== 196 && k !== 200 && k !== 204) return [at8(i + 7) * 256 + at8(i + 8), at8(i + 5) * 256 + at8(i + 6)]; i += 2 + at8(i + 2) * 256 + at8(i + 3); }
     return null; } catch (e) { return null; } };
-  function walk(el, M0, op0, inUse) {
+  // which item of a page that builds up a thing belongs to, and the page a press on it leads to
+  const items = itemsOn(svg); let item = -1, go = '';
+  function walk(el, M0, op0, inUse) { const item0 = item, go0 = go, i = items.indexOf(el); if (i >= 0) item = i; if (el.getAttribute('data-go')) go = el.getAttribute('data-go'); walk1(el, M0, op0, inUse); item = item0; go = go0; }
+  function walk1(el, M0, op0, inUse) {
     const t = el.tagName; if (el === probe || /^(defs|title|desc|style|script|metadata|linearGradient|radialGradient|pattern|filter|clipPath|mask|animate.*|set)$/.test(t)) return;
     const cs = getComputedStyle(el); if (!inUse && (cs.display === 'none' || cs.visibility === 'hidden')) return;
     const op = op0 * (parseFloat(cs.opacity) || (cs.opacity === '0' ? 0 : 1)), M = M0.multiply(local(el)); if (!(op > 0)) return;
     const fx = (el.getAttribute('filter') || '').replace(/[^a-z]/gi, '').replace(/^url/, ''), lit = fx === 'glow'; if (fx && !lit) note('an effect (' + fx + ')'); if (lit) glow++; if (el.getAttribute('clip-path')) note('a cut to a form'); if (el.getAttribute('mask')) note('a mask');
     if (t === 'g' || t === 'svg' || t === 'a') [...el.children].forEach((c) => walk(c, M, op, inUse));
     else if (t === 'use') { const ref = document.getElementById((el.getAttribute('href') || el.getAttribute('xlink:href') || '').slice(1)); if (ref) { const g = ref.id === 'ground' && !inGround; if (g) { inGround = true; held = {}; } walk(ref, M.translate(num(el, 'x'), num(el, 'y')), op, true); if (g) { const all = held; held = null; Object.keys(all).forEach((key) => free(all[key].rs, all[key].f)); inGround = false; } } }
-    else if (/^(rect|circle|ellipse|polygon|polyline|path|line)$/.test(t)) shape(el, M, op, cs);
+    else if (now = el, /^(rect|circle|ellipse|polygon|polyline|path|line)$/.test(t)) shape(el, M, op, cs);
     else if (t === 'text') words(el, M, op, cs);
     else if (t === 'image') { const src = el.getAttribute('href') || el.getAttribute('xlink:href') || '', how = el.getAttribute('preserveAspectRatio') || 'xMidYMid meet', d = sizeOf(src);
       let x = num(el, 'x'), y = num(el, 'y'), w = num(el, 'width'), h = num(el, 'height');
@@ -158,7 +162,8 @@ function studioFiles(ks) {
   const pages = ks.filter((k) => holders[k] && holders[k].firstChild).map((k) => { const svg = holders[k].firstChild, g = carry(svg, 96); g.key = k; g.name = svg.getAttribute('aria-label') || PAGE[k] || k; g.n = g.objs.length;
     if (g.objs.length > 80 && g.ground) { g.objs = g.objs.filter((o, i) => i === 0 || i > g.ground); g.left['the ground pattern, left out to stay within 80 things'] = 1; }
     if (g.objs.length > 80) { g.left['things past the 80 a slide takes'] = g.objs.length - 80; g.objs = g.objs.slice(0, 80); }
-    g.objs.forEach((o, i) => { o.id = 'o' + i.toString(36).padStart(7, '0'); }); return g; });
+    g.objs.forEach((o, i) => { delete o.item; delete o.go; if (o.k === 'text' && /[\[\]]/.test(o.paras[0].t)) o.ph = 1;   // a text in brackets is a place to type: the Studio's own mark for a template's hint words
+      o.id = 'o' + i.toString(36).padStart(7, '0'); }); return g; });
   const files = [], stamp = state.c1.slice(1) + '-' + state.c2.slice(1);
   for (let i = 0, part = 1; i < pages.length; i += 30, part++) { const id = 'engine-' + stamp.toLowerCase() + (pages.length > 30 ? '-' + part : ''), some = pages.slice(i, i + 30);
     files.push({ name: id + '.json', slides: some.length, text: JSON.stringify({ kind: 'portal.template', v: 1, id, name: 'Template engine' + (pages.length > 30 ? ' ' + part : ''), for: 'deck', about: some.length + ' pages of the template engine, each thing an object of its own.', group: '', look: {}, design: 1,
@@ -168,17 +173,19 @@ function studioFiles(ks) {
 
 // The same objects as the shapes of a slide in a presentation file: every thing a shape or a text of its own.
 // The objects stand in inches; pictures are handed back in `media` for the slide's own parts.
-function shapesXml(objs, media) {
+// `says`: the words for the picture, on its first thing. `to(page)`: the relation of the slide a thing leads to.
+function shapesXml(objs, media, says, to) {
   const E = 914400, emu = (v) => Math.round(v * E), xe = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const FACE = { 'Madav Text': 'Inter', 'Madav Display': 'Fraunces' };
   const clr = (c, al) => '<a:srgbClr val="' + c.slice(1) + '">' + (al < 1 ? '<a:alpha val="' + Math.round(Math.max(0, al) * 100000) + '"/>' : '') + '</a:srgbClr>';
   const stops = (gs, k) => '<a:gsLst>' + gs.map((g) => '<a:gs pos="' + g.p * 1000 + '">' + clr(g.c, (1 - (g.a || 0) / 100) * k) + '</a:gs>').join('') + '</a:gsLst>';
-  return objs.map((o, i) => { const f = o.f || {}, k = (f.op == null ? 100 : f.op) / 100, id = i + 2;
+  const named = (o, i, kind) => { const r = o.go && to ? to(o.go) : ''; return '<p:cNvPr id="' + (i + 2) + '" name="' + kind + ' ' + (i + 2) + '"' + (!i && says ? ' descr="' + xe(says) + '"' : '') + (r ? '><a:hlinkClick r:id="' + r + '" action="ppaction://hlinksldjump"/></p:cNvPr>' : '/>'); };
+  return objs.map((o, i) => { const f = o.f || {}, k = (f.op == null ? 100 : f.op) / 100;
     const xfrm = '<a:xfrm' + (o.rot ? ' rot="' + Math.round(o.rot * 60000) + '"' : '') + (o.fv ? ' flipV="1"' : '') + '><a:off x="' + emu(o.x) + '" y="' + emu(o.y) + '"/><a:ext cx="' + emu(o.w) + '" cy="' + emu(o.h) + '"/></a:xfrm>';
     if (o.k === 'pic') { const m = /^data:image\/(png|jpeg|webp|gif);base64,(.*)$/.exec(o.src); if (!m) return ''; media.push({ ext: m[1] === 'jpeg' ? 'jpg' : m[1], b64: m[2] });
-      return '<p:pic><p:nvPicPr><p:cNvPr id="' + id + '" name="Picture ' + id + '"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rIdM' + media.length + '"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>' + xfrm + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'; }
+      return '<p:pic><p:nvPicPr>' + named(o, i, 'Picture') + '<p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rIdM' + media.length + '"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>' + xfrm + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'; }
     if (o.k === 'text') { const t = o.paras.map((p) => p.t).join(' '), al = f.al === 'center' ? 'ctr' : f.al === 'right' ? 'r' : 'l';
-      return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>' + xfrm + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
+      return '<p:sp><p:nvSpPr>' + named(o, i, 'Text') + '<p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>' + xfrm + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
         + '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="' + al + '"/><a:r><a:rPr lang="en-US" sz="' + Math.round(f.pt * 100) + '"' + (f.fw >= 600 ? ' b="1"' : '') + (f.i ? ' i="1"' : '') + (f.ls ? ' spc="' + Math.round(f.ls * 100) + '"' : '') + ' dirty="0">'
         + '<a:solidFill>' + clr(f.c, k) + '</a:solidFill><a:latin typeface="' + xe(FACE[f.font] || f.font) + '"/></a:rPr><a:t>' + xe(t) + '</a:t></a:r></a:p></p:txBody></p:sp>'; }
     let geom;
@@ -191,7 +198,17 @@ function shapesXml(objs, media) {
       : '<a:solidFill>' + clr(f.fill, fa) + '</a:solidFill>';
     const ln = !f.ln || f.ln === 'none' ? '<a:ln><a:noFill/></a:ln>' : '<a:ln w="' + Math.round(f.lw * 12700) + '"' + (f.cap === 'rnd' ? ' cap="rnd"' : '') + '>' + (f.lgs ? '<a:gradFill>' + stops(f.lgs, k) + '<a:lin ang="' + Math.round((f.lga || 0) * 60000) + '" scaled="0"/></a:gradFill>' : '<a:solidFill>' + clr(f.ln, (1 - (f.lt || 0) / 100) * k) + '</a:solidFill>') + (f.ld ? '<a:prstDash val="dash"/>' : '') + '</a:ln>';
     const fx = f.fx && f.fx[0] && f.fx[0].t === 'glow' ? '<a:effectLst><a:glow rad="' + Math.round(f.fx[0].b * 12700) + '">' + clr(f.fx[0].c, f.fx[0].a / 100 * k) + '</a:glow></a:effectLst>' : '';
-    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Shape ' + id + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' + xfrm + geom + fill + ln + fx + '</p:spPr></p:sp>'; }).join('');
+    return '<p:sp><p:nvSpPr>' + named(o, i, 'Shape') + '<p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' + xfrm + geom + fill + ln + fx + '</p:spPr></p:sp>'; }).join('');
+}
+// The items of a page, one on each press: the format's own "Appear", started by a click; the things of one item come together.
+function buildXml(objs) {
+  const sets = []; objs.forEach((o, i) => { if (o.item === undefined) return; (sets[o.item] = sets[o.item] || []).push([i + 2, o.k]); }); const all = sets.filter(Boolean); if (all.length < 2) return '';
+  let id = 2; const n = () => ++id, now = '<p:stCondLst><p:cond delay="0"/></p:stCondLst>';
+  const one = ([sp, k], j) => '<p:par><p:cTn id="' + n() + '" presetID="1" presetClass="entr" presetSubtype="0" fill="hold"' + (k === 'pic' ? '' : ' grpId="0"') + ' nodeType="' + (j ? 'withEffect' : 'clickEffect') + '">' + now + '<p:childTnLst><p:set><p:cBhvr><p:cTn id="' + n() + '" dur="1" fill="hold">' + now + '</p:cTn><p:tgtEl><p:spTgt spid="' + sp + '"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par>';
+  const clicks = all.map((l) => '<p:par><p:cTn id="' + n() + '" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="' + n() + '" fill="hold">' + now + '<p:childTnLst>' + l.map(one).join('') + '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>').join('');
+  const turn = (k, e) => '<p:' + k + 'CondLst><p:cond evt="' + e + '" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:' + k + 'CondLst>';
+  return '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>' + clicks + '</p:childTnLst></p:cTn>' + turn('prev', 'onPrev') + turn('next', 'onNext') + '</p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>'
+    + [].concat(...all).filter((q) => q[1] !== 'pic').map(([sp, k]) => '<p:bldP spid="' + sp + '" grpId="0"' + (k === 'text' ? '' : ' animBg="1"') + '/>').join('') + '</p:bldLst></p:timing>';
 }
 // What a page holds that no shape of a presentation file can say: such a page is saved as a picture.
 const asPicture = (left) => Object.keys(left).some((k) => /^a <|^a picture|cut to a form|a mask|cannot read|fill that is a|an effect/.test(k));
