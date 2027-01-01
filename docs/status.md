@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far. The first direct session handed over on 1 January 2027; a new one carries on.
+The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far. The direct session that set the project up handed over on 1 January 2027; a coordinator carries on.
 
 ## Which build
 
@@ -17,7 +17,8 @@ The first version. Set up on 2027-01-01. The blueprint and the plan hold notes o
 
 ## Who coordinates
 
-Nobody: no build is started. A direct session works with the owner. It was `session_01AxkzwaSso3Sp1GjRj23BsH` until the handover; the new direct session writes its own here.
+`session_01AxkzwaSso3Sp1GjRj23BsH`, the direct session that set the project up, until this handover. The owner asked it to start its successor itself (decision 33), so the successor takes over as the coordinator of the first version and writes its own session here.
+No build is started. Until the owner says "start creating" and then "start building", the coordinator works with him on the brainstorm, and changes the mock itself: the mock is not product code.
 Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Merged

@@ -1,6 +1,6 @@
 # The brainstorm and its mock
 
-How the owner and a direct session work while he is brainstorming, and how the playable mock is changed. Open it before you answer him or touch the mock.
+How the owner and the session that talks with him work while he is brainstorming, and how the playable mock is changed. Open it before you answer him or touch the mock.
 
 ## What it is for
 
@@ -16,6 +16,8 @@ So there is a mock, one HTML page kept as his artifact, that holds every idea so
 - He often sends several messages while the agent is working. Answer each one, in the order they came.
 
 ## How the mock is changed, step by step
+
+The session that talks with the owner changes the mock itself, a coordinator too: the mock is not product code, so it needs no step, no brief and no worker.
 
 1. Its parts stand in `docs/materials/engine-mock/`. `README.md` there says what each part is.
 2. Add the repository `madavai/madav-house-theme`, to read: the build takes the theme's stylesheet, fonts and wordmark from it. Adding a repository switches the locks off: run `node tools/setup.mjs` then, and `node tools/gate.mjs --ci` before you finish.
