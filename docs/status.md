@@ -30,13 +30,14 @@ Nothing yet.
 ## The short list of the handover
 
 - Read first: `docs/blueprint.md`, then `docs/decisions.md`.
-- The mock is an artifact made from the Design type, not a file of this project. Its frame follows the Madav House theme of 31 December 2026, read from `madavai/madav-house-theme`; the theme is not taken into this project yet (the skill `update-theme`).
+- The mock is a plain HTML page kept as an artifact, not a file of this project (a first one on a design board showed as a still frame until Play was pressed; the owner wants a page to play with).
+- Its frame follows the Madav House theme of 31 December 2026, read from `madavai/madav-house-theme`; the theme is not taken into this project yet (the skill `update-theme`).
 - Madav Studio (the DTCKit repository) is read only here and is never changed (decision 2). It takes a template file of its own form, and a PowerPoint file, under "Bring your own template"; a colour there is one of its theme's names or a fixed value, and a gradient holds up to eight colours.
 - The set-up pull request is open as a draft and waits for the owner's word: https://github.com/madavai/MStudio-Templates/pull/1
 
 ## Waiting for the owner
 
-- Try the mock of the engine, https://claude.ai/artifact/9NgYqWDwArJ4LthRn7pJLb, and say what is right and wrong: the taste of the slides, the sliders, and which way an item gets its colour (along the gradient, or many colours).
+- Try the mock of the engine, a plain HTML page whose sliders work at once, https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V, and say what is right and wrong: the taste of the slides, the sliders, and which way an item gets its colour (along the gradient, or many colours).
 - Still to ask for the blueprint: how a finished template reaches Madav Studio, what besides colour can be changed, photos, animation, and how much the first version holds.
 - The fifteen example presentations show the taste only (decision 8) and are kept out of the repository.
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
