@@ -81,7 +81,9 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
-- The brainstorm of your first point, an uploaded PowerPoint file kept whole and recoloured by the sliders (decision 42). Nothing of it is built. Open: whether the file itself stays the truth and only its colours are changed (the agent's advice), or it is translated into the engine's own slides; and where "everything as it is" must hold: in the downloaded file, on the engine's screen, in Madav Studio.
+- The brainstorm of your first point, an uploaded PowerPoint file kept whole and recoloured by the sliders (decision 42). Nothing of it is built.
+  - Open: the file itself stays the truth and only its colours are changed (the agent's advice), or it is translated into the engine's own slides.
+  - Open: where "everything as it is" must hold: in the downloaded file, on the engine's screen, in Madav Studio.
 - Your next points of feedback: you named this one "the first".
 - Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
