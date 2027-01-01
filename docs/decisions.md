@@ -6,7 +6,7 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 1. 1 January 2027: no mock and no object is made before the owner's requirement is understood in full; questions come first ("Ask me questions. I want to make sure you have understood my business requirement 100% before we create any mock or any object.").
 2. 1 January 2027: nothing in the DTCKit project (Madav Studio) is changed; the colour sliders are in this project's engine, which makes the templates and changes their colour and gradient combination ("Do not change anything in the DTCKit project. The objective is having the slider in this project's engine.").
 3. 1 January 2027: a template is a single slide that belongs to a family; a family shares one look and one set of sliders.
-4. 1 January 2027: templates are designed here as originals first; reading in PowerPoint files is a later stage.
+4. 1 January 2027: templates are designed here as originals first; reading in PowerPoint files is a later stage. (its second half replaced by 21)
 5. 1 January 2027: the sliders are two colours and a mood: the gradient's first colour, its second colour, and the mood (light to dark, calm to vivid). The engine works out every other colour from them.
 6. 1 January 2027: the engine is made so that Madav Studio can take this capability in later ("I should be able to adopt this capability inside Mother Studio in the future."); until then decision 2 holds, and nothing there is changed.
 7. 1 January 2027: a moving mock of the engine is made now, before the remaining questions ("I would like to see a mock"); it shows one family of four slides, and a switch between the two ways an item gets its colour. For this mock it takes the place of decision 1.
@@ -23,3 +23,4 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 18. 1 January 2027: the engine manages content as well as colour, and everything in it is chosen, never made from scratch: a person selects the pages he wants and the process he wants ("Everything should be: select, use it, click, use it.").
 19. 1 January 2027: the templates cater to every kind of slide: sales, metrics, finance, supply chain, growth and any kind of process ("The template should cater to all kinds of slides").
 20. 1 January 2027: an uploaded presentation is taken in and turned into the engine's own form, so that its colours can be changed and it can be used again. Decision 4 put this in a later stage; when it is built is not decided anew.
+21. 1 January 2027: reading an uploaded presentation is in the first version ("Upload in first version"), after a first reader in the mock read all fifteen of his example files.

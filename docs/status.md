@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The blueprint is being made, and decisions 1 to 20 and a plan of 39 steps in eleven stages are written down. A moving mock of the engine is ready for the owner to try: one family of four slides, recoloured by two colours and a mood.
+The blueprint is being made, and decisions 1 to 21 and a plan of 39 steps in eleven stages are written down. A moving mock of the engine is ready for the owner to try: one family of four slides, recoloured by two colours and a mood.
 
 ## Which build
 
@@ -40,8 +40,8 @@ Nothing yet.
 
 - Read the plan and say whether its stages and their order are right. Nothing is built before "start building".
 - Six ideas for managing content are in the mock and on the page "More ideas for the engine", not yet in the plan: say which stay.
-- Step 37, step 38 and step 39 are new, from your words: choosing pages, defining a process, pages for every subject. Step 19, reading a PowerPoint file, has a working first try in the mock.
-- Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, and step 17. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
+- Step 37, step 38 and step 39 are new, from your words: choosing pages, defining a process, pages for every subject. Step 19, reading a PowerPoint file, has a working first try in the mock and is in the first version now (decision 21).
+- Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, step 17 and step 19. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
 - How many company colours a person can set, two or up to five (step 1). An open page or a sign-in for customers, and where the engine runs (step 17).
 - The font on the slides (step 7), and whether the switch for each item's colour stays (step 9).
 - The mock, a plain HTML page with nineteen kinds of page and six tabs of controls (Pages, Process, Colours, Look, Brand, Create).
