@@ -9,15 +9,16 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The owner is brainstorming. The blueprint and the plan hold notes of it, and none of it is agreed (decision 22 and decision 23). A playable mock shows every idea so far. This direct session is long and has told the owner that a new one should carry on.
+The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far. The first direct session handed over on 1 January 2027; a new one carries on.
 
 ## Which build
 
-The first version. Set up on 2027-01-01; it has no blueprint yet, so no step and no stage.
+The first version. Set up on 2027-01-01. The blueprint and the plan hold notes of the brainstorm only (decision 22 and decision 23): no step is agreed and none is Ready.
 
 ## Who coordinates
 
-Nobody yet. A direct session set the project up and makes the blueprint with the owner.
+Nobody: no build is started. A direct session works with the owner. It was `session_01AxkzwaSso3Sp1GjRj23BsH` until the handover; the new direct session writes its own here.
+Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Merged
 
@@ -25,37 +26,49 @@ Nothing yet.
 
 ## Running
 
-Nothing yet.
+None.
 
 ## The short list of the handover
 
-- Read first: `docs/blueprint.md`, then `docs/decisions.md`.
-- To carry on with the mock: its parts stand in `docs/materials/engine-mock/`, with how to build them. Build, test in a browser, then send the built file to the owner's artifact (slug `56b0a2f2-e0f3-4263-b86e-73dba733584e`); his status page is slug `b4f3fb7d-a2c2-4480-a4a8-15127d8512fc`.
-- The owner's way of working: he asks for ideas, then asks to see each one working in the mock. He wants plain HTML he can press, never a picture. New ideas go on `docs/pages/more-ideas.md` as notes, his own words into `docs/decisions.md`.
-- Not proven yet, and the agent's advice for the next step: write a real Madav Studio template file from the mock and open it in a local copy of the Studio, changing nothing there.
-- The mock's ideas are shown to be judged: none is a step of the plan until the owner says so.
-- The mock is a plain HTML page kept as an artifact, not a file of this project (a first one on a design board showed as a still frame until Play was pressed; the owner wants a page to play with).
-- The mock carries the Madav House theme of 31 December 2026 inside its one file (its stylesheet, fonts, wordmark and icons, read from `madavai/madav-house-theme`); the theme is not taken into this project yet (the skill `update-theme`).
-- Madav Studio (the DTCKit repository) is read only here and is never changed (decision 2). It takes a template file of its own form, and a PowerPoint file, under "Bring your own template"; a colour there is one of its theme's names or a fixed value, and a gradient holds up to eight colours.
-- The set-up pull request is open as a draft and waits for the owner's word: https://github.com/madavai/MStudio-Templates/pull/1
+Handed over by `session_01AxkzwaSso3Sp1GjRj23BsH`. What this page held before: `docs/history/handover-first-version-2027-01-01.md`.
+
+- Where the owner stands: he asks for ideas, has each one put into the mock, and tries it. The last round put in twenty-two ideas and one press for a light or a dark presentation (decision 30 and decision 31). He has not answered yet what he thinks of them.
+- The agent's advice, not answered yet: before more ideas, prove that a page can be edited in Madav Studio, by writing a real template file from the mock and opening it in a local copy of the Studio, changing nothing there.
+- Every idea stands on the page `docs/pages/more-ideas.md`, in five rounds. His own words stand in `docs/decisions.md`, 1 to 31.
+- The mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V . An older one on a design board is superseded and not deleted: https://claude.ai/artifact/9NgYqWDwArJ4LthRn7pJLb
+- What a new session does not have: the owner's fifteen example presentations (he uploaded them to the old session; ask him for them only when they are needed), and the checkouts of Madav Studio and of the House theme (add each, to read).
+- The set-up pull request is open as a draft: https://github.com/madavai/MStudio-Templates/pull/1
+
+### Decided for the owner since the last handover
+
+There was no handover before this one: these are the choices taken for him since the project was set up.
+
+- The mock's parts and its checks are kept in `docs/materials/engine-mock/`, so that a new session can change the mock. He was told, not asked.
+- A draft of the blueprint's first chapters and a plan of 39 steps were written before he said he was still brainstorming. They stay as notes, on his word (decision 23). The chapters are behind his later words: the final blueprint is drafted anew from the decisions.
+- Step 37, step 38 and step 39 were written from his words without a question.
+- In the mock, "You are here" became the status "Doing" of a step.
+- The light face of a dark presentation is set clearer than a mirror of the dark one.
+- The mock reads the first twelve slides of an uploaded file.
+- The presentation file the mock downloads holds each page as a picture.
+
+### Faults found since the last handover
+
+- Not proven: that every page can be edited in Madav Studio (decision 26). The mock writes no Studio template file.
+- Not tried: the mock's downloads inside the Claude app, where each save is confirmed, and its microphone.
+- The reader of uploaded files does not carry over shadows, glows, 3D, charts, tables, animation, drawings of the slide master, or a font the device lacks.
+- Only the cover is arranged anew for a square or an upright page; the other pages are fitted.
+- Where an idea needs a model or a service, simple rules stand in. Each such place says so in the mock, and the list stands in `docs/reference/brainstorm-and-mock.md`.
+- The repository is public, and the template's page says to choose Private.
 
 ## Waiting for the owner
 
-- Nothing about the blueprint or the plan is asked of you while you brainstorm. Say "start creating" when you want the blueprint made.
-- The draft that is written already stays, as notes (decision 23).
-- Six ideas for managing content and the eighteen of the third round are in the mock and on the page "More ideas for the engine", as notes, not in the plan.
-- The fifth round of twenty-two ideas (decision 29) is in the mock too, with one press for a light or a dark presentation (decision 30). Where an idea needs a model or a service, simple rules stand in and the mock says so.
-- Step 37, step 38 and step 39 are new, from your words: choosing pages, defining a process, pages for every subject. Step 19, reading a PowerPoint file, has a working first try in the mock and is in the first version now (decision 21).
-- Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, step 17 and step 19. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
-- How many company colours a person can set, two or up to five (step 1). An open page or a sign-in for customers, and where the engine runs (step 17).
-- The font on the slides (step 7), and whether the switch for each item's colour stays (step 9).
-- The mock also has six ready designs to switch between and to change, designs of one's own, format sliders for all pages, changes to one page alone, and a plain page (decision 26, decision 27 and decision 28).
-- The mock counts the objects of each page against Madav Studio's 80 on a slide: every page is under it. It does not write the Studio's template file yet, so editing in the Studio is not proven.
-- The mock is now an app in the Madav House theme, with its sidebar, a dark and a light face, thirty kinds of page, and two downloads: an HTML page and a presentation document (decision 24 and decision 25).
-- In the downloaded presentation each page is a picture, not editable shapes. The editable way into Madav Studio is the template file of step 10.
-- Every idea of the three rounds can be tried in it, except "From a sketch", which needs a model: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
-- The fifteen example presentations show the taste only (decision 8) and are kept out of the repository.
-- The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
+- Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
+- Whether to prove editing in Madav Studio before more ideas are added (the agent's advice).
+- "Start creating", when the brainstorm has arrived: then the blueprint is drafted from the final version for you to approve (decision 23).
+- Still open from before: how many company colours a person can set, two or up to five; an open page or a sign-in for customers, and where the engine runs; the font on the slides.
+- Which of the ideas go into the plan, and which steps belong to the first version. All of it is notes until then.
+- The set-up pull request waits for your word: https://github.com/madavai/MStudio-Templates/pull/1
+- The repository is public. It is changed in the repository's Settings, by you alone.
 
 ## Questions waiting for their step
 

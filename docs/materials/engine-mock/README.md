@@ -11,3 +11,11 @@ These are the parts of the playable mock the owner tries during the brainstorm. 
 
 To build it: `python3 build.py <the project folder of a madav-house-theme checkout> <the file to write>`. The theme is `madavai/madav-house-theme`; the mock was built against its state of 31 December 2026.
 The built file is kept as the owner's artifact, named in `docs/status.md`, not in this repository.
+
+## The checks
+
+`checks/` holds the scripts that press the mock's controls in a browser and write pictures to look at:
+`node checks/play8.js <the built file> <a folder for the pictures>`. `open5.js` only opens the page in both faces; `play7.js` tries the designs; `play8.js` the newest round.
+They need a small picture named `logo.png` in the folder for the pictures. `play6.js` also takes a third folder with the owner's example presentations, named `t01.pptx` to `t15.pptx`, which are not in this repository.
+How the mock is changed and shown to the owner: `docs/reference/brainstorm-and-mock.md`.
+

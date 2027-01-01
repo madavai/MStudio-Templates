@@ -10,4 +10,4 @@ The overview of the product as it is today, and the list of its detailed pages. 
 
 | Subject | Page | Open it when |
 |---|---|---|
-| (none yet) | | |
+| The brainstorm and its mock | `brainstorm-and-mock.md` | Before you answer the owner while he brainstorms, or change the mock |
