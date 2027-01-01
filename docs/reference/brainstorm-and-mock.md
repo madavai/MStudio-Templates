@@ -65,6 +65,12 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - A menu's tiles are the kinds of page in the deck (Explain, Steps, Numbers), not chapters of his own. HTML and PowerPoint keep the jumps; Madav Studio drops them.
 - Item by item: in PowerPoint and Madav Studio the items come one a press, but those before are not dimmed.
 - A code to scan: real, up to 62 letters. Whether the address exists is not checked.
+- Back from the Studio: real for words, places, sizes, colours and added shapes of a PowerPoint file. The rule finds each engine page by its shapes, from the file's own note or what this device saved last. Tables, charts and animation are not read. A change finds no place where another layout has no such thing, and the page counts those.
+- A page that is not the engine's: recoloured by rule, its shapes stay. Madav Studio's template file is not taken back: the Studio writes none of a changed deck.
+- A new dress: simple rules choose the page, a model would choose better. A page counts only when every word and figure is on it; else the words stand on a plain page. Pictures and animation are left out, a chart becomes its figures, 24 slides at most.
+- Places to type: what to write and how long is a rule's guess. In Madav Studio's template file each is marked `ph: 1`: a click only picks the text; emptied, it says "Add a text" and is not shown. PowerPoint has no such place on a plain slide.
+- Figures from a dashboard: three made-up dashboards, and "A new day" makes the numbers up. The mark "live" is on the screen only.
+- Versions: real, twelve at most, on the device. Logos, photos and the "before" pictures are not in them.
 - From a sketch: not there at all.
 
 ## What must never happen

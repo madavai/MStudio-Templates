@@ -62,7 +62,7 @@ function carry(svg, U, most) {
   }
   const seeThrough = (f, a) => { const t = Math.round(100 - a * 100); if (t > 95) { f.fa = 95; f.op = Math.max(1, Math.round(a / 0.05 * 100)); } else if (t >= 1) f.fa = t; };
   const fill = (f, p) => { f.fill = p.c; if (p.gs) { f.fill2 = p.c2; f.grad = p.grad; f.gs = p.gs; if (p.grad === 'lin') f.ga = p.ga; } else seeThrough(f, p.a); };
-  let ground = 0, inGround = false, held = null; const put = (o) => { if (inGround) ground++; if (glow > 0 && o.k === 'shape' && o.f) { const c = o.f.fill && o.f.fill !== 'none' ? o.f.fill : o.f.ln; if (c && c !== 'none') o.f.fx = [{ t: 'glow', b: r1(12 * PT), a: 60, c }]; } if (item >= 0) o.item = item; if (go) o.go = go; objs.push(o); };
+  let now = null, ground = 0, inGround = false, held = null; const put = (o) => { if (inGround) ground++; if (glow > 0 && o.k === 'shape' && o.f) { const c = o.f.fill && o.f.fill !== 'none' ? o.f.fill : o.f.ln; if (c && c !== 'none') o.f.fx = [{ t: 'glow', b: r1(12 * PT), a: 60, c }]; } if (item >= 0) o.item = item; if (go) o.go = go; if (!inGround && now) Object.defineProperty(o, 'el', { value: now }); objs.push(o); };   // `el`: the thing of the drawing it was made of, for the way back (both.js)
   // runs of points on the slide -> a free form in its box
   // the lines a ground pattern draws in one look are one thing: a slide of Madav Studio takes 80
   function free(rs, f) {
@@ -142,7 +142,7 @@ function carry(svg, U, most) {
     const fx = (el.getAttribute('filter') || '').replace(/[^a-z]/gi, '').replace(/^url/, ''), lit = fx === 'glow'; if (fx && !lit) note('an effect (' + fx + ')'); if (lit) glow++; if (el.getAttribute('clip-path')) note('a cut to a form'); if (el.getAttribute('mask')) note('a mask');
     if (t === 'g' || t === 'svg' || t === 'a') [...el.children].forEach((c) => walk(c, M, op, inUse));
     else if (t === 'use') { const ref = document.getElementById((el.getAttribute('href') || el.getAttribute('xlink:href') || '').slice(1)); if (ref) { const g = ref.id === 'ground' && !inGround; if (g) { inGround = true; held = {}; } walk(ref, M.translate(num(el, 'x'), num(el, 'y')), op, true); if (g) { const all = held; held = null; Object.keys(all).forEach((key) => free(all[key].rs, all[key].f)); inGround = false; } } }
-    else if (/^(rect|circle|ellipse|polygon|polyline|path|line)$/.test(t)) shape(el, M, op, cs);
+    else if (now = el, /^(rect|circle|ellipse|polygon|polyline|path|line)$/.test(t)) shape(el, M, op, cs);
     else if (t === 'text') words(el, M, op, cs);
     else if (t === 'image') { const src = el.getAttribute('href') || el.getAttribute('xlink:href') || '', how = el.getAttribute('preserveAspectRatio') || 'xMidYMid meet', d = sizeOf(src);
       let x = num(el, 'x'), y = num(el, 'y'), w = num(el, 'width'), h = num(el, 'height');
@@ -162,7 +162,8 @@ function studioFiles(ks) {
   const pages = ks.filter((k) => holders[k] && holders[k].firstChild).map((k) => { const svg = holders[k].firstChild, g = carry(svg, 96); g.key = k; g.name = svg.getAttribute('aria-label') || PAGE[k] || k; g.n = g.objs.length;
     if (g.objs.length > 80 && g.ground) { g.objs = g.objs.filter((o, i) => i === 0 || i > g.ground); g.left['the ground pattern, left out to stay within 80 things'] = 1; }
     if (g.objs.length > 80) { g.left['things past the 80 a slide takes'] = g.objs.length - 80; g.objs = g.objs.slice(0, 80); }
-    g.objs.forEach((o, i) => { delete o.item; delete o.go; o.id = 'o' + i.toString(36).padStart(7, '0'); }); return g; });
+    g.objs.forEach((o, i) => { delete o.item; delete o.go; if (o.k === 'text' && /[\[\]]/.test(o.paras[0].t)) o.ph = 1;   // a text in brackets is a place to type: the Studio's own mark for a template's hint words
+      o.id = 'o' + i.toString(36).padStart(7, '0'); }); return g; });
   const files = [], stamp = state.c1.slice(1) + '-' + state.c2.slice(1);
   for (let i = 0, part = 1; i < pages.length; i += 30, part++) { const id = 'engine-' + stamp.toLowerCase() + (pages.length > 30 ? '-' + part : ''), some = pages.slice(i, i + 30);
     files.push({ name: id + '.json', slides: some.length, text: JSON.stringify({ kind: 'portal.template', v: 1, id, name: 'Template engine' + (pages.length > 30 ? ' ' + part : ''), for: 'deck', about: some.length + ' pages of the template engine, each thing an object of its own.', group: '', look: {}, design: 1,

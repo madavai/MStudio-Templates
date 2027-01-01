@@ -1,9 +1,9 @@
 // an icon for the page's own controls, in one of the three styles
 const iconSvg = (k, style) => '<svg viewBox="0 0 24 24" class="at-ic" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconMarks(k, style, 'currentColor', 'var(--panel)') + '</svg>';
 // ---- painting: the controls stay in place, only what they show changes
-const holders = {}, TABS = ['start', 'design', 'pages', 'proc', 'col', 'look', 'brand', 'make', 'coach'];
+const holders = {}, TABS = ['start', 'design', 'pages', 'proc', 'col', 'look', 'brand', 'make', 'studio', 'coach'];
 const SEGS = ['look', 'count', 'many', 'as', 'shape', 'pat', 'lp', 'lt', 'lf', 'motion', 'few', 'fmt', 'logoAt', 'font', 'weight', 'frame', 'headS', 'scope', 'lang', 'pic', 'sched', 'icon'];
-const TOGS = ['kCol', 'kLook', 'kShape', 'kLay', 'showLogo', 'brandLock', 'pageNo', 'footer', 'secCol', 'where', 'cb', 'margin', 'heads', 'zoomP', 'zoomM', 'tso', 'linkAt', 'alt'];
+const TOGS = ['kCol', 'kLook', 'kShape', 'kLay', 'showLogo', 'brandLock', 'pageNo', 'footer', 'secCol', 'where', 'cb', 'margin', 'heads', 'zoomP', 'zoomM', 'tso', 'linkAt', 'alt', 'places'];
 const POINTS = { growth: 'point', finance: 'bar', table: 'bar or point' };   // the charts that take a callout
 const ZOOM = { process: 'zoomP', map: 'zoomM' };
 const RANGES = ['light', 'vivid', 'depth', 'patS', 'flow', 'shade', 'corner', 'pad', 'line', 'type'];
@@ -85,24 +85,32 @@ function health(P, S, chosen, objs, all) {
 }
 const PROC = { 0: 'Items', 6: 'Arrows', 1: 'Stairs', 2: 'Cycle', 5: 'Funnel', 3: 'Mountain', 4: 'Road' };
 
-function paint() {
-  const P = rule(state), S = slides(P, Object.assign({}, state, { _bare: 1 })), mine1 = deckOf(), worn = {};
+// the deck of `state`, ready to be drawn page by page: painted here, and drawn small for the versions (both.js)
+function sheet() {
+  ownPages(); const P = rule(state), S = slides(P, Object.assign({}, state, { _bare: 1 })), mine1 = deckOf(), worn = {};
   // a page that wears a design of its own is drawn from its own settings, and so are the pages the engine adds to it
   const drawn = (k) => { const ov = state.over[k]; if (!ov) return S; if (!worn[k]) { const m = Object.assign({}, state, ov, { _bare: 1 }); worn[k] = slides(Object.assign({}, P, { look: m.look }), m); } return worn[k]; };
-  const chosen = allPages = [].concat(...mine1.map((k) => [k].concat(drawn(k).more[k] || [])));
-  chosen.forEach((k) => { const b = baseOf(k); if (b !== k && !PAGE[k]) PAGE[k] = PAGE[b] + (b === 'agenda' ? ', continued' : ', part ' + k.split('~')[1]); if (!holders[k]) makeHolder(k, PAGE[k]); });
-  document.documentElement.dataset.theme = state.face;
-  $('defs').innerHTML = defsOf(P, state);
-  const fresh = shownPages !== chosen.join(); shownPages = chosen.join();
+  const chosen = [].concat(...mine1.map((k) => [k].concat(drawn(k).more[k] || [])));
+  chosen.forEach((k) => { const b = baseOf(k); if (b !== k && !PAGE[k]) PAGE[k] = PAGE[b] + (b === 'agenda' ? ', continued' : ', part ' + k.split('~')[1]); });
   const W = FMT[state.fmt][0], H = FMT[state.fmt][1], k0 = Math.min(W / 960, H / 540), tx = (W - 960 * k0) / 2, ty = (H - 540 * k0) / 2, gk = Math.max(W / 960, H / 540);
   const secs = []; chosen.forEach((k) => { const g = groupOf(k); if (secs.indexOf(g) < 0) secs.push(g); }); const secIts = P.set(Math.max(2, secs.length));
+  // one page: what it is, and what stands on it
+  const page = (k, i) => { const ov = state.over[baseOf(k)], Sk = drawn(baseOf(k)), pg = ownPage(k, P) || Sk.pages[k], sc = Math.min(state.margin ? 0.92 : 1, 1 - 0.16 * (ov && 'pad' in ov ? ov.pad : state.pad) / 100);
+    return { Sk, pg, html: !pg ? '' : '<rect width="' + W + '" height="' + H + '" fill="url(#gbg)"/><g transform="translate(' + ((W - 960 * gk) / 2) + ' ' + ((H - 540 * gk) / 2) + ') scale(' + gk + ')"><use href="#ground"/></g>'
+      + (pg[2] ? pg[1] : '<g transform="translate(' + tx + ' ' + ty + ') scale(' + k0 + ')">' + Sk.deco + (sc < 1 ? '<g transform="translate(' + 480 * (1 - sc) + ' ' + 270 * (1 - sc) + ') scale(' + sc + ')">' + pg[1] + '</g>' : pg[1]) + '</g>') + dress(P, k, i, chosen, secs, secIts, W, H) }; };
+  return { P, S, mine1, chosen, page, W, H, k0 };
+}
+function paint() {
+  const Q = sheet(), { P, S, mine1, chosen, W, H } = Q; allPages = chosen; chosen.forEach((k) => { if (!holders[k]) makeHolder(k, PAGE[k]); });
+  document.documentElement.dataset.theme = state.face;
+  $('defs').innerHTML = defsOf(P, state);
+  const fresh = shownPages !== chosen.join(); shownPages = chosen.join(); mendLost = 0;
   Object.keys(holders).forEach((k) => { holders[k].hidden = chosen.indexOf(k) < 0; });
   const objs = {};
-  chosen.forEach((k, i) => { const h = holders[k], svg = h.firstChild, ov = state.over[baseOf(k)], Sk = drawn(baseOf(k)), pg = Sk.pages[k], sc = Math.min(state.margin ? 0.92 : 1, 1 - 0.16 * (ov && 'pad' in ov ? ov.pad : state.pad) / 100); if (fresh) $('slides').appendChild(h);
+  chosen.forEach((k, i) => { const h = holders[k], svg = h.firstChild, { Sk, pg, html } = Q.page(k, i); if (fresh) $('slides').appendChild(h);
     h.classList.toggle('on', state.sel === k);
     if (pg) { svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('font-family', FONTS[state.font]);
-      svg.innerHTML = '<rect width="' + W + '" height="' + H + '" fill="url(#gbg)"/><g transform="translate(' + ((W - 960 * gk) / 2) + ' ' + ((H - 540 * gk) / 2) + ') scale(' + gk + ')"><use href="#ground"/></g>'
-        + (pg[2] ? pg[1] : '<g transform="translate(' + tx + ' ' + ty + ') scale(' + k0 + ')">' + Sk.deco + (sc < 1 ? '<g transform="translate(' + 480 * (1 - sc) + ' ' + 270 * (1 - sc) + ') scale(' + sc + ')">' + pg[1] + '</g>' : pg[1]) + '</g>') + dress(P, k, i, chosen, secs, secIts, W, H); }
+      svg.innerHTML = html; mend(svg, state.back[k], P, Q.k0); }
     objs[k] = pg ? svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,text,image,line').length - 1 : 0;
     h.querySelector('.at-card-says').textContent = (i + 1) + ' of ' + chosen.length + ' \u00b7 ' + (pg ? pg[0] + ' \u00b7 ' + objs[k] + ' objects' : 'From your file');
     const ah = h.querySelector('[data-appr]'); if (ah) { const own = !!state.owner; if (own) ah.textContent = 'Its words: Brand, Approved pages.'; if (own || ah.dataset.said !== '1') ah.hidden = !own; if (own) ah.dataset.said = ''; }
@@ -161,7 +169,7 @@ function paint() {
     'y-motion': state.motion[0].toUpperCase() + state.motion.slice(1), 'y-every': state.few ? 'Few words' : 'More detail', 'y-rules': state.logoAt === 'none' ? 'No logo place' : 'Logo on every page', 'y-read': g.tone === 'ok' ? 'Good' : 'Look', 'y-design': now ? now.name : 'Your own', 'y-scope': paged() ? PAGE[state.sel] : 'All pages', 'y-score': String(score) };
   says['y-zoom'] = state.zoomP || state.zoomM ? 'On' : 'Off'; says['y-count'] = n + (n === 2 || n <= 6 ? ' in one row' : ' in rows');
   Object.keys(says).forEach((id) => { $(id).textContent = says[id]; });
-  thinking(S); company(P); inFront(S);
+  thinking(S); company(P); inFront(S); bothWays(Q);
   wearUpload(P);
 }
 function set(part0) { const part = Object.assign({}, part0);
@@ -456,8 +464,8 @@ $('dlPptx').addEventListener('click', async () => { const ks = deckAll(); if (!k
         + ks.map((_, i) => '<Override PartName="/ppt/slides/slide' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join('') + '</Types>'],
       ['_rels/.rels', rels([['rId1', 'officeDocument', 'ppt/presentation.xml']])],
       ['ppt/presentation.xml', X + '<p:presentation ' + NSA + '><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>' + ks.map((_, i) => '<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 3) + '"/>').join('') + '</p:sldIdLst><p:sldSz cx="' + cx + '" cy="' + cy + '"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>'],
-      ['ppt/_rels/presentation.xml.rels', rels([['rId1', 'slideMaster', 'slideMasters/slideMaster1.xml'], ['rId2', 'theme', 'theme/theme1.xml']].concat(ks.map((_, i) => ['rId' + (i + 3), 'slide', 'slides/slide' + (i + 1) + '.xml'])))],
-      ['ppt/theme/theme1.xml', theme],
+      ['ppt/_rels/presentation.xml.rels', rels([['rId1', 'slideMaster', 'slideMasters/slideMaster1.xml'], ['rId2', 'theme', 'theme/theme1.xml'], ['rIdE', 'customXml', '../customXml/item1.xml']].concat(ks.map((_, i) => ['rId' + (i + 3), 'slide', 'slides/slide' + (i + 1) + '.xml'])))],
+      ['ppt/theme/theme1.xml', theme], ['customXml/item1.xml', X + '<engine xmlns="urn:template-engine-mock">' + esc(saidState()) + '</engine>'],   // how the deck was made, for the way back
       ['ppt/slideMasters/slideMaster1.xml', X + '<p:sldMaster ' + NSA + '><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="171512"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>' + TREE0 + '</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>'],
       ['ppt/slideMasters/_rels/slideMaster1.xml.rels', rels([['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml'], ['rId2', 'theme', '../theme/theme1.xml']])],
       ['ppt/slideLayouts/slideLayout1.xml', X + '<p:sldLayout ' + NSA + ' type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>' + TREE0 + '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>'],
@@ -470,7 +478,7 @@ $('dlPptx').addEventListener('click', async () => { const ks = deckAll(); if (!k
         rel.push(['rId2', 'image', '../media/image' + n + '.jpg']); files.push(['ppt/media/image' + n + '.jpg', pics[i]]); }
       files.push(['ppt/slides/slide' + n + '.xml', X + '<p:sld ' + NSA + '><p:cSld><p:spTree>' + TREE0 + body + '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>' + moves + '</p:sld>'], ['ppt/slides/_rels/slide' + n + '.xml.rels', rels(rel)]); });
     window.lastDeck = made.map((g, i) => ({ key: ks[i], n: g ? g.objs.length : 1, picture: g ? 0 : 1, items: g && isBuilt(ks[i]) ? new Set(g.objs.map((o) => o.item).filter((x) => x !== undefined)).size : 0, jumps: g ? new Set(g.objs.map((o) => o.go).filter(Boolean)).size : 0 }));
-    await save('template-deck.pptx', zip(files), ''); const np = made.filter((g) => !g).length; if (np) $('dlsay').textContent += ' ' + np + (np === 1 ? ' page is a picture.' : ' pages are pictures.'); if (made.some((g) => g && g.left['the ground of dots, left out'])) $('dlsay').textContent += ' Without the ground of dots.';
+    rememberSaved(); await save('template-deck.pptx', zip(files), ''); const np = made.filter((g) => !g).length; if (np) $('dlsay').textContent += ' ' + np + (np === 1 ? ' page is a picture.' : ' pages are pictures.'); if (made.some((g) => g && g.left['the ground of dots, left out'])) $('dlsay').textContent += ' Without the ground of dots.';
   } catch (err) { $('dlsay').textContent = 'The presentation could not be drawn in this browser. The HTML page still can be saved.'; }
 });
 
@@ -533,7 +541,7 @@ $('drawpic').addEventListener('click', () => { const P = rule(state), f = P.set(
 // ---- Coach: mend everything, a better page, notes, and the same content in other forms
 $('mendall').addEventListener('click', () => { for (let i = 0; i < 8; i++) { const x = healthNow.find((h) => h[2]); if (!x) break; MEND[x[2]](); } });
 const SHAPES = ['ribbon', 'sharp', 'round', 'circle', 'hex', 'blob'], LOOKS = ['soft', 'bold', 'glass', 'neon'], nextOf = (l, v) => l[(l.indexOf(v) + 1) % l.length];
-$('better').addEventListener('click', () => { const ks = deckOf().filter((k) => !/^u\d+$/.test(k) && !locked(k)), k = ks.indexOf(state.sel) >= 0 ? state.sel : ks.find((x) => LAYS[x]) || ks[0]; if (!k) return;
+$('better').addEventListener('click', () => { const ks = deckOf().filter((k) => !/^[udb]\d+$/.test(k) && !locked(k)), k = ks.indexOf(state.sel) >= 0 ? state.sel : ks.find((x) => LAYS[x]) || ks[0]; if (!k) return;
   const lk = LAYS[k], cur = Object.assign({}, state, state.over[k] || {});
   wallList = [{ frame: 'frame', headS: 'centre' }, { shape: nextOf(SHAPES, cur.shape), frame: 'band', headS: 'bar' }, { look: nextOf(LOOKS, cur.look), shape: nextOf(SHAPES, nextOf(SHAPES, cur.shape)), frame: 'orbit', headS: 'left' }].map((v, i) => Object.assign({ page: k }, v, lk ? { lay: (state[lk] + i + 1) % LMAX[lk] } : {}));
   $('wall-t').textContent = 'Three stronger versions of "' + PAGE[k] + '"';

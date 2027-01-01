@@ -124,7 +124,14 @@ p_make = ''.join([
  card('FileImage','A picture in your colours', btn('drawpic','Draw one for the profile page') + note('Searching free photos and taking a background away need a service, so the mock cannot do them.'), '', False),
  card('Brain','From a sketch', note('A photo of a hand drawing, rebuilt from the family\'s blocks. This needs a model and does not work in the mock.'), '', False),
 ])
-NAV=[('start','MessageCircle','Start'),('design','Folder','Designs'),('pages','Images','Pages'),('proc','ListTree','Process'),('col','Target','Colours'),('look','Sparkles','Look'),('brand','BookMarked','Brand'),('make','Pencil','Create'),('coach','CircleCheck','Coach')]
+p_studio = ''.join([
+ card('GitMerge','Back from the Studio', drop('backdrop','backfile','backdroptx','Bring back the PowerPoint file you changed','.pptx') + '<p class="at-quiet" id="backtx" role="status"></p><p class="at-quiet" id="backlost" hidden></p>' + btn('backoff','Take my changes out') + note('Real: words, places, sizes and colours come back, from Madav Studio or PowerPoint. Then recolour and restyle.'), 'y-back'),
+ card('Copy','A new dress', drop('dressdrop','dressfile','dressdroptx','Choose a presentation you already have','.pptx,.potx') + field('Its new design', box('dresspick')) + '<p class="at-quiet" id="dresstx" role="status"></p>' + btn('dressee','Before and after') + note('Real: your words and figures. Simple rules choose the pages; a model would choose better.'), 'y-dress'),
+ card('Pencil','Places to type', toggle('places','Show the places to type') + note('Madav Studio\u2019s template file marks them: emptied, one says \u201cAdd a text\u201d and is not shown to others. A click alone only picks it. PowerPoint has plain texts.'), 'y-places'),
+ card('Activity','Figures from a dashboard', field('Dashboard', seg('boards',[('Sales','Sales'),('People','People'),('Service','Service')],'Dashboard')) + field('Show it as', seg('showas',[('rings','Ring'),('bars','Bar'),('big','Big number')],'Show it as')) + box('boardfigs') + '<p class="at-quiet" id="livetx" role="status"></p>' + btn('newday','A new day') + note('A stand-in: dashboards and figures are made up. The real link needs Madav Studio.'), 'y-live'),
+ card('Archive','Versions', '<div class="line">'+btn('verkeep','Keep this version')+btn('vernow','Compare with now')+'</div><p class="at-quiet" id="vertx" role="status"></p><div id="vers"></div>' + note('Real, on this device only, twelve at most. One is kept by itself before a design, a deck or a division. Logos and photos are not in it.'), 'y-vers'),
+])
+NAV=[('start','MessageCircle','Start'),('design','Folder','Designs'),('pages','Images','Pages'),('proc','ListTree','Process'),('col','Target','Colours'),('look','Sparkles','Look'),('brand','BookMarked','Brand'),('make','Pencil','Create'),('studio','GitMerge','Studio'),('coach','CircleCheck','Coach')]
 body = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <nav class="at-box at-side" id="side" aria-label="Template engine">
 <div class="at-side-head"><span class="at-wordmark-go"><img class="at-wordmark" width="618" height="109" alt="Madav" draggable="false" src="%s"></span></div>
@@ -149,7 +156,7 @@ body = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 ''' % (WORD, btn('surprise','Surprise me','','RotateCw'), ''.join('<button type="button" class="at-press at-chip" id="%s">%s</button>' % x for x in [('kCol','Colours'),('kLook','Look'),('kShape','Shape'),('kLay','Layout')]),
        ''.join('<button type="button" role="listitem" class="at-li" id="t-%s">%s<span class="at-li-t">%s</span></button>' % (k, ic(i), n) for k,i,n in NAV), ic('Sun'),
        tile('dlHtml','HTML','Download as HTML','Globe'), tile('dlPptx','PowerPoint','Download as a presentation','Images'),
-       ''.join('<div class="pane" id="p-%s"%s>%s</div>' % (k, '' if k=='pages' else ' hidden', v) for k,v in [('start',p_start),('coach',p_coach),('design',p_design),('pages',p_pages),('proc',p_proc),('col',p_col),('look',p_look),('brand',p_brand),('make',p_make)]),
+       ''.join('<div class="pane" id="p-%s"%s>%s</div>' % (k, '' if k=='pages' else ' hidden', v) for k,v in [('start',p_start),('coach',p_coach),('design',p_design),('pages',p_pages),('proc',p_proc),('col',p_col),('look',p_look),('brand',p_brand),('make',p_make),('studio',p_studio)]),
        ic('SlidersHorizontal'), btn('wall-no','Close'))
 
 cw=open('cwhtml.txt').read()
@@ -180,6 +187,9 @@ input[type=range].plain{width:100%;margin:0;accent-color:var(--accent);cursor:po
 .drop:hover,.drop.over{background:var(--accent-tint);color:var(--text)}
 .chip-go{all:unset;cursor:pointer}.dab{display:inline-block;width:var(--space-5);height:var(--space-3);border-radius:var(--radius-small)}
 #icon,#apprs{grid-template-columns:repeat(3,minmax(0,1fr))}#means .line{gap:var(--space-1)}#means .line:first-child{min-height:var(--icon-box)}.meanname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#apprtx:empty{display:none}
+figure.slide{position:relative}.over{position:absolute;left:var(--space-3);right:var(--space-3);top:var(--space-3);pointer-events:none}.spot{position:absolute;box-sizing:border-box;border:1px dashed currentColor;border-radius:2px;pointer-events:auto;cursor:help}.spot.on,.spot:hover{border:1px solid var(--accent);background:var(--accent-tint)}.tip{position:absolute;box-sizing:border-box;height:14px;padding:0 5px;border-radius:4px;background:var(--panel);color:var(--text);font:500 9.5px/14px var(--font-code);letter-spacing:-.02em;white-space:nowrap}.tip.live{background:var(--accent);color:#fff;width:28px;height:12px;padding:0;text-align:center;border-radius:6px;font:500 8.5px/12px var(--font)}
+#vers{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}#vers:empty,#backtx:empty,#dresstx:empty,#vertx:empty{display:none}.ver{min-width:0}.ver .dpick{width:100%}.ver .dpick>span{overflow:hidden;text-overflow:ellipsis}.ver .line{justify-content:flex-end;gap:0}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3);align-items:start}.pairs>div{min-width:0}.pairs svg{box-shadow:0 0 0 1px var(--line-strong)}.pairs .both{grid-column:1 / 3;display:flex;gap:var(--space-2);align-items:center}.pairs .diff svg{outline:2px solid var(--accent);outline-offset:1px}.pairs .none{display:grid;place-items:center;aspect-ratio:16 / 9;margin:0;border:1px dashed var(--line-strong);border-radius:var(--radius)}#info .win:has(.pairs){width:1080px}
 .icon-btn.down svg{transform:rotate(180deg)}
 .codev{font-family:var(--font-code);font-size:var(--size-small);color:var(--text-2)}
 fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}fieldset:disabled{opacity:var(--faded)}
@@ -203,15 +213,15 @@ fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:col
 @media (max-width:760px){html,body{height:auto}body{display:flex;flex-direction:column;height:auto;overflow:visible}#side{max-height:none}.at-side-scroll{max-height:32vh}.props{order:2;overflow:visible}#main{order:3;height:auto;overflow:visible}figure.slide .at-card-head{flex-wrap:wrap}figure.slide .at-card-head h3{white-space:nowrap}figure.slide .at-card-tail{margin-left:auto}.scrim{align-items:flex-end;padding:0}.win{width:100%;max-height:94vh;border-radius:var(--radius) var(--radius) 0 0}.cw-main{grid-template-columns:minmax(0,1fr)}.cw-lt{border-right:0;border-bottom:1px solid var(--line)}.cw-sq{height:112px}}
 '''
 theme=open(T+'/components/bundle.css').read()
-IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','ArrowLeft','Pencil','Maximize2','ListTree']}
+IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','ArrowLeft','Pencil','Maximize2','ListTree','SquareSplitHorizontal']}
 js='const $ = (id) => document.getElementById(id);\nconst clamp = (v, a, b) => Math.max(a, Math.min(b, v));\nconst IC = %s;\nconst FONTFACE = %s;\n' % (json.dumps(IC), json.dumps({'modern':F_TEXT,'classic':F_DISP,'madav':F_SERIF}))
 ui=open('ui.js').read(); assert ui.count('FONTCSS')>=2; ui=ui.replace('FONTCSS','FONTFACE[state.font]')
 cwjs=open('cwjs.txt').read(); q="if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return;"; assert cwjs.count(q)==1; cwjs=cwjs.replace(q,'return;')
-js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+cwjs+'''
+js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+open('both.js').read()+cwjs+'''
 // ---- start, and keep what was chosen when the page is renewed
 function start(kept0) {
   if (kept0) Object.keys(state).forEach((k) => { if (typeof kept0[k] === typeof state[k] && (!/^c\\d$/.test(k) || /^#[0-9a-f]{6}$/i.test(kept0[k]))) state[k] = kept0[k]; });
-  $('story').value = [state.title].concat(state.points.split('\\n')).filter(Boolean).join('\\n'); $('words').value = state.words; $('nums').value = state.nums; $('table').value = state.table; $('vs').value = state.vs; $('vsl').value = state.vsl;
+  fields();
   const mq = matchMedia('(max-width: 760px)'), phone = () => document.documentElement.toggleAttribute('data-phone', mq.matches); mq.addEventListener('change', phone); phone();
   build(); paint();
 }

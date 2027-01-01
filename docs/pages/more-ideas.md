@@ -125,7 +125,7 @@ Proposed on 1 January 2027, when the owner asked for ideas without limit. All of
 
 ## A sixth round: pictures that think, and a way back from Madav Studio
 
-Proposed on 1 January 2027, after editing in Madav Studio was proven and the owner asked for more ideas. Notes only: none is in the mock or in the plan yet. Where an idea needs a model or a service, the row says so.
+Proposed on 1 January 2027, after editing in Madav Studio was proven and the owner asked for more ideas. All twenty-two can be tried in the mock, at his word (decision 38). Notes only: none is in the plan. Where a simple rule or made-up figures stand in, the mock says so.
 
 ### Infographics that think
 
@@ -166,6 +166,8 @@ All five can be tried in the mock: the menu under Pages, the build-up under Look
 | Words for every picture | Nothing (a model writes better ones) | Each picture carries a sentence that says what it shows, for readers who cannot see it |
 
 ### With Madav Studio, both ways
+
+All five can be tried in the mock, under the tab Studio. Real there: a deck changed in Madav Studio or in PowerPoint comes back with its changed words and moved things, a new dress keeps every word of an old deck, and versions are kept on the device. Stand-ins: simple rules choose the page for an old deck, the dashboards and their figures are made up, and a place to type keeps its bracket words in Madav Studio until they are emptied.
 
 | Idea | What a person does | What he sees |
 |---|---|---|

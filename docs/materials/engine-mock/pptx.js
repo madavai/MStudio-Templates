@@ -80,10 +80,16 @@ function custom(cg, w, h) {
   return d;
 }
 
-async function readPptx(file) {
+// where a thing stands, in pixels; a title or a text that says no place of its own stands where its layout, or its master, says
+const boxOf = (pr) => { const x = kid(pr, 'xfrm'), off = kid(x, 'off'), ext = kid(x, 'ext'); return x && off && ext ? { x: num(off, 'x') / EMU, y: num(off, 'y') / EMU, w: num(ext, 'cx') / EMU, h: num(ext, 'cy') / EMU, rot: num(x, 'rot') / 60000, fh: x.getAttribute('flipH') === '1', fv: x.getAttribute('flipV') === '1', el: x } : null; };
+async function aboveOf(zip, rels) { const out = []; let lay = Object.values(rels).find((r) => r.type === 'slideLayout'); for (let i = 0; i < 2 && lay; i++) { const d = await zip.xml(lay.target); if (!d) break; out.push(d); const r = await relsOf(zip, lay.target); lay = Object.values(r).find((q) => q.type === 'slideMaster'); } return out; }
+const phOf = (el) => deep(el, 'nvSpPr', 'nvPr', 'ph'), phKind = (p) => (/title/i.test(p.getAttribute('type') || '') && p.getAttribute('type') !== 'subTitle' ? 'title' : p.getAttribute('type') || 'body');
+function placeOf(el, above) { const p = phOf(el); if (!p) return null; for (const d of above) { const all = [...d.getElementsByTagNameNS('*', 'sp')].filter(phOf), hit = (p.hasAttribute('idx') && all.find((q) => phOf(q).getAttribute('idx') === p.getAttribute('idx'))) || all.find((q) => phKind(phOf(q)) === phKind(p)) || (phKind(p) === 'subTitle' && all.find((q) => phKind(phOf(q)) === 'body')), b = hit && boxOf(kid(hit, 'spPr')); if (b) return b; } return null; }
+
+async function readPptx(file, most) {
   const zip = await unzip(await file.arrayBuffer()), pres = await zip.xml('ppt/presentation.xml'); if (!pres) throw new Error('pptx');
   const prels = await relsOf(zip, 'ppt/presentation.xml'), sz = [...pres.documentElement.children].find((c) => c.localName === 'sldSz'), W = num(sz, 'cx', 12192000) / EMU, H = num(sz, 'cy', 6858000) / EMU;
-  const order = kids(kid(pres.documentElement, 'sldIdLst')).map((x) => (prels[x.getAttribute('r:id')] || {}).target).filter(Boolean).slice(0, 12);
+  const order = kids(kid(pres.documentElement, 'sldIdLst')).map((x) => (prels[x.getAttribute('r:id')] || {}).target).filter(Boolean).slice(0, most || 12);
   const themeDoc = await zip.xml(Object.values(prels).filter((r) => r.type === 'theme').map((r) => r.target)[0] || 'ppt/theme/theme1.xml'), theme = {};
   const scheme = themeDoc && themeDoc.getElementsByTagNameNS('*', 'clrScheme')[0];
   if (scheme) for (const c of scheme.children) { const x = c.firstElementChild; theme[c.localName] = x ? (x.getAttribute('val') && x.localName === 'srgbClr' ? x.getAttribute('val') : x.getAttribute('lastClr') || '000000') : '000000'; }
@@ -94,7 +100,7 @@ async function readPptx(file) {
   const leave = (what) => { UP.left[what] = (UP.left[what] || 0) + 1; };
   for (const part of order) {
     const doc = await zip.xml(part); if (!doc) continue;
-    const rels = await relsOf(zip, part), defs = [];
+    const rels = await relsOf(zip, part), defs = [], above = await aboveOf(zip, rels);
     // the ground: the slide's own, else its layout's, else its master's
     let bgEl = deep(doc.documentElement, 'cSld', 'bg'), bgRels = rels, lay = Object.values(rels).find((r) => r.type === 'slideLayout');
     if (!bgEl && lay) { const ld = await zip.xml(lay.target), lr = await relsOf(zip, lay.target); bgEl = ld && deep(ld.documentElement, 'cSld', 'bg'); bgRels = lr;
@@ -133,12 +139,12 @@ async function readPptx(file) {
       const anchor = { ctr: 'center', b: 'flex-end' }[bp && bp.getAttribute('anchor')] || 'flex-start', vert = bp && /vert/i.test(bp.getAttribute('vert') || '');
       return '<foreignObject width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" style="overflow:visible"><div style="width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;box-sizing:border-box;padding:' + ins[1].toFixed(1) + 'px ' + ins[2].toFixed(1) + 'px ' + ins[3].toFixed(1) + 'px ' + ins[0].toFixed(1) + 'px;display:flex;flex-direction:column;justify-content:' + anchor + ';line-height:1.2;font-family:Inter,system-ui,sans-serif;white-space:' + (bp && bp.getAttribute('wrap') === 'none' ? 'pre' : 'pre-wrap') + (vert ? ';writing-mode:vertical-rl' : '') + '">' + html + '</div></foreignObject>';
     };
-    const box = (pr) => { const x = kid(pr, 'xfrm'), off = kid(x, 'off'), ext = kid(x, 'ext'); return x && off && ext ? { x: num(off, 'x') / EMU, y: num(off, 'y') / EMU, w: num(ext, 'cx') / EMU, h: num(ext, 'cy') / EMU, rot: num(x, 'rot') / 60000, fh: x.getAttribute('flipH') === '1', fv: x.getAttribute('flipV') === '1', el: x } : null; };
+    const box = boxOf;
     const place = (b) => 'translate(' + b.x.toFixed(2) + ' ' + b.y.toFixed(2) + ')' + (b.rot ? ' rotate(' + b.rot.toFixed(2) + ' ' + (b.w / 2).toFixed(2) + ' ' + (b.h / 2).toFixed(2) + ')' : '') + (b.fh || b.fv ? ' translate(' + (b.fh ? b.w.toFixed(2) : 0) + ' ' + (b.fv ? b.h.toFixed(2) : 0) + ') scale(' + (b.fh ? -1 : 1) + ' ' + (b.fv ? -1 : 1) + ')' : '');
     const outline = (pr, b) => { const pg = kid(pr, 'prstGeom'), cg = kid(pr, 'custGeom'); if (cg) return custom(cg, b.w, b.h); const prst = pg ? pg.getAttribute('prst') : 'rect', g = pg && deep(pg, 'avLst', 'gd'), av = g ? +(g.getAttribute('fmla') || '').replace('val ', '') / 100000 : null; if (KNOWN.indexOf(prst) < 0) leave('shapes drawn as plain boxes'); return geom(prst, b.w, b.h, av); };
     const walk = async (tree, gf) => { let s = '';
       for (const el of tree.children) { const nm = el.localName;
-        if (nm === 'sp' || nm === 'cxnSp') { const pr = kid(el, 'spPr'), b = pr && box(pr); if (!b) { if (kid(el, 'txBody') && kid(el, 'txBody').textContent.trim()) leave('words that take their place from the master'); continue; } const style = kid(el, 'style'), d = outline(pr, b);
+        if (nm === 'sp' || nm === 'cxnSp') { const pr = kid(el, 'spPr'); let b = pr && box(pr); if (!b) b = placeOf(el, above); if (!b) { if (kid(el, 'txBody') && kid(el, 'txBody').textContent.trim()) leave('words that take their place from the master'); continue; } const style = kid(el, 'style'), d = outline(pr, b);
           let st = paint(pr, b.w, b.h, b.w * b.h); const blip = deep(pr, 'blipFill', 'blip');
           if (kid(pr, 'grpFill') && gf) { if (gf.url) { const id = 'uc' + (gid++); defs.push('<clipPath id="' + id + '"><path d="' + d + '" transform="' + place(b) + '"/></clipPath>'); s += '<image href="' + gf.url + '" x="' + gf.x.toFixed(1) + '" y="' + gf.y.toFixed(1) + '" width="' + gf.w.toFixed(1) + '" height="' + gf.h.toFixed(1) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/>'; st = 'fill:none'; } else if (gf.style) st = gf.style; }
           if (!st && !blip) { const fr = style && kid(style, 'fillRef'), c = fr && num(fr, 'idx') > 0 && nm === 'sp' ? colourOf(fr, theme) : null; st = c ? 'fill:' + cvar(c, b.w * b.h) : 'fill:none'; }
