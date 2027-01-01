@@ -32,7 +32,7 @@ Nothing yet.
 - Read first: `docs/blueprint.md`, then `docs/decisions.md`.
 - The mock's ideas are shown to be judged: none is a step of the plan until the owner says so.
 - The mock is a plain HTML page kept as an artifact, not a file of this project (a first one on a design board showed as a still frame until Play was pressed; the owner wants a page to play with).
-- Its frame follows the Madav House theme of 31 December 2026, read from `madavai/madav-house-theme`; the theme is not taken into this project yet (the skill `update-theme`).
+- The mock carries the Madav House theme of 31 December 2026 inside its one file (its stylesheet, fonts, wordmark and icons, read from `madavai/madav-house-theme`); the theme is not taken into this project yet (the skill `update-theme`).
 - Madav Studio (the DTCKit repository) is read only here and is never changed (decision 2). It takes a template file of its own form, and a PowerPoint file, under "Bring your own template"; a colour there is one of its theme's names or a fixed value, and a gradient holds up to eight colours.
 - The set-up pull request is open as a draft and waits for the owner's word: https://github.com/madavai/MStudio-Templates/pull/1
 
@@ -40,13 +40,14 @@ Nothing yet.
 
 - Nothing about the blueprint or the plan is asked of you while you brainstorm. Say "start creating" when you want the blueprint made.
 - The draft that is written already stays, as notes (decision 23).
-- Six ideas for managing content are in the mock and on the page "More ideas for the engine", not yet in the plan: say which stay.
+- Six ideas for managing content and the eighteen of the third round are in the mock and on the page "More ideas for the engine", as notes, not in the plan.
 - Step 37, step 38 and step 39 are new, from your words: choosing pages, defining a process, pages for every subject. Step 19, reading a PowerPoint file, has a working first try in the mock and is in the first version now (decision 21).
 - Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, step 17 and step 19. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
 - How many company colours a person can set, two or up to five (step 1). An open page or a sign-in for customers, and where the engine runs (step 17).
 - The font on the slides (step 7), and whether the switch for each item's colour stays (step 9).
-- The mock, a plain HTML page with nineteen kinds of page and six tabs of controls (Pages, Process, Colours, Look, Brand, Create).
-- It also reads an uploaded PowerPoint file and recolours it. All of it works except "From a sketch", which needs a model: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
+- The mock is now an app in the Madav House theme, with its sidebar, a dark and a light face, thirty kinds of page, and two downloads: an HTML page and a presentation document (decision 24 and decision 25).
+- In the downloaded presentation each page is a picture, not editable shapes. The editable way into Madav Studio is the template file of step 10.
+- Every idea of the three rounds can be tried in it, except "From a sketch", which needs a model: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
 - The fifteen example presentations show the taste only (decision 8) and are kept out of the repository.
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 

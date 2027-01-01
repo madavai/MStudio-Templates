@@ -60,7 +60,7 @@ Proposed later the same day, when the owner asked for ideas beyond colour. All o
 
 ## A third round: content, versions and reuse
 
-Proposed on 1 January 2027 while the owner was brainstorming. Notes only: none is in the mock or the plan.
+Proposed on 1 January 2027 while the owner was brainstorming. All eighteen can be tried in the mock, at his word ("I want to see each of them"). Notes only: none is in the plan.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
