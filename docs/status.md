@@ -40,10 +40,10 @@ Nothing yet.
 
 - Read the plan and say whether its stages and their order are right. Nothing is built before "start building".
 - Do the kept ideas belong to the first version or come later: step 11, step 12, step 13, step 14, step 15 and step 16 are for Later until you say.
-- Which of the further ideas on the page "More ideas for the engine" you want to try in the mock, or have in the plan.
+- The further ideas on the page "More ideas for the engine" are all in the mock to try, at the owner's word ("All the new ideas"). Say which of them go into the plan; none is a step yet.
 - How many company colours a person can set, two or up to five (step 1). An open page or a sign-in for customers, and where the engine runs (step 17).
 - The font on the slides (step 7), and whether the switch for each item's colour stays (step 9).
-- The mock, a plain HTML page whose controls all work: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
+- The mock, a plain HTML page with nine slides and four tabs of controls (Colours, Look, Brand, Create), all working except "From a sketch", which needs a model: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
 - The fifteen example presentations show the taste only (decision 8) and are kept out of the repository.
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 
