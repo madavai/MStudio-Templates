@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The owner is brainstorming. The blueprint and the plan hold notes of it, and none of it is agreed. When the discussion is finished, the updated blueprint is drafted from the final version, and only what he approves stands in it (decision 22 and decision 23). A playable mock shows every idea so far.
+The owner is brainstorming. The blueprint and the plan hold notes of it, and none of it is agreed (decision 22 and decision 23). A playable mock shows every idea so far. This direct session is long and has told the owner that a new one should carry on.
 
 ## Which build
 
@@ -30,6 +30,9 @@ Nothing yet.
 ## The short list of the handover
 
 - Read first: `docs/blueprint.md`, then `docs/decisions.md`.
+- To carry on with the mock: its parts stand in `docs/materials/engine-mock/`, with how to build them. Build, test in a browser, then send the built file to the owner's artifact (slug `56b0a2f2-e0f3-4263-b86e-73dba733584e`); his status page is slug `b4f3fb7d-a2c2-4480-a4a8-15127d8512fc`.
+- The owner's way of working: he asks for ideas, then asks to see each one working in the mock. He wants plain HTML he can press, never a picture. New ideas go on `docs/pages/more-ideas.md` as notes, his own words into `docs/decisions.md`.
+- Not proven yet, and the agent's advice for the next step: write a real Madav Studio template file from the mock and open it in a local copy of the Studio, changing nothing there.
 - The mock's ideas are shown to be judged: none is a step of the plan until the owner says so.
 - The mock is a plain HTML page kept as an artifact, not a file of this project (a first one on a design board showed as a still frame until Play was pressed; the owner wants a page to play with).
 - The mock carries the Madav House theme of 31 December 2026 inside its one file (its stylesheet, fonts, wordmark and icons, read from `madavai/madav-house-theme`); the theme is not taken into this project yet (the skill `update-theme`).
@@ -41,7 +44,7 @@ Nothing yet.
 - Nothing about the blueprint or the plan is asked of you while you brainstorm. Say "start creating" when you want the blueprint made.
 - The draft that is written already stays, as notes (decision 23).
 - Six ideas for managing content and the eighteen of the third round are in the mock and on the page "More ideas for the engine", as notes, not in the plan.
-- A fifth round of twenty-two ideas, for one place for everything (decision 29), stands on that page as notes: say which to put into the mock.
+- The fifth round of twenty-two ideas (decision 29) is in the mock too, with one press for a light or a dark presentation (decision 30). Where an idea needs a model or a service, simple rules stand in and the mock says so.
 - Step 37, step 38 and step 39 are new, from your words: choosing pages, defining a process, pages for every subject. Step 19, reading a PowerPoint file, has a working first try in the mock and is in the first version now (decision 21).
 - Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, step 17 and step 19. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
 - How many company colours a person can set, two or up to five (step 1). An open page or a sign-in for customers, and where the engine runs (step 17).

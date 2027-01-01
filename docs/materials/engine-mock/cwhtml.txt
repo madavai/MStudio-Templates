@@ -1,0 +1,22 @@
+<div class="scrim" id="cw" hidden>
+<div class="win" role="dialog" aria-modal="true" aria-labelledby="cw-t">
+<div><h2 id="cw-t">Colours</h2><p class="sub" id="cw-line">Take one, or make your own.</p></div>
+<div class="cw-main">
+<div class="cw-lt">
+<b class="cw-sub">This template's colours</b><div class="cw-theme" id="cw-theme"></div>
+<b class="cw-sub">Tones</b><div class="cw-tones" id="cw-tones"></div>
+<b class="cw-sub" id="cw-usedh">Used lately</b><div class="cw-theme" id="cw-used"></div>
+</div>
+<div class="cw-rt">
+<div class="cw-sq" id="cw-sq" tabindex="0" role="slider" aria-label="The colour field: saturation across, brightness down"><i class="cw-cross" id="cw-cross"></i></div>
+<div class="cw-hue hues" id="cw-hue" tabindex="0" role="slider" aria-label="Hue" aria-valuemin="0" aria-valuemax="359"><i class="cw-knob" id="cw-knob"></i></div>
+<div class="cw-hrow"><label class="cw-l" for="cw-hex">Hex</label><span class="cw-num cw-hexw grow"><input type="text" id="cw-hex" autocomplete="off" spellcheck="false" placeholder="#RRGGBB" maxlength="24"></span><button class="btn cw-drop" id="cw-drop" type="button" title="Pick a colour from the screen" aria-label="Pick a colour from the screen" hidden><svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5"/><path d="M17 2.5a2.1 2.1 0 0 1 3 3l-2.5 2.5-3-3z"/><path d="M15.5 7.5L7 16l-1 3 3-1 8.5-8.5"/></svg></button></div>
+<div class="cw-mrow"><span class="cw-l">Colour model</span><span class="seg" id="cw-model" role="group" aria-label="Colour model" style="min-width:120px"><button data-v="rgb">RGB</button><button data-v="hsl">HSL</button></span></div>
+<div class="cw-fields" id="cw-fields"></div>
+<div style="display:grid;gap:4px"><div class="cw-ncb"><span class="cw-ncs" id="cw-new"><span class="cw-nl">New</span></span><button class="cw-ncs" id="cw-cur" type="button" title="Current: take it again" aria-label="Current colour: take it again"><span class="cw-nl">Current</span></button></div><output class="cw-code" id="cw-code"></output></div>
+</div>
+</div>
+<div class="foot"><button class="btn" id="cw-no" type="button">Cancel</button><button class="btn go" id="cw-ok" type="button" style="min-width:84px">Use it</button></div>
+</div>
+</div>
+

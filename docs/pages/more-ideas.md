@@ -96,7 +96,7 @@ From the owner's own questions on 1 January 2027. All four can be tried in the m
 
 ## A fifth round: one place for everything
 
-Proposed on 1 January 2027, when the owner asked for ideas without limit. Notes only: none is in the mock or the plan.
+Proposed on 1 January 2027, when the owner asked for ideas without limit. All of them can be tried in the mock, at his word; where one needs a model or a service, simple rules stand in and the mock says so. Notes only: none is in the plan.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
