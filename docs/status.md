@@ -38,6 +38,13 @@ No worker of the plan. The coordinator puts "the file stays the truth" into the 
 An uploaded PowerPoint file is kept as it is, its colours are sorted into roles, the sliders recolour them, and the PowerPoint tile gives the same file back with only its colours changed.
 A helper inside the session builds it; the coordinator checks it, has it reviewed and merges.
 
+Next, on the same branch (decision 44): the twenty-nine capabilities that can work on an uploaded slide are made to work for it, in two parts.
+
+1. Colour only (eleven): 1, 7, 39, 40, 41, 42, 47, 50, 52, 54, 56. Several come with the kept file's build.
+2. Beside the slide (eighteen): 5, 6, 14, 24, 25, 26, 29, 30, 55, 75, 79, 80, 84, 85, 86, 87, 88, 89.
+
+The numbers are those of `docs/pages/mock-capabilities.md`. A second helper starts when the first has finished: both change the same files.
+
 ## The short list of the handover
 
 Handed over by `session_01AxkzwaSso3Sp1GjRj23BsH`. What this page held before: `docs/history/handover-first-version-2027-01-01.md`.
