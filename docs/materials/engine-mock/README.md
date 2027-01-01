@@ -5,6 +5,7 @@ These are the parts of the playable mock the owner tries during the brainstorm. 
 - `core.js`: the colour rule and the drawing of every page.
 - `ui.js`: the controls, the checks, the downloads.
 - `pptx.js`: reading an uploaded PowerPoint file.
+- `studio.js`: a page as objects, each thing one of Madav Studio's editable kinds; from them the shapes and texts of the PowerPoint download (decision 37), and a template file of the Studio, which no button downloads (decision 36) and the check `checks/studio-file.cjs` asks for.
 - `colour.txt`, `cwhtml.txt`, `cwjs.txt`, `css.txt`: the colour arithmetic, and the Colours window rebuilt to match Madav Studio's.
 - `icons.json`: the Madav House theme's icons, as its own objects draw them.
 - `build.py`: puts it all into one HTML file, with the theme's stylesheet, fonts and wordmark.

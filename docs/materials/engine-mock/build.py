@@ -22,6 +22,7 @@ def seg(id_, opts, label): return '<div class="at-seg" id="%s" role="group" aria
 def toggle(id_, text): return '<span class="at-toggle"><button type="button" role="switch" aria-checked="false" aria-label="%s" class="at-switch" id="%s"></button><span class="at-toggle-t">%s</span></span>' % (text, id_, text)
 def rng(id_, lo, hi, label, mx=100): return '<div class="at-range"><span class="at-range-end">%s</span><input type="range" id="%s" min="0" max="%d" step="1" aria-label="%s"><span class="at-range-end">%s</span></div>' % (lo, id_, mx, label, hi)
 def btn(id_, text, cls='', icon=''): return '<button type="button" class="at-press at-btn%s" id="%s">%s%s</button>' % (' '+cls if cls else '', id_, ic(icon) if icon else '', text)
+def tile(id_, text, says, icon): return '<button type="button" class="at-press at-btn" id="%s" title="%s" aria-label="%s">%s%s</button>' % (id_, says, says, ic(icon), text)
 def note(text, id_=''): return '<p class="at-quiet"%s>%s</p>' % (' id="%s"' % id_ if id_ else '', text)
 def inp(id_, ph, label): return '<input class="at-box at-input" id="%s" type="text" placeholder="%s" aria-label="%s" autocomplete="off">' % (id_, ph, label)
 def area(id_, ph, label, rows=4): return '<textarea class="at-box at-input" id="%s" rows="%d" placeholder="%s" aria-label="%s"></textarea>' % (id_, rows, ph, label)
@@ -134,7 +135,7 @@ body = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 <div class="scrim" id="wall" hidden><div class="win at-box" role="dialog" aria-modal="true" aria-labelledby="wall-t" style="width:1080px"><div><h2 id="wall-t">Twelve versions</h2><p class="page-sub">Press one: the whole family is made like it, in your colours.</p></div><div id="wall-b"></div><div class="foot">%s</div></div></div>
 ''' % (WORD, btn('surprise','Surprise me','','RotateCw'), ''.join('<button type="button" class="at-press at-chip" id="%s">%s</button>' % x for x in [('kCol','Colours'),('kLook','Look'),('kShape','Shape'),('kLay','Layout')]),
        ''.join('<button type="button" role="listitem" class="at-li" id="t-%s">%s<span class="at-li-t">%s</span></button>' % (k, ic(i), n) for k,i,n in NAV), ic('Sun'),
-       btn('dlHtml','Download as HTML','','Save'), btn('dlPptx','Download as a presentation','primary','Save'),
+       tile('dlHtml','HTML','Download as HTML','Globe'), tile('dlPptx','PowerPoint','Download as a presentation','Images'),
        ''.join('<div class="pane" id="p-%s"%s>%s</div>' % (k, '' if k=='pages' else ' hidden', v) for k,v in [('start',p_start),('coach',p_coach),('design',p_design),('pages',p_pages),('proc',p_proc),('col',p_col),('look',p_look),('brand',p_brand),('make',p_make)]),
        ic('SlidersHorizontal'), btn('wall-no','Close'))
 
@@ -190,7 +191,7 @@ IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','Pencil']}
 js='const $ = (id) => document.getElementById(id);\nconst clamp = (v, a, b) => Math.max(a, Math.min(b, v));\nconst IC = %s;\nconst FONTFACE = %s;\n' % (json.dumps(IC), json.dumps({'modern':F_TEXT,'classic':F_DISP,'madav':F_SERIF}))
 ui=open('ui.js').read(); assert ui.count('FONTCSS')>=2; ui=ui.replace('FONTCSS','FONTFACE[state.font]')
 cwjs=open('cwjs.txt').read(); q="if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return;"; assert cwjs.count(q)==1; cwjs=cwjs.replace(q,'return;')
-js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+cwjs+'''
+js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+cwjs+'''
 // ---- start, and keep what was chosen when the page is renewed
 function start(kept0) {
   if (kept0) Object.keys(state).forEach((k) => { if (typeof kept0[k] === typeof state[k] && (!/^c\\d$/.test(k) || /^#[0-9a-f]{6}$/i.test(kept0[k]))) state[k] = kept0[k]; });
