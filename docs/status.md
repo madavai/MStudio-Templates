@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far. The direct session that set the project up handed over on 1 January 2027; a coordinator carries on.
+The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far. A coordinator took over from the session that set the project up on 1 January 2027.
 
 ## Which build
 
@@ -17,7 +17,7 @@ The first version. Set up on 2027-01-01. The blueprint and the plan hold notes o
 
 ## Who coordinates
 
-`session_01AxkzwaSso3Sp1GjRj23BsH`, the direct session that set the project up, until this handover. The owner asked it to start its successor itself (decision 33), so the successor takes over as the coordinator of the first version and writes its own session here.
+`session_01AxkzwZddfSSSLr8gDkFfL9`, the coordinator of the first version, since 1 January 2027. It took over from `session_01AxkzwaSso3Sp1GjRj23BsH`, the direct session that set the project up, which has stopped (decision 33).
 No build is started. Until the owner says "start creating" and then "start building", the coordinator works with him on the brainstorm, and changes the mock itself: the mock is not product code.
 Read first: `docs/reference/brainstorm-and-mock.md`.
 
@@ -38,6 +38,8 @@ Handed over by `session_01AxkzwaSso3Sp1GjRj23BsH`. What this page held before: `
 - Every idea stands on the page `docs/pages/more-ideas.md`, in five rounds. His own words stand in `docs/decisions.md`, 1 to 31.
 - The mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V . An older one on a design board is superseded and not deleted: https://claude.ai/artifact/9NgYqWDwArJ4LthRn7pJLb
 - What a new session does not have: the owner's fifteen example presentations (he uploaded them to the old session; ask him for them only when they are needed), and the checkouts of Madav Studio and of the House theme (add each, to read).
+- Adding either repository switches the locks off: run `node tools/setup.mjs` then, and `node tools/gate.mjs --ci` before finishing.
+- The new coordinator's arrival found nothing missing: no worker runs, no pull request is open, and the mock and the status page are as on `main`.
 
 ### Decided for the owner since the last handover
 
