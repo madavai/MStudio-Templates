@@ -5,35 +5,69 @@ It says what is happening now. A rule that lasts stands in `docs/reference/` or 
 One file a build: a second build has its own, `docs/status-<build>.md`, with these same parts.
 It is for agents. The owner reads his own page, which takes "In one line" and "Waiting for the owner" from here (the skill `status-report`).
 
-- The report's link: (not set)
+- The report's link: https://claude.ai/artifact/PM16KEBJTbA8nmwcVypCdq
 
 ## In one line
 
-(what is happening now, in one or two plain sentences: it stands at the top of the owner's page)
+The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far. The direct session that set the project up handed over on 1 January 2027; a coordinator carries on.
 
 ## Which build
 
-(not named yet)
+The first version. Set up on 2027-01-01. The blueprint and the plan hold notes of the brainstorm only (decision 22 and decision 23): no step is agreed and none is Ready.
 
 ## Who coordinates
 
-(nobody yet)
+`session_01AxkzwaSso3Sp1GjRj23BsH`, the direct session that set the project up, until this handover. The owner asked it to start its successor itself (decision 33), so the successor takes over as the coordinator of the first version and writes its own session here.
+No build is started. Until the owner says "start creating" and then "start building", the coordinator works with him on the brainstorm, and changes the mock itself: the mock is not product code.
+Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Merged
 
-(nothing yet: each step by its number)
+- The set-up of the project, the notes of the brainstorm and the handover: pull request 1, merged into `main` on 1 January 2027 on the owner's word (decision 32). Nothing of the product is in it.
 
 ## Running
 
-(nothing yet: the step by its number, its session, branch and pull request, a line each)
+None.
 
 ## The short list of the handover
 
-(filled in at each handover, as the skill `handoff` says)
+Handed over by `session_01AxkzwaSso3Sp1GjRj23BsH`. What this page held before: `docs/history/handover-first-version-2027-01-01.md`.
+
+- Where the owner stands: he asks for ideas, has each one put into the mock, and tries it. The last round put in twenty-two ideas and one press for a light or a dark presentation (decision 30 and decision 31). He has not answered yet what he thinks of them.
+- The agent's advice, not answered yet: before more ideas, prove that a page can be edited in Madav Studio, by writing a real template file from the mock and opening it in a local copy of the Studio, changing nothing there.
+- Every idea stands on the page `docs/pages/more-ideas.md`, in five rounds. His own words stand in `docs/decisions.md`, 1 to 31.
+- The mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V . An older one on a design board is superseded and not deleted: https://claude.ai/artifact/9NgYqWDwArJ4LthRn7pJLb
+- What a new session does not have: the owner's fifteen example presentations (he uploaded them to the old session; ask him for them only when they are needed), and the checkouts of Madav Studio and of the House theme (add each, to read).
+
+### Decided for the owner since the last handover
+
+There was no handover before this one: these are the choices taken for him since the project was set up.
+
+- The mock's parts and its checks are kept in `docs/materials/engine-mock/`, so that a new session can change the mock. He was told, not asked.
+- A draft of the blueprint's first chapters and a plan of 39 steps were written before he said he was still brainstorming. They stay as notes, on his word (decision 23). The chapters are behind his later words: the final blueprint is drafted anew from the decisions.
+- Step 37, step 38 and step 39 were written from his words without a question.
+- In the mock, "You are here" became the status "Doing" of a step.
+- The light face of a dark presentation is set clearer than a mirror of the dark one.
+- The mock reads the first twelve slides of an uploaded file.
+- The presentation file the mock downloads holds each page as a picture.
+
+### Faults found since the last handover
+
+- Not proven: that every page can be edited in Madav Studio (decision 26). The mock writes no Studio template file.
+- Not tried: the mock's downloads inside the Claude app, where each save is confirmed, and its microphone.
+- The reader of uploaded files does not carry over shadows, glows, 3D, charts, tables, animation, drawings of the slide master, or a font the device lacks.
+- Only the cover is arranged anew for a square or an upright page; the other pages are fitted.
+- Where an idea needs a model or a service, simple rules stand in. Each such place says so in the mock, and the list stands in `docs/reference/brainstorm-and-mock.md`.
+- The repository is public, and the template's page says to choose Private.
 
 ## Waiting for the owner
 
-(nothing)
+- Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
+- Whether to prove editing in Madav Studio before more ideas are added (the agent's advice).
+- "Start creating", when the brainstorm has arrived: then the blueprint is drafted from the final version for you to approve (decision 23).
+- Still open from before: how many company colours a person can set, two or up to five; an open page or a sign-in for customers, and where the engine runs; the font on the slides.
+- Which of the ideas go into the plan, and which steps belong to the first version. All of it is notes until then.
+- The repository is public. It is changed in the repository's Settings, by you alone.
 
 ## Questions waiting for their step
 

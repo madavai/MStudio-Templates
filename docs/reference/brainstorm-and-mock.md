@@ -1,0 +1,54 @@
+# The brainstorm and its mock
+
+How the owner and the session that talks with him work while he is brainstorming, and how the playable mock is changed. Open it before you answer him or touch the mock.
+
+## What it is for
+
+The owner is finding out what the template engine should do. He thinks by trying things: an idea is only real to him when he can press it.
+So there is a mock, one HTML page kept as his artifact, that holds every idea so far. It is a mock: nothing in it is product code, and the plan does not depend on it.
+
+## How the owner works
+
+- He asks for ideas, then asks to see each one in the mock. Give the ideas in plain words, grouped, the strongest first, and say which need a model or a service.
+- He wants a page he can press, never a picture. Everything is "select, press, use": he chooses, he never builds from scratch.
+- No blueprint is made until he says "start creating" (decision 22). Until then the blueprint and the plan hold notes, and nothing in them is agreed (decision 23).
+- His own words go into `docs/decisions.md`, a line each. An idea of the agent's goes onto `docs/pages/more-ideas.md`, as a note, in its round.
+- He often sends several messages while the agent is working. Answer each one, in the order they came.
+
+## How the mock is changed, step by step
+
+The session that talks with the owner changes the mock itself, a coordinator too: the mock is not product code, so it needs no step, no brief and no worker.
+
+1. Its parts stand in `docs/materials/engine-mock/`. `README.md` there says what each part is.
+2. Add the repository `madavai/madav-house-theme`, to read: the build takes the theme's stylesheet, fonts and wordmark from it. Adding a repository switches the locks off: run `node tools/setup.mjs` then, and `node tools/gate.mjs --ci` before you finish.
+3. Change the parts. `core.js` is the colour rule and the drawing of every page; `ui.js` is the controls; `pptx.js` reads an uploaded file; `build.py` holds the page's frame and its cards.
+4. Build: `python3 build.py <the project folder of the theme> <the file to write>`, from that folder.
+5. Try it in a browser with the scripts in `checks/`: each presses the controls, writes pictures and prints what it found. Look at the pictures before you say anything works.
+6. Send the built file to the owner's artifact, slug `56b0a2f2-e0f3-4263-b86e-73dba733584e`, as `index.html`. Its capability `downloads` is declared.
+7. Then the papers: his words and the ideas written down, `node tools/report.mjs`, the gate, a commit, a push, and the status page sent to its artifact, slug `b4f3fb7d-a2c2-4480-a4a8-15127d8512fc`.
+
+## Where simple rules stand in
+
+These need a model or a service, which a mock has not. Each says so on the page, and each is named to the owner when it is shown.
+
+- A deck from anything, speaking a story, headlines, speaker notes and the rehearsal: rules and ready sentences.
+- Living figures and the deck that makes itself: no sheet is linked; a button makes new numbers up.
+- Any language: the page headings only.
+- The regions map: tiles, not true outlines, which need map data under a free licence.
+- Photos: a drawn picture only. Icons: the 24 drawn for the mock.
+- Sharing, saved decks, designs and colour sets: kept on the device. A colour lock has no sign-in behind it.
+- From a sketch: not there at all.
+
+## What must never happen
+
+- Nothing in Madav Studio (the repository `DTCKit/dtckit`) is changed (decision 2). It is added to read, and read by what a person can do with it and by its published file form.
+- The owner's fifteen example presentations show his taste only (decision 8). They carry another company's name: they are never put into the repository, and nothing of them is copied.
+- The mock never pretends. What does not work says so on the page, and the agent says so in the chat.
+- The mock is not product code. When the build starts, the engine is built anew in the project's parts, in TypeScript.
+
+## Which files hold it
+
+- `docs/materials/engine-mock/`: the mock's parts, its build and its checks.
+- `docs/pages/more-ideas.md`: every idea, in its round.
+- `docs/decisions.md`: the owner's own words.
+- `docs/blueprint.md` and `docs/plan/`: notes of the brainstorm, not agreed.

@@ -1,0 +1,481 @@
+const state = { c1: '#c56be0', c2: '#19b5c9', light: 22, vivid: 88, many: 0, look: 'soft', depth: 60, count: 5, shape: 'ribbon', pat: 'none', patS: 60, flow: 30,
+  lp: 0, lt: 0, lf: 0, tv: 0, motion: 'rise', brandLock: 0, kCol: 0, kLook: 0, kShape: 0, kLay: 0, showLogo: 1, blocks: 'title,ribbons,ring', title: '', points: '', words: '', nums: '', table: '', as: 1, tab: 'pages',
+  pages: 'cover,agenda,process,timeline,figures,compare,profile,closing', steps: '', stat: '', open: 0, few: 0, pageNo: 1, footer: 0, upOwn: 0, secCol: 0, where: 0, len: 'full', fmt: 'wide', cb: 0, safe: 0,
+  logoAt: 'none', font: 'modern', margin: 0, face: 'dark',
+  shade: 50, corner: 50, pad: 0, line: 50, type: 50, weight: 0, frame: 'panes', headS: 'left', pv: 0, sel: '', scope: 'all', over: {}, heads: 0, lang: 'en', pic: 'dots', sc: 0, sched: 'none' };
+const NUMW = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const TR = { es: { '[Your process]': 'Nuestro proceso', '[Your timeline]': 'Nuestra l\u00ednea de tiempo', '[Your figures]': 'Nuestras cifras', '[Your agenda]': 'Agenda', '[Your comparison]': 'Comparaci\u00f3n', '[Next steps]': 'Pr\u00f3ximos pasos', '[Your key figures]': 'Cifras clave', '[Your team]': 'Nuestro equipo', '[Where you are going]': 'Hacia d\u00f3nde vamos', '[From lead to customer]': 'Del contacto al cliente', '[From start to end]': 'Del inicio al final', '[From source to customer]': 'Del origen al cliente', '[Roadmap by quarter]': 'Hoja de ruta por trimestre', '[Your profile]': 'Perfil', '[Strengths and weaknesses]': 'Fortalezas y debilidades', '[Your own heading]': 'Su propio t\u00edtulo' },
+  de: { '[Your process]': 'Unser Prozess', '[Your timeline]': 'Unser Zeitplan', '[Your figures]': 'Unsere Zahlen', '[Your agenda]': 'Agenda', '[Your comparison]': 'Vergleich', '[Next steps]': 'N\u00e4chste Schritte', '[Your key figures]': 'Kennzahlen', '[Your team]': 'Unser Team', '[Where you are going]': 'Wohin wir gehen', '[From lead to customer]': 'Vom Kontakt zum Kunden', '[From start to end]': 'Vom Anfang bis zum Ende', '[From source to customer]': 'Von der Quelle zum Kunden', '[Roadmap by quarter]': 'Fahrplan nach Quartal', '[Your profile]': 'Profil', '[Strengths and weaknesses]': 'St\u00e4rken und Schw\u00e4chen', '[Your own heading]': 'Ihre eigene \u00dcberschrift' },
+  hi: { '[Your process]': '\u0939\u092e\u093e\u0930\u0940 \u092a\u094d\u0930\u0915\u094d\u0930\u093f\u092f\u093e', '[Your timeline]': '\u0939\u092e\u093e\u0930\u0940 \u0938\u092e\u092f\u0930\u0947\u0916\u093e', '[Your figures]': '\u0939\u092e\u093e\u0930\u0947 \u0906\u0901\u0915\u0921\u093c\u0947', '[Your agenda]': '\u0915\u093e\u0930\u094d\u092f\u0938\u0942\u091a\u0940', '[Your comparison]': '\u0924\u0941\u0932\u0928\u093e', '[Next steps]': '\u0905\u0917\u0932\u0947 \u0915\u0926\u092e', '[Your key figures]': '\u092e\u0941\u0916\u094d\u092f \u0906\u0901\u0915\u0921\u093c\u0947', '[Your team]': '\u0939\u092e\u093e\u0930\u0940 \u091f\u0940\u092e', '[Your profile]': '\u092a\u0930\u093f\u091a\u092f' } };
+const PAGES = [['cover', 'Cover'], ['divider', 'Section divider'], ['agenda', 'Agenda'], ['statement', 'Statement'], ['plain', 'Plain page'], ['own', 'Your own slide'], ['process', 'Process'], ['timeline', 'Timeline'], ['tabs', 'Steps with detail'], ['next', 'Next steps'], ['supply', 'Supply chain'], ['scene', 'Scene'],
+  ['figures', 'Figures'], ['compare', 'Comparison'], ['table', 'Your table'], ['metrics', 'Metrics'], ['finance', 'Finance'], ['growth', 'Growth'], ['sales', 'Sales'], ['map', 'Regions map'],
+  ['matrix', 'Two by two'], ['swot', 'Strengths and weaknesses'], ['pyramid', 'Pyramid'], ['flywheel', 'Flywheel'], ['journey', 'Customer journey'], ['lanes', 'Lanes'], ['tree', 'Decision tree'], ['org', 'Org chart'], ['roadmap', 'Roadmap'],
+  ['profile', 'Profile'], ['team', 'Team'], ['closing', 'Closing'], ['questions', 'Questions']];
+const PAGE = Object.fromEntries(PAGES), LAYS = { process: 'lp', timeline: 'lt', figures: 'lf', table: 'tv', plain: 'pv', scene: 'sc' }, LMAX = { lp: 7, lt: 2, lf: 2, tv: 11, pv: 4, sc: 3 };
+const GROUPS = [['Start', ['cover', 'divider']], ['Explain', ['agenda', 'statement', 'plain', 'own']], ['Steps', ['process', 'timeline', 'tabs', 'next', 'supply', 'scene']], ['Numbers', ['figures', 'compare', 'table', 'metrics', 'finance', 'growth', 'sales', 'map']],
+  ['Frameworks', ['matrix', 'swot', 'pyramid', 'flywheel', 'journey', 'lanes', 'tree', 'org', 'roadmap']], ['People', ['profile', 'team']], ['Close', ['closing', 'questions']]];
+const groupOf = (k) => { const g = GROUPS.find((x) => x[1].indexOf(k) >= 0); return g ? g[0] : 'Yours'; };
+const DECKS = { start: ['cover,closing'], sales: ['cover,statement,agenda,sales,process,figures,compare,next,closing', 'Lead,Qualify,Propose,Close', 6], metrics: ['cover,agenda,metrics,figures,growth,compare,next,closing'],
+  finance: ['cover,agenda,finance,metrics,figures,growth,next,questions', 'Plan,Budget,Spend,Report', 0], supply: ['cover,agenda,supply,process,timeline,metrics,next,closing', 'Source,Make,Store,Ship,Deliver', 6],
+  growth: ['cover,statement,growth,timeline,metrics,team,closing', 'Seed,Launch,Scale,Lead', 1], all: [PAGES.map((p) => p[0]).join(',')] };
+const FMT = { wide: [960, 540], classic: [960, 720], square: [960, 960], upright: [540, 960], paper: [960, 679] };
+const tableRows = (s) => { const r = s.table.split('\n').map((x) => { const m = /^\s*(.+?)\s*[,;:\t]\s*(-?[\d.]+)\s*%?\s*$/.exec(x); return m ? [m[1], +m[2]] : null; }).filter(Boolean).slice(0, 6); return r.length >= 2 ? r : [['', 40], ['', 65], ['', 90], ['', 55]]; };
+let sets = [], found = [], kept = [], decks = [], shared = [], logoUrl = '', photoUrl = '';
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const cut = (t, n) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t);
+
+function rule(s) {
+  const A = lch(s.c1), B = lch(s.c2), t = s.light / 100, V = s.vivid / 100, D = s.depth / 100;
+  const gL = 0.13 + 0.85 * t, gC = (0.03 + 0.19 * V) * (0.3 + 0.55 * (1 - Math.abs(2 * t - 1)));
+  const onDark = gL < 0.62, dh = ((B.H - A.H + 540) % 360) - 180;
+  const at = (k) => ({ L: A.L + (B.L - A.L) * k, C: A.C + (B.C - A.C) * k, H: A.H + dh * k });
+  const mid = at(0.5), gr0 = hex(gL, gC, A.H), gr1 = hex(gL * 0.8 + 0.02, gC, A.H + dh);
+  const ink = onDark ? '#ffffff' : hex(0.24, 0.03, A.H);
+  const item = (o) => {
+    const sh = s.shade / 50, a = hex(o.L + 0.03 * sh, o.C, o.H), b = hex(o.L - 0.13 * sh, o.C, o.H + (s.many ? 24 : dh * 0.12) * Math.min(1, sh));
+    const on = Math.min(contrast('#ffffff', a), contrast('#ffffff', b)) >= Math.min(contrast(DARK, a), contrast(DARK, b)) ? '#ffffff' : DARK;
+    return { a, b, on, d: hex(onDark ? 0.8 : 0.5, Math.max(o.C, 0.08), o.H), lab: hex(onDark ? Math.max(o.L, 0.74) : Math.min(o.L, 0.5), o.C, o.H) };
+  };
+  const set = (n) => Array.from({ length: n }, (_, i) => { const o = s.many ? { L: A.L, C: Math.max(A.C, 0.1), H: A.H + i * 360 / n } : at(n > 1 ? i / (n - 1) : 0); return item({ L: o.L + (s.safe ? (i % 2 ? 0.09 : -0.09) : 0), C: o.C, H: o.H }); });
+  const pL = clamp(A.L, 0.64, 0.8), pC = Math.max(A.C, 0.14);
+  return { A, gr0, gr1, g0: s.c1, g1: hex(mid.L + 0.02, mid.C, mid.H), g2: s.c2, ink, onDark, look: s.look, D,
+    disc: onDark ? hex(Math.min(0.3, gL + 0.1), gC * 0.5, A.H) : '#ffffff',
+    glass: Math.min(0.6, (onDark ? 0.07 : 0.4) * (0.2 + 1.3 * D)), sh: 0.36 * D, hi: 0.14 * D, set,
+    duo: [hex(0.26, Math.max(A.C, 0.12), A.H), hex(0.86, Math.max(B.C, 0.12), B.H)],
+    combos: [['Near', hex(pL, pC, A.H + 35)], ['Opposite', hex(pL, pC, A.H + 180)], ['Triad', hex(pL, pC, A.H + 120)], ['Split', hex(pL, pC, A.H + 150)], ['Tone', hex(A.L > 0.6 ? A.L - 0.25 : A.L + 0.28, A.C * 0.8, A.H + 10)]],
+    calm: hex(0.7, 0.03, A.H) };
+}
+
+function guard(P, its) {
+  const onGround = Math.min(contrast(P.ink, P.gr0), contrast(P.ink, P.gr1));
+  const seen = Math.min(contrast(state.c1, P.gr0), contrast(state.c2, P.gr1), contrast(state.c1, P.gr1), contrast(state.c2, P.gr0));
+  const turned = its.filter((i) => i.on === DARK).length;
+  if (onGround < 4.5) return { tone: 'warn', words: 'The words are hard to read on this ground. The middle of dark to light is the weak spot.', mend: true };
+  if (seen < 1.45) return { tone: 'warn', words: 'One of your colours is close to the ground and fades into it.', mend: true };
+  if (turned && (P.look === 'soft' || P.look === 'bold')) return { tone: 'ok', words: 'Readable. The rule turned the words dark on ' + turned + ' light ' + (turned === 1 ? 'item' : 'items') + '.' };
+  return { tone: 'ok', words: 'Readable everywhere: the words keep their contrast on every ground.' };
+}
+
+// ---- line icons, drawn for this mock, and the words that call them
+const ICONS = {
+  idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  target: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+  search: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4',
+  chart: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
+  rocket: 'M12 3c3 2 4.5 5.5 4.5 9l-2 3h-5l-2-3C7.5 8.5 9 5 12 3zM9.5 15l-2 4 3-1.5M14.5 15l2 4-3-1.5M10.5 9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0',
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  people: 'M6 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 5a3 3 0 0 1 0 6M18 14c2 .8 3 2.8 3 6',
+  gear: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+  money: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M15 9c-.5-1-1.5-1.5-3-1.5-1.7 0-3 .8-3 2.2 0 3 6 1.5 6 4.6 0 1.400-1.3 2.2-3 2.2-1.5 0-2.5-.5-3-1.5M12 6v1.5M12 16.500V18',
+  time: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2',
+  mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  cloud: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5 4.300 4.300 0 0 1 17.500 18z',
+  lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+  star: 'M12 3l2.7 5.6 6.1.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z',
+  heart: 'M12 20s-7-4.400-7-9.500A4 4 0 0 1 12 8a4 4 0 0 1 7 2.500C19 15.600 12 20 12 20z',
+  check: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 12.500l2.800 2.800L16 9.500',
+  globe: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  home: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
+  book: 'M5 4h9a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10',
+  cart: 'M3 4h3l2.500 11h9.500l2-8H7M8.500 19.500a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0M15.500 19.500a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0',
+  leaf: 'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19c3-5 7-8 11-10',
+  bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',
+  phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+  tick: 'M5 12.5l4.5 4.5L19 7.5'
+};
+const CALLS = { idea: 'idea ideas think bulb innovate innovation concept vision', target: 'goal goals target aim focus objective strategy', search: 'search find research discover explore analyse analyze study',
+  chart: 'chart data grow growth report results measure numbers stats sales scale', rocket: 'launch rocket start ship release go live', flag: 'flag milestone finish win done end plan',
+  people: 'team people customer customers users user community hire partner', gear: 'build make work process settings engine develop design', money: 'money price cost revenue profit budget pay invest fund',
+  time: 'time clock schedule date deadline fast speed', mail: 'mail email message contact send', cloud: 'cloud online web save', lock: 'lock secure security safe private privacy',
+  star: 'star best quality top favourite favorite review', heart: 'love care health heart like', check: 'check test approve verify ok yes ready', globe: 'global world globe market international language',
+  home: 'home house base office', book: 'learn book read teach train knowledge docs', cart: 'shop buy cart order sell store', leaf: 'green nature leaf eco sustain environment', bolt: 'power energy bolt quick electric',
+  shield: 'protect shield trust guard risk', phone: 'phone mobile app call device' };
+const iconFor = (w) => { w = w.toLowerCase().trim(); if (!w) return ''; if (ICONS[w]) return w; for (const k in CALLS) if (CALLS[k].split(' ').some((c) => w === c || w === c + 's' || (w.length > 3 && c.indexOf(w) === 0))) return k; return ''; };
+
+// ---- the slides: shapes and roles, never a fixed colour. s is the state a version is drawn from.
+function slides(P, s) {
+  const stepsIn = s.steps.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6), pts = s.points.split('\n').map((x) => x.trim()).filter(Boolean), title = s.title.trim();
+  const n = stepsIn.length >= 2 ? stepsIn.length : s.count, F = s.shape, its = P.set(n), five = P.set(5), glow = P.look === 'neon' && P.onDark ? ' filter="url(#glow)"' : '';
+  const nameOf = (i) => (stepsIn.length >= 2 ? stepsIn[i] : pts[i]) || '';
+  const stat = (i) => +(s.stat[i] || 0), anyStat = /[12]/.test(s.stat.slice(0, n)), doneN = Array.from({ length: n }, (_, i) => stat(i)).filter((v) => v === 2).length;
+  const icons = s.words.split(',').map(iconFor);
+  const figs = (/[,;\n:=]/.test(s.nums) ? s.nums.split(/[,;\n]+/) : s.nums.split(/\s+/)).map((x) => { const m = /^\s*(?:(.*?)\s*[:=]\s*)?(-?[\d.]+)\s*%?\s*$/.exec(x); return m && isFinite(+m[2]) && +m[2] >= 0 ? [m[1] || '', +m[2]] : null; }).filter(Boolean).slice(0, 6);
+  const useF = figs.length >= 2 ? figs : [['', 25], ['', 50], ['', 75], ['', 90]], vals = useF.slice(0, 4).map((f) => f[1]), top = Math.max.apply(null, useF.map((f) => f[1])) || 1;
+  const pcts = vals.map((v) => (top <= 100 ? v : v / top * 100)), show1 = (v) => (top <= 100 ? v + '%' : String(v)), shown = vals.map(show1), allShown = useF.map((f) => show1(f[1]));
+  const fname = (k, ph) => (useF[k % useF.length][0] ? esc(cut(useF[k % useF.length][0], 16)).toUpperCase() : ph);
+  const bigI = useF.reduce((b, f, i) => (f[1] > useF[b][1] ? i : b), 0), bigN = useF[bigI][0] || 'Our best figure', firstN = esc(nameOf(0) || 'the first step'), lastN = esc(nameOf(n - 1) || 'the last');
+  const HL = { '[Your process]': NUMW[n] + ' steps take us from ' + firstN + ' to ' + lastN, '[Your timeline]': 'From ' + firstN + ' to ' + lastN + ', in ' + n + ' milestones', '[Your figures]': esc(bigN) + ' leads at ' + show1(useF[bigI][1]), '[Your key figures]': 'Where we stand, in six figures', '[Next steps]': NUMW[n] + ' things we do next',
+    '[Your agenda]': 'What we cover today', '[Your comparison]': 'Two options, one choice', '[Where you are going]': 'We grow through ' + n + ' milestones', '[From lead to customer]': 'From lead to customer in four stages', '[From start to end]': 'How we get from start to end', '[From source to customer]': 'Five stages from source to customer',
+    '[Roadmap by quarter]': 'What we deliver, quarter by quarter', '[Two by two]': 'What we do first, and what we drop', '[Your pyramid]': 'What everything else stands on', '[Your flywheel]': 'Each step speeds up the next', '[The customer journey]': 'Where customers smile, and where they struggle', '[Lanes]': 'Who does what, and when',
+    '[A decision tree]': 'How we decide', '[Steps with detail]': 'Each step, one at a time', '[Strengths and weaknesses]': 'Where we are strong, and where we are not', '[Your team]': 'The people behind it' };
+  const said = (t) => (TR[s.lang] && TR[s.lang][t]) || (s.heads && s.lang === 'en' && HL[t]) || t;
+  const TS = 0.88 + 0.24 * s.type / 100, WADD = [0, 100, 300][s.weight] || 0, LW = 0.5 + s.line / 100, CM = s.corner / 50, FR = s.frame, HS = s.headS;
+  const T = (x, y, size, txt, o = {}) => (s.few && o.o && o.o <= 0.85 && size <= 14) ? '' : '<text x="' + x + '" y="' + y + '" font-size="' + +(size * TS).toFixed(1) + '"' + (o.w || WADD ? ' font-weight="' + ((o.w || 400) + WADD) + '"' : '') + (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.ls ? ' letter-spacing="' + o.ls + '"' : '') + ' fill="' + (o.f || P.ink) + '"' + (o.o ? ' fill-opacity="' + o.o + '"' : '') + '>' + txt + '</text>';
+  const fill = (k, i, it) => P.look === 'soft' ? ' fill="url(#g' + k + i + ')"' : P.look === 'bold' ? ' fill="' + it.a + '"' : P.look === 'glass' ? ' fill="' + it.a + '" fill-opacity="0.26" stroke="' + it.a + '" stroke-width="1.5"' : ' fill="' + it.a + '" fill-opacity="0.1" stroke="' + it.a + '" stroke-width="2.5"' + glow;
+  const stroke = (k, i, it, w) => ' fill="none" stroke-width="' + (P.look === 'bold' ? w * 1.25 : P.look === 'neon' ? w * 0.45 : w) * LW + '"' + (P.look === 'soft' ? ' stroke="url(#g' + k + i + ')"' : ' stroke="' + it.a + '"' + (P.look === 'glass' ? ' stroke-opacity="0.75"' : '') + glow);
+  const main = (w) => ' fill="none" stroke="url(#gm)" stroke-width="' + (P.look === 'bold' ? w * 1.25 : P.look === 'neon' ? w * 0.4 : w) * LW + '"' + (P.look === 'glass' ? ' stroke-opacity="0.8"' : '') + glow;
+  const onIt = (it) => P.look === 'soft' || P.look === 'bold' ? it.on : P.ink;
+  const G = (i, inner) => '<g class="mv" style="--i:' + i + '">' + inner + '</g>';
+  const GS = (i, inner) => '<g class="mv" data-step="' + i + '" style="--i:' + i + '"' + (anyStat && stat(i) === 0 ? ' opacity="0.38"' : '') + '>' + inner + '</g>';
+  // the family's own shapes: a box with its corners, and a token
+  const arc = (r, x, y) => (r ? 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + y : '');
+  const rr = (x, y, w, h, v) => { const [a, b, c, d] = v.map((q) => Math.min(q, w / 2, h / 2)); return 'M' + (x + a) + ' ' + y + 'H' + (x + w - b) + arc(b, x + w, y + b) + 'V' + (y + h - c) + arc(c, x + w - c, y + h) + 'H' + (x + d) + arc(d, x, y + h - d) + 'V' + (y + a) + arc(a, x + a, y) + 'Z'; };
+  const ch = (x, y, w, h, v) => { const [a, b, c, d] = v.map((q) => Math.min(q, w / 2, h / 2)); return 'M' + (x + a) + ' ' + y + 'H' + (x + w - b) + 'L' + (x + w) + ' ' + (y + b) + 'V' + (y + h - c) + 'L' + (x + w - c) + ' ' + (y + h) + 'H' + (x + d) + 'L' + x + ' ' + (y + h - d) + 'V' + (y + a) + 'Z'; };
+  const boxD = (x, y, w, h, onlyTop) => { const m = Math.min(w, h); let v, cutc = false;
+    if (F === 'sharp') { cutc = true; const c = Math.min(26, m * 0.24); v = [0, c, 0, c]; } else if (F === 'round') v = [20, 20, 20, 20]; else if (F === 'circle') { const c = Math.min(44, m / 2); v = [c, c, c, c]; }
+    else if (F === 'hex') { cutc = true; const c = Math.min(18, m * 0.2); v = [c, c, c, c]; } else if (F === 'blob') v = [Math.min(44, m * 0.4), 14, Math.min(38, m * 0.35), 18]; else v = [4, 4, 4, 4];
+    v = v.map((q) => q * CM); if (onlyTop) v = [v[0], v[1], 0, 0]; return (cutc ? ch : rr)(x, y, w, h, v); };
+  const tokD = (cx, cy, r) => { if (F === 'sharp') { const q = r * 1.18; return 'M' + cx + ' ' + (cy - q) + 'L' + (cx + q) + ' ' + cy + 'L' + cx + ' ' + (cy + q) + 'L' + (cx - q) + ' ' + cy + 'Z'; }
+    if (F === 'hex') { const q = r * 1.1; return 'M' + [0, 1, 2, 3, 4, 5].map((k) => (cx + q * Math.cos((k * 60 - 90) * Math.PI / 180)).toFixed(1) + ' ' + (cy + q * Math.sin((k * 60 - 90) * Math.PI / 180)).toFixed(1)).join('L') + 'Z'; }
+    if (F === 'blob') return 'M' + cx + ' ' + (cy - r) + 'C' + (cx + r * 0.75) + ' ' + (cy - r * 1.1) + ' ' + (cx + r * 1.2) + ' ' + (cy - r * 0.35) + ' ' + (cx + r * 1.05) + ' ' + (cy + r * 0.2) + 'C' + (cx + r * 0.9) + ' ' + (cy + r * 0.85) + ' ' + (cx + r * 0.3) + ' ' + (cy + r * 1.12) + ' ' + (cx - r * 0.25) + ' ' + (cy + r) + 'C' + (cx - r * 0.95) + ' ' + (cy + r * 0.85) + ' ' + (cx - r * 1.15) + ' ' + (cy + r * 0.2) + ' ' + (cx - r) + ' ' + (cy - r * 0.3) + 'C' + (cx - r * 0.85) + ' ' + (cy - r * 0.8) + ' ' + (cx - r * 0.5) + ' ' + (cy - r * 0.95) + ' ' + cx + ' ' + (cy - r) + 'Z';
+    return 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 1 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 1 ' + (-2 * r) + ' 0Z'; };
+  const disc = (cx, cy, r) => (P.sh > 0.01 ? '<path d="' + tokD(cx, cy + 5, r + 2) + '" fill="#000" fill-opacity="' + P.sh.toFixed(3) + '"/>' : '') + '<path d="' + tokD(cx, cy, r) + '" fill="' + P.disc + '"/>';
+  const ring = (cx, cy, r, attrs) => '<path d="' + tokD(cx, cy, r) + '" pathLength="100"' + attrs + '/>';
+  const glyph = (key, cx, cy, size, colour) => '<g transform="translate(' + (cx - size / 2) + ' ' + (cy - size / 2) + ') scale(' + size / 24 + ')" fill="none" stroke="' + colour + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICONS[key] + '"/></g>';
+  // a token of item i: its number, or the icon its word calls
+  const tok = (i, it, cx, cy, r, mark) => (anyStat && stat(i) === 1 ? '<path d="' + tokD(cx, cy, r + 7) + '" fill="none" stroke="' + P.ink + '" stroke-width="2" stroke-dasharray="3 5"/>' : '') + disc(cx, cy, r) + (anyStat && stat(i) === 2 ? glyph('tick', cx, cy, r * 1.1, it.d) : icons[i] ? glyph(icons[i], cx, cy, r * 1.15, it.d) : T(cx, cy + r * 0.25, r * 0.68, mark, { a: 'middle', w: 300, f: it.d }));
+  const pane = (p) => FR === 'panes' && P.glass > 0.005 ? '<polygon points="' + p + '" fill="#fff" fill-opacity="' + P.glass.toFixed(3) + '"/>' : '';
+  const deco = FR === 'band' ? '<rect width="26" height="540" fill="url(#gmv)"/><rect x="34" width="3" height="540" fill="url(#gmv)" fill-opacity="0.5"/>'
+    : FR === 'frame' ? '<rect x="22" y="22" width="916" height="496" rx="' + 14 * CM + '" fill="none" stroke="url(#gm)" stroke-width="' + 2 * LW + '" stroke-opacity="0.75"/><rect x="22" y="22" width="70" height="5" fill="url(#gm)"/><rect x="868" y="513" width="70" height="5" fill="url(#gm)"/>'
+    : FR === 'orbit' ? '<circle cx="915" cy="565" r="250" fill="none" stroke="url(#gm)" stroke-width="' + 44 * LW + '" stroke-opacity="0.2"/><circle cx="915" cy="565" r="305" fill="none" stroke="' + P.ink + '" stroke-opacity="0.14" stroke-width="1.5"/><circle cx="60" cy="-20" r="110" fill="none" stroke="url(#gm)" stroke-width="' + 18 * LW + '" stroke-opacity="0.16"/>' : '';
+  const bg = s._bare ? '' : '<rect width="960" height="540" fill="url(#gbg)"/><use href="#ground"/>' + deco;
+  const prog = anyStat ? T(888, 58, 11, doneN + ' OF ' + n + ' DONE', { a: 'end', ls: 2 }) + '<rect x="708" y="70" width="180" height="4" rx="2" fill="' + P.ink + '" fill-opacity="0.18"/><rect x="708" y="70" width="' + (180 * doneN / n).toFixed(1) + '" height="4" rx="2" fill="url(#gm)"/>' : '';
+  const head = (kick, ttl) => HS === 'centre' ? T(480, 52, 11, kick, { a: 'middle', ls: 5, o: 0.65 }) + T(480, 92, 30, said(ttl), { a: 'middle', w: 300 }) + '<rect x="420" y="108" width="120" height="5" rx="2.5" fill="url(#gm)"/>'
+    : HS === 'bar' ? '<rect x="-120" y="-80" width="1200" height="204" fill="url(#gm)" fill-opacity="0.24"/><rect x="-120" y="122" width="1200" height="3" fill="url(#gm)"/>' + T(72, 52, 11, kick, { ls: 5, o: 0.65 }) + T(72, 96, 30, said(ttl), { w: 300 })
+    : T(72, 52, 11, kick, { ls: 5, o: 0.65 }) + T(72, 92, 30, said(ttl), { w: 300 }) + '<rect x="72" y="108" width="120" height="5" rx="2.5" fill="url(#gm)"/>';
+  const wide = '600,0 960,0 960,540 380,540';
+  const card = (x, y, w, h) => '<path d="' + boxD(x, y, w, h) + '" fill="#fff" fill-opacity="' + (P.onDark ? 0.07 : 0.5) + '" stroke="#fff" stroke-opacity="0.2"/>';
+  const NAMES = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'];
+  const wrap2 = (x, q) => { const ws = x.split(/\s+/).filter(Boolean); let a = ''; while (ws.length && (a + ' ' + ws[0]).trim().length <= q) a = (a + ' ' + ws.shift()).trim(); if (!a) a = cut(ws.shift(), q); const b = ws.join(' '); return (b ? [a, cut(b, q)] : [a]).map(esc); };
+  const TL = (x, y, size, lines, o, up) => lines.map((l, j) => T(x, y + (up ? j - (lines.length - 1) : j) * (size + 2), size, l, o)).join('');
+  const logo = (x, y, w, h, side) => (logoUrl && s.showLogo ? '<image href="' + logoUrl + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="' + side + ' meet"/>' : '');
+
+  const ttl = title ? wrap2(title, 20) : ['[Your title]'], two = ttl.length > 1, tsz = two || ttl[0].length > 13 ? 40 : 58;
+  const cover = bg + pane('500,0 740,0 500,540 260,540') + pane('700,0 960,0 960,300 640,540 460,540')
+    + ring(735, 270, 168, main(36) + ' class="dr"') + '<circle cx="735" cy="270" r="206" fill="none" stroke="' + P.ink + '" stroke-opacity="0.16" stroke-width="1.5"/>'
+    + disc(735, 270, 118) + '<path d="' + tokD(735, 270, 118) + '" fill="url(#gm)" fill-opacity="0.16"/>'
+    + '<circle cx="589" cy="124" r="11" fill="' + five[0].a + '"/><circle cx="881" cy="124" r="8" fill="' + five[2].a + '"/><circle cx="881" cy="416" r="11" fill="' + five[4].a + '"/>'
+    + T(735, 262, 13, '[YEAR]', { a: 'middle', ls: 5, o: 0.7 }) + T(735, 296, 26, '[Your mark]', { a: 'middle', w: 300 })
+    + (logo(72, 128, 170, 60, 'xMinYMid') || T(72, 196, 12, '[YOUR COMPANY]', { ls: 6, o: 0.7 })) + TL(72, two ? 236 : 262, tsz, ttl, { w: 200 })
+    + '<rect x="72" y="' + (two ? 302 : 290) + '" width="190" height="6" rx="3" fill="url(#gm)"/>' + T(72, two ? 348 : 336, 17, '[One line that says what this is about]', { w: 300, o: 0.85 });
+
+  let agenda = bg + pane(wide) + head('[CONTENTS]', '[Your agenda]') + '<rect x="72" y="160" width="6" height="330" rx="3" fill="url(#gmv)"/>'
+    + ring(800, 330, 118, main(26) + ' class="dr"') + disc(800, 330, 78) + T(800, 338, 22, '[Mark]', { a: 'middle', w: 300, o: 0.85 });
+  const auto = s.pages.split(',').filter((k) => PAGE[k] && !/^u\d+$/.test(k) && ['cover', 'agenda', 'closing', 'divider', 'questions'].indexOf(k) < 0).map((k) => PAGE[k]).slice(0, 6);
+  const rowsA = pts.length ? pts.slice(0, 6) : auto.length >= 2 ? auto : Array.from({ length: n }, () => '');
+  const nA = rowsA.length, itsA = P.set(nA), rh = 330 / nA;
+  itsA.forEach((it, i) => { const y = 160 + i * rh;
+    agenda += G(i, T(112, y + rh * 0.5 + 12, Math.min(38, rh * 0.62), '0' + (i + 1), { w: 200, f: it.lab }) + T(196, y + rh * 0.5 + 2, 18, rowsA[i] ? esc(cut(rowsA[i], 34)) : '[Agenda point]', { w: 300 }) + T(196, y + rh * 0.5 + 22, 11, '[One line about it]', { o: 0.7 })
+      + (i < nA - 1 ? '<rect x="196" y="' + (y + rh - 1) + '" width="400" height="1" fill="' + P.ink + '" fill-opacity="0.15"/>' : '')); });
+
+  // the process, defined by selection: its kind, its steps, and where you are
+  const lab = (i) => (nameOf(i) ? wrap2(nameOf(i).toUpperCase(), 12) : ['[STEP ' + NAMES[i] + ']']);
+  let proc = bg + pane(wide) + head('[SECTION]', '[Your process]') + prog;
+  { const G = GS;
+  const gap = n > 5 ? 18 : 30, w = (760 - (n - 1) * gap) / n;
+  if (s.lp === 1) {
+    proc += '<rect x="80" y="450" width="800" height="3" fill="' + P.ink + '" fill-opacity="0.2"/>';
+    its.forEach((it, i) => { const x = 100 + i * (w + gap), cx = x + w / 2, ty = 400 - (i + 1) * (230 / n), r = Math.min(28, w * 0.26), f = onIt(it);
+      proc += G(i, '<path d="' + boxD(x, ty, w, 450 - ty) + '"' + fill('n', i, it) + '/>' + tok(i, it, cx, ty, r, '0' + (i + 1)) + TL(cx, ty + r + 28, w < 110 ? 10 : 12, lab(i), { a: 'middle', ls: w < 110 ? 1 : 2, f })
+        + (450 - ty > 130 ? T(cx, ty + r + 36 + lab(i).length * 14, 11, '[What happens]', { a: 'middle', f, o: 0.85 }) : '')); });
+    proc += T(480, 490, 12, '[Each step stands on the one before]', { a: 'middle', o: 0.7 });
+  } else if (s.lp === 2) {
+    proc += '<circle cx="480" cy="322" r="132" fill="none" stroke="' + P.ink + '" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="4 8"/>' + ring(480, 322, 62, main(12) + ' class="dr"') + disc(480, 322, 50) + T(480, 327, 14, '[Goal]', { a: 'middle', o: 0.9 });
+    its.forEach((it, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, cx = 480 + 132 * Math.cos(a), cy = 322 + 132 * Math.sin(a), co = Math.cos(a), si = Math.sin(a);
+      proc += G(i, ring(cx, cy, 40, stroke('n', i, it, 8)) + tok(i, it, cx, cy, 31, '0' + (i + 1))
+        + TL(cx + (co > 0.3 ? 52 : co < -0.3 ? -52 : 0), cy + (Math.abs(co) > 0.3 ? 4 - (lab(i).length - 1) * 7 : si < 0 ? -52 : 62), 12, lab(i), { a: co > 0.3 ? 'start' : co < -0.3 ? 'end' : 'middle', ls: 2 }, Math.abs(co) <= 0.3 && si < 0)); });
+  } else if (s.lp === 3) {
+    proc += '<polygon points="480,480 730,250 930,480" fill="' + P.ink + '" fill-opacity="0.1"/><polygon points="40,480 520,165 760,480" fill="url(#gm)" fill-opacity="' + (P.look === 'neon' ? 0.16 : P.look === 'glass' ? 0.36 : 0.9) + '"' + (P.look === 'neon' || P.look === 'glass' ? ' stroke="' + P.g1 + '" stroke-width="2"' + glow : '') + '/>'
+      + '<polygon points="520,165 566,226 540,214 520,236 498,212 476,224" fill="#fff" fill-opacity="0.85"/><rect x="519" y="118" width="2.500" height="48" fill="' + P.ink + '"/><polygon points="521,118 560,131 521,144" fill="' + P.g2 + '"/>';
+    its.forEach((it, i) => { const k = (i + 0.5) / n, cx = 120 + 380 * k, cy = 428 - 250 * k, r = n > 5 ? 21 : 25;
+      proc += G(i, tok(i, it, cx, cy, r, '0' + (i + 1)) + TL(cx - r - 12, cy + 4 - (lab(i).length - 1) * 7, 12, lab(i), { a: 'end', ls: 2 })); });
+    proc += T(820, 210, 12, '[THE GOAL]', { a: 'middle', ls: 3 }) + T(820, 232, 11, '[What waits at the top]', { a: 'middle', o: 0.7 });
+  } else if (s.lp === 4) {
+    const ry = (x) => 320 + 78 * Math.sin((x - 80) / 800 * Math.PI * 2.4), road = []; for (let x = 40; x <= 920; x += 20) road.push(x + ',' + ry(x).toFixed(1));
+    proc += '<polyline points="' + road.join(' ') + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.16" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><polyline points="' + road.join(' ') + '" fill="none" stroke="url(#gm)" stroke-width="3" stroke-dasharray="14 12"' + glow + '/>';
+    its.forEach((it, i) => { const cx = 80 + 800 * (i + 0.5) / n, cy = ry(cx), up = cy < 320, q = lab(i).length;
+      proc += G(i, ring(cx, cy, 33, stroke('n', i, it, 7)) + tok(i, it, cx, cy, 25, '0' + (i + 1)) + TL(cx, up ? cy - 48 : cy + 60, 12, lab(i), { a: 'middle', ls: 2 }, up) + T(cx, up ? cy - 52 - q * 14 : cy + 64 + q * 14, 11, '[What happens]', { a: 'middle', o: 0.7 })); });
+  } else if (s.lp === 5) {
+    const fh = 290 / n;
+    its.forEach((it, i) => { const wt = 520 - i * (340 / n), wb = 520 - (i + 1) * (340 / n), y = 150 + i * fh, f = onIt(it), ym = y + fh / 2 - 3, ex = 330 + (wt + wb) / 4 + 8;
+      proc += G(i, '<polygon points="' + (330 - wt / 2) + ',' + y + ' ' + (330 + wt / 2) + ',' + y + ' ' + (330 + wb / 2) + ',' + (y + fh - 6) + ' ' + (330 - wb / 2) + ',' + (y + fh - 6) + '"' + fill('n', i, it) + '/>'
+        + TL(330, ym + 5 - (lab(i).length - 1) * 6, n > 5 ? 10 : 12, lab(i), { a: 'middle', ls: 2, f })
+        + '<rect x="' + ex + '" y="' + ym + '" width="' + (640 - ex) + '" height="1.5" fill="' + P.ink + '" fill-opacity="0.25"/>'
+        + tok(i, it, 664, ym, Math.min(20, fh * 0.32), '0' + (i + 1)) + T(698, ym + 2, 13, '[What happens here]', { w: 300 }) + T(698, ym + 19, 11, '[How many go on]', { o: 0.7 })); });
+  } else if (s.lp === 6) {
+    const aw = (800 - (n - 1) * 8) / n;
+    its.forEach((it, i) => { const x = 80 + i * (aw + 8), cx = x + aw / 2, f = onIt(it), tip = 22;
+      proc += G(i, '<polygon points="' + x + ',236 ' + (x + aw - tip) + ',236 ' + (x + aw) + ',296 ' + (x + aw - tip) + ',356 ' + x + ',356 ' + (x + tip) + ',296"' + fill('n', i, it) + '/>'
+        + TL(cx + 4, 300 - (lab(i).length - 1) * 6, aw < 140 ? 9 : 12, lab(i), { a: 'middle', ls: aw < 140 ? 1 : 2, f })
+        + tok(i, it, cx, 196, 22, '0' + (i + 1)) + T(cx, 392, 11, '[What happens]', { a: 'middle', o: 0.7 }) + T(cx, 410, 11, '[Who does it]', { a: 'middle', o: 0.7 })); });
+  } else {
+    its.forEach((it, i) => { const x = 100 + i * (w + gap), cx = x + w / 2, f = onIt(it), r = Math.min(36, w * 0.3);
+      proc += G(i, (F === 'ribbon' ? '<rect x="' + x + '" y="200" width="' + w + '" height="180"' + fill('n', i, it) + '/><polygon points="' + x + ',380 ' + (x + w) + ',380 ' + cx + ',424"' + (P.look === 'soft' || P.look === 'bold' ? ' fill="' + it.b + '"' : fill('n', i, it)) + '/>'
+          + (P.hi > 0.005 ? '<polygon points="' + x + ',200 ' + (x + w) + ',200 ' + x + ',330" fill="#fff" fill-opacity="' + P.hi.toFixed(3) + '"/>' : '')
+          : '<path d="' + boxD(x, 200, w, 224) + '"' + fill('n', i, it) + '/>')
+        + tok(i, it, cx, 200, r, '0' + (i + 1))
+        + TL(cx, 280, w < 110 ? 10 : 12, lab(i), { a: 'middle', ls: w < 110 ? 1.5 : pts[i] ? 2 : 3, f }) + T(cx, 308 + (lab(i).length - 1) * 12, 11, '[What happens', { a: 'middle', f, o: 0.85 }) + T(cx, 325 + (lab(i).length - 1) * 12, 11, 'in this step]', { a: 'middle', f, o: 0.85 })
+        + '<circle cx="' + cx + '" cy="452" r="5" fill="' + it.a + '"/>' + T(cx, 482, 12, '[Result]', { a: 'middle', o: 0.8 })); });
+  }
+
+  }
+
+  let tl = bg + pane(wide) + head('[SECTION]', '[Your timeline]') + prog;
+  const R = n > 5 ? 44 : s.lt === 1 ? 48 : 58, mile = (i) => (nameOf(i) ? wrap2(nameOf(i).toUpperCase(), 12) : ['[MILESTONE]']), whole = F === 'sharp' || F === 'hex' || F === 'blob';
+  if (s.lt === 1) {
+    const wy = (x) => 300 + 26 * Math.sin((x - 80) / 800 * Math.PI * n), wave = []; for (let x = 80; x <= 880; x += 16) wave.push(x + ',' + wy(x).toFixed(1));
+    tl += '<polyline points="' + wave.join(' ') + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.2" stroke-width="6" stroke-linecap="round"/>';
+    its.forEach((it, i) => { const cx = 80 + 800 * (i + 0.5) / n, up = i % 2 === 0, cy = up ? 222 : 386, by = wy(cx);
+      tl += GS(i, '<rect x="' + (cx - 1) + '" y="' + Math.min(cy, by) + '" width="2" height="' + Math.abs(by - cy) + '" fill="' + it.a + '"/><circle cx="' + cx + '" cy="' + by + '" r="7" fill="' + it.a + '"/>'
+        + ring(cx, cy, R, stroke('n', i, it, 12)) + tok(i, it, cx, cy, R - 14, 'ABCDEF'[i]) + TL(cx, up ? cy - R - 30 : cy + R + 26, n > 5 ? 10 : 12, mile(i), { a: 'middle', ls: n > 5 ? 1 : 2 }, up) + T(cx, up ? cy - R - 14 : cy + R + 30 + mile(i).length * 14, 11, '[Date]', { a: 'middle', o: 0.7 })); });
+  } else {
+    tl += '<rect x="80" y="357" width="800" height="6" rx="3" fill="' + P.ink + '" fill-opacity="0.18"/>';
+    its.forEach((it, i) => { const cx = 80 + 800 * (i + 0.5) / n;
+      tl += GS(i, '<path d="' + tokD(cx, 236, R) + '" pathLength="100"' + stroke('n', i, it, 16) + (whole ? '' : ' stroke-dasharray="75 25" transform="rotate(' + (i % 2 ? 225 : 45) + ' ' + cx + ' 236)"') + '/>'
+        + tok(i, it, cx, 236, R - 16, 'ABCDEF'[i])
+        + '<rect x="' + (cx - 1) + '" y="' + (236 + R) + '" width="2" height="' + (118 - R) + '" fill="' + it.a + '"/><circle cx="' + cx + '" cy="360" r="8" fill="' + it.a + '"/><circle cx="' + cx + '" cy="360" r="3" fill="' + P.disc + '"/>'
+        + TL(cx, 400, n > 5 ? 10 : 12, mile(i), { a: 'middle', ls: n > 5 ? 1 : 2 }) + T(cx, 408 + mile(i).length * 14, 11, '[Date]', { a: 'middle', o: 0.7 })); });
+  }
+
+  let fig = bg + pane(wide) + head('[SECTION]', '[Your figures]');
+  const m = vals.length, pick = (k) => Math.round(k * 4 / Math.max(1, m - 1));
+  if (s.lf === 1) {
+    const bw = 120, bx = (960 - (m * bw + (m - 1) * 60)) / 2;
+    fig += '<rect x="100" y="440" width="760" height="3" fill="' + P.ink + '" fill-opacity="0.2"/>';
+    vals.forEach((v, k) => { const i = pick(k), it = five[i], x = bx + k * (bw + 60), h = Math.max(10, 250 * pcts[k] / 100);
+      fig += G(k, '<path d="' + boxD(x, 440 - h, bw, h) + '"' + fill('f', i, it) + '/>' + T(x + bw / 2, 440 - h - 14, 26, shown[k], { a: 'middle', w: 300 }) + T(x + bw / 2, 470, 12, fname(k, '[FIGURE]'), { a: 'middle', ls: 2 }) + T(x + bw / 2, 490, 11, '[What it measures]', { a: 'middle', o: 0.7 })); });
+  } else {
+    const fx = (960 - (m * 192 + (m - 1) * 16)) / 2;
+    vals.forEach((v, k) => { const i = pick(k), it = five[i], x = fx + k * 208, cx = x + 96;
+      fig += G(k, card(x, 150, 192, 310) + '<circle cx="' + cx + '" cy="254" r="54" fill="none" stroke="' + P.ink + '" stroke-opacity="0.15" stroke-width="12"/>'
+        + '<circle cx="' + cx + '" cy="254" r="54"' + stroke('f', i, it, 12) + ' stroke-linecap="round" stroke-dasharray="' + (339.3 * Math.min(100, pcts[k]) / 100).toFixed(1) + ' 339.3" transform="rotate(-90 ' + cx + ' 254)"/>'
+        + T(cx, 264, shown[k].length > 4 ? 20 : 27, shown[k], { a: 'middle', w: 300 }) + T(cx, 356, 12, fname(k, '[FIGURE]'), { a: 'middle', ls: 2 }) + T(cx, 380, 11, '[What it measures]', { a: 'middle', o: 0.7 })
+        + '<rect x="' + (x + 40) + '" y="416" width="112" height="5" rx="2.5" fill="' + it.a + '"/>'); });
+  }
+
+  if (s.heads && s.lang === 'en') fig += T(480, 506, 13, 'So what: ' + esc(bigN) + ' is our strongest figure.', { a: 'middle' });
+  let cmp = bg + pane(wide) + head('[SECTION]', '[Your comparison]');
+  [[72, 0, 'A'], [496, 4, 'B']].forEach(([x, i, l], k) => { const it = five[i]; let inner = card(x, 150, 392, 330) + '<path d="' + boxD(x, 150, 392, 64, true) + '"' + fill('f', i, it) + '/>' + T(x + 28, 190, 15, '[OPTION ' + l + ']', { ls: 3, f: onIt(it) });
+    for (let j = 0; j < 3; j++) { const y = 262 + j * 66; inner += '<circle cx="' + (x + 36) + '" cy="' + (y - 5) + '" r="6" fill="' + it.a + '"/>' + T(x + 58, y, 15, '[A point for this side]', { w: 300 }) + T(x + 58, y + 19, 11, '[One line more]', { o: 0.7 }); }
+    cmp += G(k, inner); });
+  cmp += disc(480, 315, 30) + T(480, 320, 14, 'vs', { a: 'middle', o: 0.85 });
+
+  let prof = bg + pane(wide) + head('[TEAM]', '[Your profile]') + ring(250, 318, 132, main(14) + ' class="dr"') + disc(250, 318, 112)
+    + (photoUrl ? '<clipPath id="pc"><path d="' + tokD(250, 318, 112) + '"/></clipPath><image href="' + photoUrl + '" x="130" y="198" width="240" height="240" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)" filter="url(#duo)"/>'
+      : '<path d="' + tokD(250, 318, 112) + '" fill="url(#gm)" fill-opacity="0.16"/>' + T(250, 323, 14, '[Photo]', { a: 'middle', o: 0.7 }))
+    + T(450, 226, 11, '[ROLE]', { ls: 5, o: 0.7 }) + T(450, 272, 40, '[Name]', { w: 200 }) + '<rect x="450" y="290" width="120" height="5" rx="2.5" fill="url(#gm)"/>' + T(450, 326, 14, '[One line about this person]', { w: 300, o: 0.85 });
+  [[0, 0.8], [2, 0.65], [4, 0.9]].forEach(([i, v], j) => { const y = 378 + j * 44;
+    prof += G(j, T(450, y, 12, '[SKILL]', { ls: 2 }) + '<rect x="560" y="' + (y - 9) + '" width="320" height="8" rx="4" fill="' + P.ink + '" fill-opacity="0.15"/><rect x="560" y="' + (y - 9) + '" width="' + 320 * v + '" height="8" rx="4" fill="' + five[i].a + '"' + glow + '/>'); });
+
+  const close = bg + pane('560,0 800,0 560,540 320,540') + pane('760,0 960,0 960,540 520,540') + ring(130, 270, 210, main(40) + ' class="dr"') + '<circle cx="130" cy="270" r="250" fill="none" stroke="' + P.ink + '" stroke-opacity="0.16" stroke-width="1.5"/>'
+    + (logo(565, 140, 150, 56, 'xMidYMid') || T(640, 200, 12, '[YOUR COMPANY]', { a: 'middle', ls: 6, o: 0.7 })) + T(640, 268, 46, '[Your closing line]', { a: 'middle', w: 200 }) + '<rect x="560" y="294" width="160" height="6" rx="3" fill="url(#gm)"/>'
+    + T(640, 342, 16, '[How to reach you]', { a: 'middle', w: 300, o: 0.85 }) + five.map((it, i) => '<circle cx="' + (600 + i * 20) + '" cy="386" r="5" fill="' + it.a + '"/>').join('');
+
+  // your own slide: the blocks switched on, placed and styled by the family's rules
+  const bl = s.blocks.split(',').filter(Boolean), hasT = bl.indexOf('title') >= 0, parts = bl.filter((b) => b !== 'title').slice(0, 4);
+  let own = bg + pane(wide) + (hasT ? head('[YOUR OWN]', '[Your own slide]') : '');
+  const y0 = hasT ? 150 : 60, H = 490 - y0, cols = parts.length > 3 ? 2 : parts.length, rows = parts.length > 3 ? 2 : 1;
+  parts.forEach((b, k) => { const cw = (816 - (cols - 1) * 24) / (cols || 1), chh = (H - (rows - 1) * 24) / rows, x = 72 + (k % cols) * (cw + 24), y = y0 + Math.floor(k / cols) * (chh + 24), cx = x + cw / 2, cy = y + chh / 2, it = five[(k * 2) % 5], ii = (k * 2) % 5; let d = '';
+    if (b === 'ribbons') { const q = Math.min(4, n), iw = (cw - (q - 1) * 12) / q; for (let j = 0; j < q; j++) { const jt = five[Math.round(j * 4 / Math.max(1, q - 1))], jx = x + j * (iw + 12); d += '<path d="' + boxD(jx, y + 24, iw, chh - 24) + '"' + fill('f', Math.round(j * 4 / Math.max(1, q - 1)), jt) + '/>' + disc(jx + iw / 2, y + 24, Math.min(20, iw * 0.3)) + T(jx + iw / 2, y + 30, Math.min(14, iw * 0.2), '0' + (j + 1), { a: 'middle', f: jt.d }); } }
+    else if (b === 'ring') { const r = Math.min(cw, chh) * 0.4; d = ring(cx, cy, r, main(r * 0.22)) + disc(cx, cy, r * 0.68) + T(cx, cy + 6, Math.max(12, r * 0.18), '[Mark]', { a: 'middle', o: 0.85 }); }
+    else if (b === 'cards') { const hh = (chh - 16) / 2; for (let j = 0; j < 2; j++) d += card(x, y + j * (hh + 16), cw, hh) + '<circle cx="' + (x + 28) + '" cy="' + (y + j * (hh + 16) + hh / 2) + '" r="7" fill="' + five[j * 4].a + '"/>' + T(x + 48, y + j * (hh + 16) + hh / 2 + 5, 14, '[A card]', { w: 300 }); }
+    else if (b === 'figures') { const q = cw > 360 ? 3 : 2, r = Math.min(cw / q * 0.34, chh * 0.32), len = 2 * Math.PI * r; for (let j = 0; j < q; j++) { const fxx = x + cw * (j + 0.5) / q, jj = Math.round(j * 4 / Math.max(1, q - 1)); d += '<circle cx="' + fxx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.15" stroke-width="10"/><circle cx="' + fxx + '" cy="' + cy + '" r="' + r + '"' + stroke('f', jj, five[jj], 10) + ' stroke-linecap="round" stroke-dasharray="' + (len * pcts[j % pcts.length] / 100).toFixed(1) + ' ' + len.toFixed(1) + '" transform="rotate(-90 ' + fxx + ' ' + cy + ')"/>' + T(fxx, cy + 7, Math.max(12, r * 0.42), shown[j % shown.length], { a: 'middle', w: 300 }); } }
+    else if (b === 'picture') d = '<path d="' + boxD(x, y, cw, chh) + '"' + fill('f', ii, it) + '/><path d="' + boxD(x + 10, y + 10, cw - 20, chh - 20) + '" fill="' + P.disc + '"/>' + T(cx, cy + 5, 14, '[Picture]', { a: 'middle', o: 0.7 });
+    else if (b === 'words') { d = T(x, y + 30, 20, '[A heading]', { w: 300 }) + '<rect x="' + x + '" y="' + (y + 44) + '" width="70" height="4" rx="2" fill="url(#gm)"/>'; for (let j = 0; j < 4; j++) d += T(x, y + 80 + j * 26, 13, '[A line of what you want to say]', { o: 0.8 }); }
+    own += G(k, d); });
+  if (!parts.length) own += T(480, 300, 16, 'Switch a block on under Create.', { a: 'middle', o: 0.7 });
+
+  // more kinds of page: a divider, a statement, a team, next steps, questions
+  const divider = bg + pane('500,0 740,0 500,540 260,540') + pane(wide) + '<text x="72" y="360" font-size="260" font-weight="200" fill="url(#gm)"' + glow + '>01</text><rect x="470" y="196" width="3" height="170" fill="' + P.ink + '" fill-opacity="0.3"/>'
+    + T(510, 236, 12, '[SECTION ONE]', { ls: 6, o: 0.7 }) + T(510, 292, 44, '[Section title]', { w: 200 }) + T(510, 336, 16, '[What this part is about]', { w: 300, o: 0.85 });
+  const statement = bg + pane(wide) + '<text x="64" y="250" font-size="240" font-weight="500" font-family="Georgia, serif" fill="url(#gm)"' + glow + '>\u201c</text>'
+    + T(150, 250, 36, '[One strong sentence', { w: 200 }) + T(150, 300, 36, 'that people remember]', { w: 200 }) + '<rect x="150" y="332" width="120" height="5" rx="2.5" fill="url(#gm)"/>' + T(150, 376, 15, '[Who said it]', { o: 0.9 }) + T(150, 398, 11, '[ROLE]', { ls: 4, o: 0.7 })
+    + ring(800, 400, 90, main(18) + ' class="dr"');
+  let team = bg + pane(wide) + head('[TEAM]', '[Your team]');
+  [0, 1, 3, 4].forEach((i, k) => { const cx = 150 + k * 220, it = five[i];
+    team += G(k, ring(cx, 280, 74, stroke('f', i, it, 10)) + disc(cx, 280, 60) + T(cx, 285, 12, '[Photo]', { a: 'middle', o: 0.7 }) + T(cx, 392, 18, '[Name]', { a: 'middle', w: 300 }) + T(cx, 416, 11, '[ROLE]', { a: 'middle', ls: 3, o: 0.7 }) + '<rect x="' + (cx - 30) + '" y="432" width="60" height="4" rx="2" fill="' + it.a + '"/>'); });
+  let nextp = bg + pane(wide) + head('[WHAT NOW]', '[Next steps]') + prog;
+  const rn = 320 / n;
+  its.forEach((it, i) => { const y = 150 + i * rn, cy = y + rn / 2;
+    nextp += GS(i, '<path d="' + boxD(72, y + 4, 816, rn - 8) + '" fill="#fff" fill-opacity="' + (P.onDark ? 0.06 : 0.45) + '"/>' + disc(112, cy, Math.min(20, rn * 0.32)) + (anyStat ? (stat(i) === 2 ? glyph('tick', 112, cy, Math.min(22, rn * 0.36), it.d) : stat(i) === 1 ? '<circle cx="112" cy="' + cy + '" r="5" fill="' + it.d + '"/>' : '') : glyph('check', 112, cy, Math.min(22, rn * 0.36), it.d))
+      + T(150, cy + 5, 16, nameOf(i) ? esc(cut(nameOf(i), 40)) : '[What happens next]', { w: 300 }) + T(640, cy + 4, 11, '[WHO]', { ls: 3, o: 0.7 }) + '<path d="' + boxD(740, cy - 13, 124, 26) + '"' + fill('n', i, it) + '/>' + T(802, cy + 4, 11, '[WHEN]', { a: 'middle', ls: 2, f: onIt(it) })); });
+  const questions = bg + pane('500,0 740,0 500,540 260,540') + pane(wide) + ring(250, 280, 150, main(30) + ' class="dr"') + disc(250, 280, 108) + '<text x="250" y="334" font-size="150" font-weight="200" text-anchor="middle" fill="url(#gm)">?</text>'
+    + T(480, 250, 12, '[OVER TO YOU]', { ls: 6, o: 0.7 }) + T(480, 306, 50, '[Questions]', { w: 200 }) + '<rect x="480" y="330" width="160" height="6" rx="3" fill="url(#gm)"/>' + T(480, 374, 16, '[How to reach you]', { w: 300, o: 0.85 });
+
+  // pages for a subject: metrics, finance, growth, sales, supply chain
+  let metrics = bg + pane(wide) + head('[METRICS]', '[Your key figures]');
+  for (let k = 0; k < 6; k++) { const x = 72 + (k % 3) * 280, y = 146 + Math.floor(k / 3) * 176, it = five[k % 5], sp = [];
+    for (let j = 0; j < 8; j++) sp.push((x + 132 + j * 14) + ',' + (y + 118 - 40 * (0.5 + 0.5 * Math.sin(j * 0.9 + k * 1.7)) * (0.4 + j / 10)).toFixed(1));
+    metrics += G(k, card(x, y, 256, 158) + T(x + 22, y + 34, 11, fname(k, '[METRIC]'), { ls: 3, o: 0.7 }) + T(x + 22, y + 90, allShown[k % allShown.length].length > 3 ? 30 : 40, allShown[k % allShown.length], { w: 200 }) + T(x + 22, y + 126, 11, '[Against last time]', { f: it.lab })
+      + '<polyline points="' + sp.join(' ') + '" fill="none" stroke="' + it.a + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"' + glow + '/>'); }
+  let finance = bg + pane(wide) + head('[FINANCE]', '[From start to end]') + '<rect x="100" y="440" width="760" height="3" fill="' + P.ink + '" fill-opacity="0.2"/>';
+  const br = [[0, 150, 'START'], [150, 60, 'MORE'], [210, 45, 'MORE'], [255, -60, 'LESS'], [0, 195, 'END']];
+  br.forEach(([from, by, nm], k) => { const x = 120 + k * 150, it = five[k], up = by >= 0, yTop = 440 - (up ? from + by : from), level = 440 - (from + by);
+    finance += G(k, '<path d="' + boxD(x, yTop, 110, Math.abs(by)) + '"' + (up ? fill('f', k, it) : ' fill="' + P.ink + '" fill-opacity="0.14" stroke="' + it.a + '" stroke-width="2" stroke-dasharray="6 5"') + '/>'
+      + T(x + 55, yTop - 12, 14, (k === 0 || k === 4 ? '' : up ? '+ ' : '\u2212 ') + '[Amount]', { a: 'middle', w: 300 }) + T(x + 55, 468, 12, '[' + nm + ']', { a: 'middle', ls: 2 }) + T(x + 55, 488, 11, '[What it is]', { a: 'middle', o: 0.7 })
+      + (k < 4 ? '<rect x="' + (x + 110) + '" y="' + level + '" width="40" height="1.5" fill="' + P.ink + '" fill-opacity="0.4"/>' : '')); });
+  const gy = (x) => 430 - 250 * Math.pow((x - 100) / 760, 2.2), gp = []; for (let x = 100; x <= 860; x += 20) gp.push(x + ',' + gy(x).toFixed(1));
+  let growth = bg + pane(wide) + head('[GROWTH]', '[Where you are going]') + '<rect x="100" y="432" width="780" height="2" fill="' + P.ink + '" fill-opacity="0.25"/>'
+    + '<polygon points="100,432 ' + gp.join(' ') + ' 860,432" fill="url(#gm)" fill-opacity="' + (P.look === 'neon' ? 0.1 : 0.26) + '"/><polyline points="' + gp.join(' ') + '" fill="none" stroke="url(#gm)" stroke-width="' + (P.look === 'bold' ? 8 : 5) + '" stroke-linecap="round"' + glow + '/>'
+    + '<polygon points="880,156 850,166 870,192" fill="' + P.g2 + '"/>';
+  its.forEach((it, i) => { const cx = 100 + 760 * (i + 0.6) / n, cy = gy(cx);
+    growth += GS(i, '<rect x="' + (cx - 1) + '" y="' + cy.toFixed(1) + '" width="2" height="' + (432 - cy).toFixed(1) + '" fill="' + it.a + '" fill-opacity="0.6"/>' + tok(i, it, cx, cy, 22, '0' + (i + 1)) + TL(cx - 6, cy - 36, n > 5 ? 10 : 12, mile(i), { a: 'end', ls: n > 5 ? 1 : 2 }, true) + T(cx, 456, 11, '[Date]', { a: 'middle', o: 0.7 })); });
+  let sales = bg + pane(wide) + head('[SALES]', '[From lead to customer]');
+  [0, 1, 3, 4].forEach((i, k) => { const it = five[i], wt = 400 - k * 80, wb = 400 - (k + 1) * 80, y = 150 + k * 78;
+    sales += G(k, '<polygon points="' + (290 - wt / 2) + ',' + y + ' ' + (290 + wt / 2) + ',' + y + ' ' + (290 + wb / 2) + ',' + (y + 70) + ' ' + (290 - wb / 2) + ',' + (y + 70) + '"' + fill('f', i, it) + '/>' + T(290, y + 40, 12, '[STAGE ' + NAMES[k] + ']', { a: 'middle', ls: 2, f: onIt(it) })); });
+  vals.slice(0, 3).forEach((v, k) => { const y = 150 + k * 106, it = five[[0, 2, 4][k]];
+    sales += G(k + 4, card(560, y, 328, 92) + '<rect x="560" y="' + (y + 18) + '" width="5" height="56" rx="2.5" fill="' + it.a + '"/>' + T(590, y + 58, shown[k].length > 3 ? 28 : 36, shown[k], { w: 200 }) + T(720, y + 42, 12, fname(k, '[FIGURE]'), { ls: 2 }) + T(720, y + 62, 11, '[What it measures]', { o: 0.7 })); });
+  let supply = bg + pane(wide) + head('[SUPPLY CHAIN]', '[From source to customer]') + '<rect x="140" y="248" width="680" height="4" rx="2" fill="url(#gm)" fill-opacity="0.5"/>';
+  [['globe', 'SOURCE'], ['gear', 'MAKE'], ['home', 'STORE'], ['rocket', 'SHIP'], ['people', 'DELIVER']].forEach(([ic, nm], i) => { const cx = 140 + i * 170, it = five[i];
+    supply += G(i, ring(cx, 250, 52, stroke('f', i, it, 8)) + disc(cx, 250, 42) + glyph(ic, cx, 250, 40, it.d) + T(cx, 334, 12, '[' + nm + ']', { a: 'middle', ls: 3 })
+      + card(cx - 70, 356, 140, 84) + T(cx, 394, 20, '[00]', { a: 'middle', w: 300 }) + T(cx, 418, 11, '[Days or stock]', { a: 'middle', o: 0.7 })
+      + (i < 4 ? '<path d="M' + (cx + 78) + ' 240l10 10-10 10" fill="none" stroke="' + P.ink + '" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' : '')); });
+
+  // a cover arranged anew for a square or an upright page
+  const FW = FMT[s.fmt] || FMT.wide, tall = !!s._bare && (s.fmt === 'square' || s.fmt === 'upright');
+  let coverTall = '';
+  if (tall) { const W = FW[0], H = FW[1], r = Math.min(W * 0.27, H * 0.2), cy = H * 0.29, ty = H * 0.68, z = W / 960 < 0.7 ? 0.72 : 1;
+    coverTall = pane((W * 0.5) + ',0 ' + W + ',0 ' + W + ',' + (H * 0.5) + ' ' + (W * 0.2) + ',' + H + ' 0,' + H + ' 0,' + (H * 0.6)) + ring(W / 2, cy, r, main(r * 0.2) + ' class="dr"') + disc(W / 2, cy, r * 0.7) + '<path d="' + tokD(W / 2, cy, r * 0.7) + '" fill="url(#gm)" fill-opacity="0.16"/>'
+      + T(W / 2, cy - 8, 13 * z, '[YEAR]', { a: 'middle', ls: 5, o: 0.7 }) + T(W / 2, cy + 24, 26 * z, '[Your mark]', { a: 'middle', w: 300 })
+      + (logo(W / 2 - 85, H * 0.04, 170, 56, 'xMidYMid') || T(W / 2, ty - 64 * z, 12, '[YOUR COMPANY]', { a: 'middle', ls: 6, o: 0.7 })) + TL(W / 2, ty, tsz * z, ttl, { a: 'middle', w: 200 })
+      + '<rect x="' + (W / 2 - 95) + '" y="' + (ty + (two ? tsz * z + 24 : 26)) + '" width="190" height="6" rx="3" fill="url(#gm)"/>' + T(W / 2, ty + (two ? tsz * z + 70 : 72), 16 * z, '[One line that says what this is about]', { a: 'middle', w: 300, o: 0.85 }); }
+
+  // a shelf of business frameworks; each uses the steps named once
+  let matrix = bg + pane(wide) + head('[PRIORITIES]', '[Two by two]') + '<rect x="148" y="150" width="2" height="322" fill="' + P.ink + '" fill-opacity="0.4"/><rect x="148" y="470" width="730" height="2" fill="' + P.ink + '" fill-opacity="0.4"/>'
+    + '<text x="128" y="312" font-size="11" letter-spacing="3" text-anchor="middle" fill="' + P.ink + '" fill-opacity="0.7" transform="rotate(-90 128 312)">[IMPACT]</text>' + T(514, 498, 11, '[EFFORT]', { a: 'middle', ls: 3, o: 0.7 });
+  [['DO FIRST', 0], ['PLAN', 1], ['DELEGATE', 3], ['DROP', 4]].forEach(([nm, i], k) => { const x = 170 + (k % 2) * 358, y = 150 + Math.floor(k / 2) * 158, it = five[i];
+    matrix += G(k, '<path d="' + boxD(x, y, 342, 146) + '"' + fill('f', i, it) + '/>' + T(x + 24, y + 40, 14, '[' + nm + ']', { ls: 3, f: onIt(it) }) + T(x + 24, y + 70, 12, '[What belongs here]', { f: onIt(it), o: 0.85 }) + T(x + 24, y + 92, 12, '[And one more]', { f: onIt(it), o: 0.85 })); });
+  let swot = bg + pane(wide) + head('[WHERE WE STAND]', '[Strengths and weaknesses]');
+  [['S', 'STRENGTHS', 0], ['W', 'WEAKNESSES', 1], ['O', 'OPPORTUNITIES', 3], ['T', 'THREATS', 4]].forEach(([l, nm, i], k) => { const x = 72 + (k % 2) * 416, y = 140 + Math.floor(k / 2) * 176, it = five[i];
+    swot += G(k, card(x, y, 400, 162) + '<path d="' + boxD(x, y, 84, 162) + '"' + fill('f', i, it) + '/>' + T(x + 42, y + 102, 56, l, { a: 'middle', w: 200, f: onIt(it) }) + T(x + 108, y + 40, 13, nm, { ls: 3 }) + T(x + 108, y + 74, 13, '[A point]', { w: 300, o: 0.85 }) + T(x + 108, y + 100, 13, '[A point]', { w: 300, o: 0.85 }) + T(x + 108, y + 126, 13, '[A point]', { w: 300, o: 0.85 })); });
+  let pyramid = bg + pane(wide) + head('[LEVELS]', '[Your pyramid]') + prog;
+  const ph = 330 / n;
+  its.forEach((it, i) => { const y = 140 + i * ph, wt = 500 * i / n, wb = 500 * (i + 1) / n, ym = y + ph / 2, ex = 330 + (wt + wb) / 4 + 10;
+    pyramid += GS(i, '<polygon points="' + (330 - wt / 2) + ',' + y + ' ' + (330 + wt / 2) + ',' + y + ' ' + (330 + wb / 2) + ',' + (y + ph - 6) + ' ' + (330 - wb / 2) + ',' + (y + ph - 6) + '"' + fill('n', i, it) + '/>'
+      + '<rect x="' + ex + '" y="' + ym + '" width="' + Math.max(0, 630 - ex) + '" height="1.5" fill="' + P.ink + '" fill-opacity="0.25"/>' + tok(i, it, 652, ym, Math.min(20, ph * 0.32), '0' + (i + 1)) + TL(686, ym + 4 - (lab(i).length - 1) * 7, 13, lab(i), { ls: 2 })); });
+  let fly = bg + pane(wide) + head('[MOMENTUM]', '[Your flywheel]') + prog + disc(480, 318, 62) + T(480, 323, 14, '[Growth]', { a: 'middle', o: 0.9 });
+  its.forEach((it, i) => { const seg = 360 / n, a0 = (-90 + i * seg + 6) * Math.PI / 180, a1 = (-90 + (i + 1) * seg - 12) * Math.PI / 180, am = (a0 + a1) / 2, Rr = 128, px = (a, q) => (480 + q * Math.cos(a)).toFixed(1) + (q === Rr ? ' ' : ',') + (318 + q * Math.sin(a)).toFixed(1), co = Math.cos(am);
+    fly += GS(i, '<path d="M' + px(a0, Rr) + 'A' + Rr + ' ' + Rr + ' 0 0 1 ' + px(a1, Rr) + '"' + stroke('n', i, it, 30) + '/><polygon points="' + px(a1, Rr - 24.01) + ' ' + px(a1, Rr + 24.01) + ' ' + (480 + Rr * Math.cos(a1 + 0.17)).toFixed(1) + ',' + (318 + Rr * Math.sin(a1 + 0.17)).toFixed(1) + '" fill="' + it.b + '"/>'
+      + TL(480 + (Rr + 56) * co, 318 + (Rr + 56) * Math.sin(am) + 4, 12, lab(i), { a: co > 0.3 ? 'start' : co < -0.3 ? 'end' : 'middle', ls: 2 })); });
+  let journey = bg + pane(wide) + head('[EXPERIENCE]', '[The customer journey]') + prog;
+  const mood = [0.35, 0.7, 0.25, 0.6, 0.9, 0.55], jx = (i) => 100 + 760 * (i + 0.5) / n, jy = (i) => 440 - 150 * mood[i];
+  journey += '<rect x="80" y="252" width="800" height="1" fill="' + P.ink + '" fill-opacity="0.2"/><polyline points="' + its.map((_, i) => jx(i).toFixed(1) + ',' + jy(i).toFixed(1)).join(' ') + '" fill="none" stroke="url(#gm)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"' + glow + '/>' + T(80, 478, 10, '[FEELS WORSE]', { ls: 2, o: 0.6 }) + T(80, 276, 10, '[FEELS BETTER]', { ls: 2, o: 0.6 });
+  its.forEach((it, i) => { journey += GS(i, tok(i, it, jx(i), 206, 24, '0' + (i + 1)) + TL(jx(i), 162, n > 5 ? 10 : 12, lab(i), { a: 'middle', ls: n > 5 ? 1 : 2 }, true) + '<rect x="' + (jx(i) - 0.5).toFixed(1) + '" y="232" width="1" height="' + (jy(i) - 232).toFixed(1) + '" fill="' + it.a + '" fill-opacity="0.5"/><circle cx="' + jx(i) + '" cy="' + jy(i) + '" r="9" fill="' + it.a + '"/><circle cx="' + jx(i) + '" cy="' + jy(i) + '" r="4" fill="' + P.disc + '"/>' + T(jx(i), jy(i) + 28, 11, '[How it feels]', { a: 'middle', o: 0.7 })); });
+  let lanes = bg + pane(wide) + head('[WHO DOES WHAT]', '[Lanes]') + prog;
+  [0, 1, 2].forEach((l) => { lanes += '<path d="' + boxD(72, 150 + l * 112, 816, 100) + '" fill="#fff" fill-opacity="' + (P.onDark ? 0.05 : 0.4) + '"/><path d="' + boxD(72, 150 + l * 112, 92, 100) + '" fill="' + P.ink + '" fill-opacity="0.1"/>' + T(118, 204 + l * 112, 11, '[WHO]', { a: 'middle', ls: 3 }); });
+  const lane = [0, 1, 1, 2, 0, 2], lw = Math.min(104, 680 / n - 16), lx = (i) => 190 + (680 / n) * i + (680 / n - lw) / 2, ly = (i) => 150 + lane[i] * 112 + 23;
+  its.forEach((it, i) => { if (i < n - 1) { const x1 = lx(i) + lw, y1 = ly(i) + 27, x2 = lx(i + 1), y2 = ly(i + 1) + 27, mx = (x1 + x2) / 2; lanes += '<path d="M' + x1 + ' ' + y1 + 'H' + mx + 'V' + y2 + 'H' + x2 + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.5" stroke-width="1.5"/>'; }
+    lanes += GS(i, '<path d="' + boxD(lx(i), ly(i), lw, 54) + '"' + fill('n', i, it) + '/>' + TL(lx(i) + lw / 2, ly(i) + 31 - (lab(i).length - 1) * 6, lw < 90 ? 9 : 10, lab(i), { a: 'middle', ls: 1, f: onIt(it) })); });
+  const node = (x, y, w, i, txt) => '<path d="' + boxD(x - w / 2, y - 24, w, 48) + '"' + fill('f', i, five[i]) + '/>' + T(x, y + 5, 13, txt, { a: 'middle', f: onIt(five[i]) });
+  const link = (x1, y1, x2, y2) => '<path d="M' + x1 + ' ' + y1 + 'V' + ((y1 + y2) / 2) + 'H' + x2 + 'V' + y2 + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.45" stroke-width="1.5"/>';
+  const tree = bg + pane(wide) + head('[DECIDE]', '[A decision tree]') + link(480, 194, 270, 276) + link(480, 194, 690, 276) + [160, 380, 580, 800].map((x, k) => link(k < 2 ? 270 : 690, 324, x, 396)).join('')
+    + G(0, node(480, 170, 240, 0, '[A question]')) + T(350, 228, 11, 'YES', { a: 'middle', ls: 3 }) + T(610, 228, 11, 'NO', { a: 'middle', ls: 3 }) + G(1, node(270, 300, 200, 1, '[Then ask this]')) + G(2, node(690, 300, 200, 3, '[Or ask that]'))
+    + [160, 380, 580, 800].map((x, k) => G(3 + k, card(x - 90, 396, 180, 64) + '<rect x="' + (x - 90) + '" y="408" width="5" height="40" rx="2.5" fill="' + five[[0, 1, 3, 4][k]].a + '"/>' + T(x, 424, 13, '[Outcome]', { a: 'middle', w: 300 }) + T(x, 444, 10, '[What follows]', { a: 'middle', o: 0.7 }))).join('');
+  const person = (x, y, r, i, big) => ring(x, y, r + 8, stroke('f', i, five[i], 6)) + disc(x, y, r) + T(x, y + r + 26, big ? 14 : 12, '[Name]', { a: 'middle', w: 300 }) + (big ? T(x, y + r + 44, 10, '[ROLE]', { a: 'middle', ls: 3, o: 0.7 }) : '');
+  const org = bg + pane(wide) + head('[PEOPLE]', '[Who leads what]') + [240, 480, 720].map((x) => link(480, 258, x, 270)).join('') + [240, 480, 720].map((x) => link(x, 378, x - 60, 418) + link(x, 378, x + 60, 418)).join('')
+    + G(0, person(480, 178, 30, 2, true)) + [240, 480, 720].map((x, k) => G(1 + k, person(x, 302, 24, [0, 2, 4][k], true))).join('') + [240, 480, 720].map((x, k) => G(4 + k, person(x - 60, 442, 16, [0, 2, 4][k]) + person(x + 60, 442, 16, [0, 2, 4][k]))).join('');
+  let road = bg + pane(wide) + head('[PLAN]', '[Roadmap by quarter]') + prog;
+  ['Q1', 'Q2', 'Q3', 'Q4'].forEach((q, k) => { road += '<rect x="' + (170 + k * 180) + '" y="140" width="1" height="340" fill="' + P.ink + '" fill-opacity="0.18"/>' + T(260 + k * 180, 162, 12, q, { a: 'middle', ls: 3 }); });
+  road += '<rect x="890" y="140" width="1" height="340" fill="' + P.ink + '" fill-opacity="0.18"/>';
+  const rq = 290 / n;
+  its.forEach((it, i) => { const x0 = 170 + 720 * i / (n + 0.6), bw = Math.min(720 * 1.6 / (n + 0.6), 890 - x0), y = 184 + i * rq, bh = Math.min(36, rq - 10);
+    road += GS(i, T(150, y + bh / 2 + 4, 11, '0' + (i + 1), { a: 'end', f: it.lab }) + '<path d="' + boxD(x0, y, bw, bh) + '"' + fill('n', i, it) + '/>' + T(x0 + 14, y + bh / 2 + 4, 11, lab(i).join(' '), { ls: 1, f: onIt(it) })); });
+
+  // steps with detail: a press on a step shows its detail
+  const op = Math.min(n - 1, Math.max(0, s.open)), th = (330 - (n - 1) * 8) / n;
+  let tabs = bg + pane(wide) + head('[STEP BY STEP]', '[Steps with detail]') + prog;
+  its.forEach((it, i) => { const y = 150 + i * (th + 8), on = i === op;
+    tabs += '<g class="mv" data-open="' + i + '" style="--i:' + i + ';cursor:pointer">' + (on ? '<path d="' + boxD(72, y, 260, th) + '"' + fill('n', i, it) + '/>' : card(72, y, 260, th) + '<rect x="72" y="' + (y + th * 0.2) + '" width="5" height="' + th * 0.6 + '" rx="2.5" fill="' + it.a + '"/>')
+      + T(96, y + th / 2 + 5, 13, '0' + (i + 1) + '  ' + lab(i).join(' '), { ls: 1, f: on ? onIt(it) : P.ink }) + '</g>'; });
+  tabs += card(352, 150, 536, 330) + T(384, 204, 11, '[STEP ' + NAMES[op] + ']', { ls: 5, f: its[op].lab }) + T(384, 250, 30, nameOf(op) ? esc(cut(nameOf(op), 26)) : '[Step title]', { w: 300 }) + '<rect x="384" y="270" width="90" height="5" rx="2.5" fill="' + its[op].a + '"/>'
+    + T(384, 316, 15, '[What happens in this step, in one sentence]', { w: 300, o: 0.9 }) + T(384, 344, 15, '[Who does it, and what they need]', { w: 300, o: 0.9 }) + T(384, 372, 15, '[How you know it is done]', { w: 300, o: 0.9 })
+    + ring(812, 412, 40, stroke('n', op, its[op], 8)) + disc(812, 412, 30) + T(812, 418, 14, '0' + (op + 1), { a: 'middle', f: its[op].d }) + T(384, 452, 11, 'Press a step to see its detail.', { o: 0.6 });
+
+  // a small table, shown four ways
+  const pic = (x, y, r, a) => s.pic === 'people' ? '<path d="M' + (x - r * 0.45) + ' ' + (y - r * 0.55) + 'a' + r * 0.45 + ' ' + r * 0.45 + ' 0 1 1 ' + r * 0.9 + ' 0a' + r * 0.45 + ' ' + r * 0.45 + ' 0 1 1 ' + -r * 0.9 + ' 0ZM' + (x - r * 0.8) + ' ' + (y + r) + 'v' + -r * 0.5 + 'a' + r * 0.8 + ' ' + r * 0.7 + ' 0 0 1 ' + r * 1.6 + ' 0v' + r * 0.5 + 'Z"' + a + '/>'
+    : s.pic === 'houses' ? '<path d="M' + (x - r) + ' ' + (y + r) + 'V' + (y - r * 0.1) + 'L' + x + ' ' + (y - r) + 'L' + (x + r) + ' ' + (y - r * 0.1) + 'V' + (y + r) + 'Z"' + a + '/>'
+    : s.pic === 'coins' ? '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + r * 0.8 + '"' + a + '/><ellipse cx="' + x + '" cy="' + y + '" rx="' + r * 0.55 + '" ry="' + r * 0.42 + '" fill="none" stroke="' + P.disc + '" stroke-opacity="0.6" stroke-width="1.5"/>'
+    : '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"' + a + '/>';
+  const tb = tableRows(s), tmax = Math.max.apply(null, tb.map((r) => r[1])) || 1, tn = tb.length, tits = P.set(6), tname = (k) => (tb[k][0] ? esc(cut(tb[k][0], 18)) : '[Item]'), rh2 = 320 / tn;
+  let table = bg + pane(wide) + head('[YOUR TABLE]', ['[As bars]', '[As rings]', '[As rows of figures]', '[As a ranking]', '[As a line]', '[As shares]', '[As a radar]', '[As gauges]', '[As boxes by size]', '[As a funnel]', '[As a flow]'][s.tv]);
+  if (s.tv === 1) { const q = Math.min(4, tn), fx2 = (960 - (q * 192 + (q - 1) * 16)) / 2; for (let k = 0; k < q; k++) { const x = fx2 + k * 208, cx = x + 96, it = tits[k];
+    table += G(k, card(x, 150, 192, 310) + '<circle cx="' + cx + '" cy="254" r="54" fill="none" stroke="' + P.ink + '" stroke-opacity="0.15" stroke-width="12"/><circle cx="' + cx + '" cy="254" r="54"' + stroke('t', k, it, 12) + ' stroke-linecap="round" stroke-dasharray="' + (339.3 * tb[k][1] / tmax).toFixed(1) + ' 339.3" transform="rotate(-90 ' + cx + ' 254)"/>' + T(cx, 264, 26, String(tb[k][1]), { a: 'middle', w: 300 }) + T(cx, 360, 13, tname(k), { a: 'middle' })); } }
+  else if (s.tv === 2) tb.forEach((r, k) => { const y = 150 + k * rh2 + rh2 / 2, it = tits[k], full = Math.round(r[1] / tmax * 10); let dots = ''; for (let q = 0; q < 10; q++) dots += pic(330 + q * 46, y, Math.min(15, rh2 * 0.3), ' fill="' + (q < full ? it.a : P.ink) + '"' + (q < full ? '' : ' fill-opacity="0.14"'));
+    table += G(k, T(72, y + 5, 14, tname(k), { w: 300 }) + dots + T(888, y + 6, 18, String(r[1]), { a: 'end', w: 300 })); });
+  else if (s.tv === 3) tb.map((r, k) => [r, k]).sort((a, b) => b[0][1] - a[0][1]).forEach(([r, k0], k) => { const y = 150 + k * rh2, it = tits[k];
+    table += G(k, T(108, y + rh2 / 2 + 12, Math.min(40, rh2 * 0.7), String(k + 1), { a: 'end', w: 200, f: it.lab }) + T(136, y + rh2 / 2 + 2, 16, tname(k0), { w: 300 }) + '<rect x="136" y="' + (y + rh2 / 2 + 14) + '" width="' + (600 * r[1] / tmax).toFixed(1) + '" height="5" rx="2.5" fill="' + it.a + '"/>' + T(888, y + rh2 / 2 + 6, 20, String(r[1]), { a: 'end', w: 300 })); });
+  else if (s.tv === 4) { const px = (k) => 110 + 740 * k / Math.max(1, tn - 1), py = (k) => 430 - 240 * tb[k][1] / tmax, pts4 = tb.map((_, k) => px(k).toFixed(1) + ',' + py(k).toFixed(1)).join(' ');
+    table += '<polygon points="110,430 ' + pts4 + ' 850,430" fill="url(#gm)" fill-opacity="0.2"/><polyline points="' + pts4 + '" fill="none" stroke="url(#gm)" stroke-width="' + 5 * LW + '" stroke-linecap="round" stroke-linejoin="round"' + glow + '/><rect x="100" y="430" width="760" height="2" fill="' + P.ink + '" fill-opacity="0.25"/>'
+      + tb.map((r, k) => G(k, '<circle cx="' + px(k) + '" cy="' + py(k) + '" r="8" fill="' + tits[k].a + '"/><circle cx="' + px(k) + '" cy="' + py(k) + '" r="3.5" fill="' + P.disc + '"/>' + T(px(k), py(k) - 18, 16, String(r[1]), { a: 'middle', w: 300 }) + T(px(k), 458, 12, tname(k), { a: 'middle' }))).join(''); }
+  else if (s.tv === 5) { const tot = tb.reduce((a, r) => a + r[1], 0) || 1, C5 = 2 * Math.PI * 110; let acc = 0;
+    tb.forEach((r, k) => { const fr = r[1] / tot; table += G(k, '<circle cx="290" cy="315" r="110" fill="none" stroke="' + tits[k].a + '" stroke-width="' + 48 * LW + '" stroke-dasharray="' + Math.max(0, fr * C5 - 3).toFixed(1) + ' ' + C5.toFixed(1) + '" transform="rotate(' + (acc * 360 - 90).toFixed(1) + ' 290 315)"/><rect x="520" y="' + (178 + k * 46) + '" width="18" height="18" rx="4" fill="' + tits[k].a + '"/>' + T(552, 193 + k * 46, 15, tname(k), { w: 300 }) + T(888, 193 + k * 46, 17, Math.round(fr * 100) + '%', { a: 'end', w: 300 })); acc += fr; });
+    table += T(290, 322, 24, String(Math.round(tot)), { a: 'middle', w: 300 }) + T(290, 344, 10, '[TOTAL]', { a: 'middle', ls: 3, o: 0.7 }); }
+  else if (s.tv === 6) { const m6 = Math.max(3, tn), at6 = (k, q) => (480 + q * Math.cos((k * 360 / m6 - 90) * Math.PI / 180)).toFixed(1) + ',' + (318 + q * Math.sin((k * 360 / m6 - 90) * Math.PI / 180)).toFixed(1), ring6 = (q) => Array.from({ length: m6 }, (_, k) => at6(k, q)).join(' ');
+    table += [150, 100, 50].map((q) => '<polygon points="' + ring6(q) + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.2"/>').join('') + '<polygon points="' + Array.from({ length: m6 }, (_, k) => at6(k, 150 * (tb[k % tn][1] / tmax))).join(' ') + '" fill="url(#gm)" fill-opacity="0.35" stroke="url(#gm)" stroke-width="' + 3 * LW + '"' + glow + '/>'
+      + Array.from({ length: m6 }, (_, k) => { const c6 = at6(k, 176).split(','), co = +c6[0] - 480; return G(k, T(+c6[0], +c6[1] + 4, 12, tname(k % tn) + ' \u00b7 ' + tb[k % tn][1], { a: co > 20 ? 'start' : co < -20 ? 'end' : 'middle' })); }).join(''); }
+  else if (s.tv === 7) { const q7 = Math.min(3, tn), C7 = Math.PI * 96;
+    for (let k = 0; k < q7; k++) { const cx = 480 + (k - (q7 - 1) / 2) * 280, arc7 = 'M' + (cx - 96) + ' 360a96 96 0 0 1 192 0';
+      table += G(k, '<path d="' + arc7 + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.15" stroke-width="22" stroke-linecap="round"/><path d="' + arc7 + '"' + stroke('t', k, tits[k], 22) + ' stroke-linecap="round" stroke-dasharray="' + (C7 * tb[k][1] / tmax).toFixed(1) + ' ' + (C7 + 40).toFixed(1) + '"/>' + T(cx, 356, 34, String(tb[k][1]), { a: 'middle', w: 200 }) + T(cx, 400, 13, tname(k), { a: 'middle' }) + T(cx, 420, 10, 'of ' + tmax, { a: 'middle', o: 0.7 })); } }
+  else if (s.tv === 8) { const so = tb.map((r, k) => [r, k]).sort((a, b) => b[0][1] - a[0][1]), tot = so.reduce((a, x) => a + x[0][1], 0) || 1, w0 = Math.max(160, 816 * so[0][0][1] / tot), rest = tot - so[0][0][1] || 1; let y8 = 150;
+    table += G(0, '<path d="' + boxD(72, 150, w0 - 8, 330) + '"' + fill('t', 0, tits[0]) + '/>' + T(96, 196, 16, tname(so[0][1]), { f: onIt(tits[0]) }) + T(96, 240, 34, String(so[0][0][1]), { w: 200, f: onIt(tits[0]) }));
+    so.slice(1).forEach(([r, k0], k) => { const h8 = 330 * r[1] / rest; table += G(k + 1, '<path d="' + boxD(72 + w0, y8, 816 - w0, Math.max(8, h8 - 8)) + '"' + fill('t', k + 1, tits[k + 1]) + '/>' + (h8 > 34 ? T(92 + w0, y8 + Math.min(32, h8 / 2 + 4), 14, tname(k0) + ' \u00b7 ' + r[1], { f: onIt(tits[k + 1]) }) : '')); y8 += h8; }); }
+  else if (s.tv === 9) { const so = tb.map((r, k) => [r, k]).sort((a, b) => b[0][1] - a[0][1]), fh9 = 320 / tn;
+    so.forEach(([r, k0], k) => { const wt = 520 * r[1] / tmax, wb = so[k + 1] ? 520 * so[k + 1][0][1] / tmax : wt * 0.7, y = 150 + k * fh9; table += G(k, '<polygon points="' + (340 - wt / 2) + ',' + y + ' ' + (340 + wt / 2) + ',' + y + ' ' + (340 + wb / 2) + ',' + (y + fh9 - 6) + ' ' + (340 - wb / 2) + ',' + (y + fh9 - 6) + '"' + fill('t', k, tits[k]) + '/>' + T(340, y + fh9 / 2 + 2, 13, String(r[1]), { a: 'middle', f: onIt(tits[k]) }) + T(640, y + fh9 / 2 + 2, 15, tname(k0), { w: 300 })); }); }
+  else if (s.tv === 10) { const tot = tb.reduce((a, r) => a + r[1], 0) || 1, gap = 12, H10 = 300 - gap * (tn - 1); let ys = 160, yt = 160;
+    table += '<rect x="120" y="160" width="26" height="' + H10 + '" rx="4" fill="' + P.g1 + '"/>' + T(108, 160 + H10 / 2 + 5, 13, String(Math.round(tot)), { a: 'end' });
+    tb.forEach((r, k) => { const h = H10 * r[1] / tot; table += G(k, '<path d="M146 ' + ys + 'C480 ' + ys + ' 480 ' + yt + ' 800 ' + yt + 'V' + (yt + h) + 'C480 ' + (yt + h) + ' 480 ' + (ys + h) + ' 146 ' + (ys + h) + 'Z" fill="' + tits[k].a + '" fill-opacity="0.5"/><rect x="800" y="' + yt + '" width="22" height="' + h + '" rx="4" fill="' + tits[k].a + '"/>' + T(834, yt + h / 2 + 5, 13, tname(k) + ' \u00b7 ' + r[1])); ys += h; yt += h + gap; }); }
+  else tb.forEach((r, k) => { const y = 150 + k * rh2, it = tits[k], bh = Math.min(34, rh2 - 12), bw = Math.max(12, 520 * r[1] / tmax);
+    table += G(k, T(72, y + rh2 / 2 + 5, 14, tname(k), { w: 300 }) + '<path d="' + boxD(270, y + (rh2 - bh) / 2, bw, bh) + '"' + fill('t', k, it) + '/>' + T(284 + bw, y + rh2 / 2 + 6, 16, String(r[1]), { w: 300 })); });
+
+  // a plain page that wears the design: the words are added in Madav Studio
+  const room = (x, y, w, h) => '<path d="' + boxD(x, y, w, h) + '" fill="#fff" fill-opacity="' + (P.onDark ? 0.05 : 0.4) + '" stroke="' + P.ink + '" stroke-opacity="0.28" stroke-dasharray="6 6"/>' + T(x + w / 2, y + h / 2 + 5, 13, '[Your own words, added in Madav Studio]', { a: 'middle', o: 0.6 });
+  const plain = bg + pane(wide) + head('[YOUR PAGE]', '[Your own heading]') + (s.pv === 1 ? room(72, 150, 400, 330) + room(488, 150, 400, 330)
+    : s.pv === 2 ? '<path d="' + boxD(72, 150, 230, 330) + '"' + fill('f', 0, five[0]) + '/>' + T(96, 200, 18, '[A side note]', { w: 300, f: onIt(five[0]) }) + room(322, 150, 566, 330) : s.pv === 3 ? '' : room(72, 150, 816, 330));
+
+  // regions as tiles shaded by their figures, and the steps set in a scene
+  const HX = [[424, 236], [532, 236], [370, 330], [478, 330], [586, 330], [424, 424]], hexP = (cx, cy, r) => [0, 1, 2, 3, 4, 5].map((q) => (cx + r * Math.cos((q * 60 - 90) * Math.PI / 180)).toFixed(1) + ',' + (cy + r * Math.sin((q * 60 - 90) * Math.PI / 180)).toFixed(1)).join(' ');
+  let map = bg + pane(wide) + head('[REGIONS]', '[Where it happens]') + T(700, 250, 11, '[LESS]', { ls: 3, o: 0.7 }) + T(880, 250, 11, '[MORE]', { a: 'end', ls: 3, o: 0.7 }) + [0, 1, 2, 3, 4].map((q) => '<rect x="' + (700 + q * 37) + '" y="262" width="32" height="12" rx="3" fill="' + P.g1 + '" fill-opacity="' + (0.18 + 0.2 * q) + '"/>').join('') + T(700, 306, 13, '[What the shade measures]', { w: 300, o: 0.85 });
+  tb.forEach((r, k) => { const h6 = HX[k]; map += G(k, '<polygon points="' + hexP(h6[0], h6[1], 58) + '" fill="' + P.g1 + '" fill-opacity="' + (0.18 + 0.8 * r[1] / tmax).toFixed(2) + '" stroke="' + P.ink + '" stroke-opacity="0.35"/>' + T(h6[0], h6[1] - 2, 12, r[0] ? esc(cut(r[0], 9)).toUpperCase() : '[REGION]', { a: 'middle', ls: 1 }) + T(h6[0], h6[1] + 20, 17, String(r[1]), { a: 'middle', w: 300 })); });
+  let scene = bg + pane(wide) + head('[SCENE]', '[Your steps, in a scene]') + prog;
+  if (s.sc === 1) { const NP = its.map((_, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [480 + 200 * Math.cos(a), 322 + 128 * Math.sin(a)]; });
+    scene += NP.map((p, i) => '<path d="M480 322L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + '" fill="none" stroke="' + P.ink + '" stroke-opacity="0.3" stroke-width="1.5"/><path d="M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'L' + NP[(i + 1) % n][0].toFixed(1) + ' ' + NP[(i + 1) % n][1].toFixed(1) + '" fill="none" stroke="' + P.g1 + '" stroke-width="2" stroke-dasharray="3 6"/>').join('') + ring(480, 322, 46, main(10)) + disc(480, 322, 36) + T(480, 327, 12, '[Hub]', { a: 'middle' });
+    its.forEach((it, i) => { const p = NP[i], co = p[0] - 480, side = Math.abs(co) > 30; scene += GS(i, ring(p[0], p[1], 30, stroke('n', i, it, 6)) + tok(i, it, p[0], p[1], 23, '0' + (i + 1)) + TL(p[0] + (co > 30 ? 44 : co < -30 ? -44 : 0), p[1] + (side ? 4 : p[1] < 322 ? -44 : 52), 12, lab(i), { a: co > 30 ? 'start' : co < -30 ? 'end' : 'middle', ls: 2 }, !side && p[1] < 322)); }); }
+  else if (s.sc === 2) { const rh3 = 300 / n;
+    scene += '<rect x="190" y="140" width="210" height="360" rx="30" fill="' + P.disc + '" stroke="' + P.ink + '" stroke-opacity="0.5" stroke-width="3"/><rect x="262" y="152" width="66" height="8" rx="4" fill="' + P.ink + '" fill-opacity="0.3"/>';
+    its.forEach((it, i) => { const y = 178 + i * rh3; scene += GS(i, '<path d="' + boxD(206, y, 178, rh3 - 8) + '"' + fill('n', i, it) + '/>' + T(222, y + (rh3 - 8) / 2 + 4, 11, '0' + (i + 1) + '  ' + lab(i).join(' '), { ls: 1, f: onIt(it) })); });
+    scene += T(470, 250, 11, '[IN YOUR HAND]', { ls: 5, o: 0.7 }) + T(470, 296, 32, '[Your app, step by step]', { w: 200 }) + '<rect x="470" y="316" width="120" height="5" rx="2.5" fill="url(#gm)"/>' + T(470, 356, 14, '[What a person does first]', { w: 300, o: 0.85 }) + T(470, 382, 14, '[And what they get]', { w: 300, o: 0.85 }); }
+  else { const bw = Math.min(96, 640 / n), HT = [150, 230, 185, 265, 205, 245];
+    scene += [60, 170, 300, 520, 700, 830].map((x, q) => '<rect x="' + x + '" y="' + (300 - q % 3 * 40) + '" width="90" height="' + (140 + q % 3 * 40) + '" fill="' + P.ink + '" fill-opacity="0.07"/>').join('') + '<rect x="60" y="440" width="840" height="3" fill="' + P.ink + '" fill-opacity="0.3"/>';
+    its.forEach((it, i) => { const cx = 110 + 740 * (i + 0.5) / n, h = HT[i], x = cx - bw / 2, y = 440 - h; let win = ''; for (let q = 0; q < 4; q++) win += '<rect x="' + (x + bw * 0.18 + (q % 2) * bw * 0.38) + '" y="' + (y + 56 + Math.floor(q / 2) * 34) + '" width="' + bw * 0.26 + '" height="18" fill="#fff" fill-opacity="0.28"/>';
+      scene += GS(i, '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '"' + fill('n', i, it) + '/><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="14" fill="#000" fill-opacity="0.18"/>' + win + tok(i, it, cx, y - 6, 20, '0' + (i + 1)) + TL(cx, 466, n > 5 ? 10 : 12, lab(i), { a: 'middle', ls: n > 5 ? 1 : 2 })); }); }
+
+  return { its, deco, pages: { map: [tn + ' regions', map], scene: [['A city', 'A network', 'A phone'][s.sc], scene], plain: [['One room', 'Two rooms', 'A side note', 'Heading only'][s.pv], plain], cover: tall ? ['Start', coverTall, 1] : ['Start', cover], divider: ['Start', divider], agenda: [nA + ' points', agenda], statement: ['Explain', statement], own: [parts.length + ' blocks', own], process: [n + ' steps', proc], timeline: [n + ' milestones', tl], tabs: [n + ' steps', tabs], next: [n + ' steps', nextp], supply: ['Five stages', supply],
+    figures: [m + ' figures', fig], compare: ['Two sides', cmp], table: [tn + ' rows', table], metrics: ['Six figures', metrics], finance: ['Start to end', finance], growth: [n + ' milestones', growth], sales: ['Funnel and figures', sales],
+    matrix: ['Four fields', matrix], swot: ['Four fields', swot], pyramid: [n + ' levels', pyramid], flywheel: [n + ' parts', fly], journey: [n + ' stages', journey], lanes: [n + ' steps', lanes], tree: ['Seven boxes', tree], org: ['Ten people', org], roadmap: [n + ' bars', road],
+    profile: ['One person', prof], team: ['Four people', team], closing: ['Close', close], questions: ['Close', questions] } };
+}
+
+// ---- what every slide shares: the gradients, the glow, the photo's tint and the living ground
+function defsOf(P, s) {
+  const sn = s.steps.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6).length, its = P.set(sn >= 2 ? sn : s.count), five = P.set(5), f = s.flow / 100, k = s.patS / 100;
+  const lg = (id, x2, y2, stops) => '<linearGradient id="' + id + '" x1="0" y1="0" x2="' + x2 + '" y2="' + y2 + '">' + stops.map((c, i) => '<stop offset="' + (stops.length > 1 ? i / (stops.length - 1) : 0) + '" stop-color="' + c + '"/>').join('') + '</linearGradient>';
+  const tbl = (i) => lin(P.duo[0])[i].toFixed(3) + ' ' + lin(P.duo[1])[i].toFixed(3);
+  let g = '';
+  if (s.pat === 'waves') for (let i = 0; i < 8; i++) { const p = []; for (let x = 0; x <= 960; x += 24) p.push(x + ',' + (60 + i * 62 + 22 * Math.sin(x / 150 + f * 6.28 + i * 0.7)).toFixed(1)); g += '<polyline points="' + p.join(' ') + '" fill="none" stroke="' + P.ink + '" stroke-opacity="' + (0.16 * k).toFixed(3) + '" stroke-width="1.5"/>'; }
+  else if (s.pat === 'dots') g = '<rect width="960" height="540" fill="url(#pd)" fill-opacity="' + (0.3 * k).toFixed(3) + '"/>';
+  else if (s.pat === 'circuit') { let seed = 7 + Math.round(f * 40); const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 16; i++) { let x = Math.round(rnd() * 24) * 40, y = Math.round(rnd() * 13) * 40; const p = [x + ',' + y]; for (let j = 0; j < 3; j++) { if (j % 2) y += (rnd() > 0.5 ? 1 : -1) * 40 * (1 + Math.round(rnd() * 2)); else x += (rnd() > 0.5 ? 1 : -1) * 40 * (1 + Math.round(rnd() * 3)); p.push(x + ',' + y); }
+      g += '<polyline points="' + p.join(' ') + '" fill="none" stroke="' + P.g1 + '" stroke-opacity="' + (0.4 * k).toFixed(3) + '" stroke-width="1.5"/><circle cx="' + x + '" cy="' + y + '" r="4" fill="none" stroke="' + P.g1 + '" stroke-opacity="' + (0.5 * k).toFixed(3) + '" stroke-width="1.5"/>'; } }
+  else if (s.pat === 'map') for (let i = 0; i < 7; i++) { const p = [], cx = 660 + 160 * Math.sin(f * 6.28), cy = 290 + 60 * Math.cos(f * 6.28); for (let a = 0; a <= 360; a += 12) { const r = (50 + i * 58) * (1 + 0.13 * Math.sin(a * Math.PI / 60 + i + f * 6.28)); p.push((cx + r * Math.cos(a * Math.PI / 180)).toFixed(1) + ',' + (cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)); } g += '<polygon points="' + p.join(' ') + '" fill="none" stroke="' + P.ink + '" stroke-opacity="' + (0.16 * k).toFixed(3) + '" stroke-width="1.2"/>'; }
+  else if (s.pat === 'aurora') g = [[P.g0, 180 + 500 * f, 120, 360], [P.g1, 780 - 400 * f, 300, 420], [P.g2, 300 + 300 * f, 470, 340]].map(([c, x, y, r], i) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + r * 0.6 + '" fill="url(#ra' + i + ')" fill-opacity="' + (0.75 * k).toFixed(3) + '"/>').join('');
+  return lg('gbg', 1, 1, [P.gr0, P.gr1]) + lg('gm', 1, 1, [P.g0, P.g1, P.g2]) + lg('gmv', 0, 1, [P.g0, P.g1, P.g2])
+    + its.map((it, i) => lg('gn' + i, 1, 1, [it.a, it.b])).join('') + five.map((it, i) => lg('gf' + i, 1, 1, [it.a, it.b])).join('') + P.set(6).map((it, i) => lg('gt' + i, 1, 1, [it.a, it.b])).join('')
+    + '<filter id="cbf"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>'
+    + [P.g0, P.g1, P.g2].map((c, i) => '<radialGradient id="ra' + i + '"><stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>').join('')
+    + '<pattern id="pd" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="translate(' + (f * 28).toFixed(1) + ' ' + (f * 14).toFixed(1) + ')"><circle cx="5" cy="5" r="2" fill="' + P.ink + '"/></pattern>'
+    + '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    + '<filter id="duo" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="' + tbl(0) + '"/><feFuncG type="table" tableValues="' + tbl(1) + '"/><feFuncB type="table" tableValues="' + tbl(2) + '"/></feComponentTransfer></filter>'
+    + '<g id="ground">' + g + '</g>';
+}
+

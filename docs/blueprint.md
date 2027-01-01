@@ -10,7 +10,11 @@
 > **Write here.** One to three sentences. Then two short lines: **Who uses it**, and **Why**, the problem it takes away.
 > **Not here.** What it can do goes to chapter 2, how it is built to chapter 3, single wishes to chapter 5.
 
-(not answered yet)
+An engine that prepares exceptional presentation templates for Madav Studio (MStudio): beautiful, colourful, futuristic infographic slides for every kind of business page.
+A person selects the pages and the process he wants, and sets the colours of all of them at once, with two colours and a mood. Everything is: select, press, use.
+
+- **Who uses it**: customers of Madav Studio, who make presentations there.
+- **Why**: so that nobody makes a page from scratch, or goes into a template to change each and every object to give it other colours.
 
 ## 2. Finished when
 
@@ -20,11 +24,16 @@
 
 ### It is finished when
 
-(not answered yet)
+- A person opens the engine and sees one family of eight slides: cover, agenda, process, timeline, figures, comparison, profile and closing.
+- He sets two colours and a mood, by sliding, by picking his company's own colours exactly, or by pressing a combination the engine offers, and all eight slides change their colours and gradients together.
+- He changes the number of items on a slide, such as a process of three to six steps, and the slide still looks right.
+- He brings a PowerPoint file of his own: its slides join his deck and take their colours from the sliders.
+- He takes a slide out as a template file, brings it into Madav Studio under "Bring your own template", and it shows there as it did in the engine.
 
 ### Not in this version
 
-(not answered yet)
+- Changing words, icons and pictures in the engine: that is done in Madav Studio.
+- Any change inside Madav Studio itself.
 
 ## 3. How it works
 
@@ -38,7 +47,13 @@
 
 ### What is always true
 
-(not answered yet)
+- Every template recolours as a whole from its colour sliders: its colours and gradients change together, and the user never changes object by object.
+- Nothing in the DTCKit project (Madav Studio) is changed by this project. The sliders are in this project's engine.
+- The engine is made so that Madav Studio can take the capability in later: a template is a description, never code, and its colours are named by their role, never written as fixed values.
+- Everything is chosen, never made from scratch: a person selects, presses and uses. Pages, processes, colours and looks are all picked from what the engine offers.
+- The templates cater to every kind of business slide: sales, metrics, finance, supply chain, growth, and any kind of process.
+- Every template is a single slide in a family: the slides of one family share one look and one set of sliders.
+- Every template is beautiful, colourful and futuristic: an exceptional infographic, in the taste of the owner's own examples.
 
 ## 4. Decisions
 

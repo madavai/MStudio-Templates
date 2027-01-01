@@ -1,0 +1,82 @@
+// ---- the Colours window, as Madav Studio has it: the theme's colours, Tones and Used lately on the left; the field, the hue bar,
+// the hash code, the colour model and its three fields, New beside Current on the right; Cancel and Use it
+const CW = (() => {
+  const h2 = (v) => clamp(Math.round(v), 0, 255).toString(16).toUpperCase().padStart(2, '0');
+  const hexP = (p) => '#' + p.map(h2).join('');
+  const parts = (h) => [0, 2, 4].map((i) => parseInt(h.substr(1 + i, 2), 16));
+  function hexOf(s, short) { s = String(s == null ? '' : s).trim().replace(/^#/, ''); if (short && /^[0-9a-f]{3}$/i.test(s)) s = s.replace(/./g, '$&$&'); return /^[0-9a-f]{6}$/i.test(s) ? '#' + s.toUpperCase() : ''; }
+  function rgbOf(s) { const m = /^\s*(?:rgba?\s*\()?\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*\)?\s*$/i.exec(String(s || '')); return !m || +m[1] > 255 || +m[2] > 255 || +m[3] > 255 ? '' : hexP([+m[1], +m[2], +m[3]]); }
+  const anyOf = (s) => hexOf(s, true) || rgbOf(s);
+  function toHsl(p) { const r = p[0] / 255, g = p[1] / 255, b = p[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; } return [h, s * 100, l * 100]; }
+  function fromHsl(h, s, l) { s /= 100; l /= 100; const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, k = Math.floor(((h % 360) + 360) % 360 / 60);
+    return [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][k].map((v) => Math.round((v + m) * 255)); }
+  const toHsv = (h) => { const l = h[2] / 100, v = l + h[1] / 100 * Math.min(l, 1 - l); return [h[0], v ? 200 * (1 - l / v) : 0, v * 100]; };
+  const fromHsv = (h, s, v) => { s /= 100; v /= 100; const l = v * (1 - s / 2), m = Math.min(l, 1 - l); return [h, m ? (v - l) / m * 100 : 0, l * 100]; };
+  const TONES = []; const HS = [0, 30, 60, 90, 120, 150, 180, 220, 250, 280, 310];
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 12; c++) TONES.push(hexP(c < 11 ? fromHsl(HS[c], 78, 90 - r * 14) : fromHsl(0, 0, 90 - r * 14)));
+  for (let g = 0; g < 12; g++) TONES.push(hexP([255, 255, 255].map((v) => v - g * 255 / 11)));
+  const NAMES = { rgb: [['Red', 255, ''], ['Green', 255, ''], ['Blue', 255, '']], hsl: [['Hue', 359, '°'], ['Saturation', 100, '%'], ['Lightness', 100, '%']] };
+  let MODEL = 'rgb', target = 1, start = '#000000', p = [0, 0, 0], hsl = [0, 0, 0], from = null, used = [];
+  try { const l = JSON.parse(localStorage.getItem('engine-mock-colours') || '[]'); if (Array.isArray(l)) used = l.map((c) => hexOf(c)).filter(Boolean).slice(0, 12); } catch (e) { used = []; }
+  $('cw-tones').innerHTML = TONES.map((c) => '<button type="button" class="cw-cell" data-c="' + c + '" style="--c:' + c + '" aria-label="' + c + '"></button>').join('');
+  $('cw-fields').innerHTML = [0, 1, 2].map((i) => '<div class="cw-fd"><label class="cw-fl" for="cw-n' + i + '"></label><span class="cw-num"><input type="text" id="cw-n' + i + '" inputmode="numeric" autocomplete="off"><small class="cw-u"></small><span class="cw-steps"><button type="button" tabindex="-1" data-i="' + i + '" data-d="1" aria-label="Increase"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button><button type="button" tabindex="-1" data-i="' + i + '" data-d="-1" aria-label="Decrease"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></span></span></div>').join('');
+  const nf = [0, 1, 2].map((i) => $('cw-n' + i)), hx = $('cw-hex');
+  const nNow = (i) => MODEL === 'rgb' ? p[i] : Math.round(hsl[i]) % (i ? 101 : 360);
+  const nOk = (i, t) => { t = String(t).trim().replace(/[°%]$/, '').trim(); return /^\d{1,3}$/.test(t) && +t <= NAMES[MODEL][i][1] ? +t : null; };
+  const live = () => set({ ['c' + target]: hexP(p).toLowerCase() });
+  function setRgb(q) { p = q.map((v) => clamp(Math.round(v), 0, 255)); const n = toHsl(p); if (n[1] < 0.01) { n[0] = hsl[0]; if (n[2] < 0.01 || n[2] > 99.99) n[1] = hsl[1]; } hsl = n; draw(); live(); }
+  function setHsl(h, s, l) { hsl = [clamp(h, 0, 359.99), clamp(s, 0, 100), clamp(l, 0, 100)]; p = fromHsl(hsl[0], hsl[1], hsl[2]); draw(); live(); }
+  function draw() {
+    const hex6 = hexP(p), v = toHsv(hsl), act = document.activeElement, pure = hexP(fromHsl(hsl[0], 100, 50));
+    document.querySelectorAll('#cw [data-c]').forEach((b) => b.classList.toggle('on', b.dataset.c === hex6));
+    $('cw-sq').style.setProperty('--h', pure); const cr = $('cw-cross'); cr.style.left = v[1] + '%'; cr.style.top = (100 - v[2]) + '%'; cr.style.setProperty('--c', hex6);
+    const kn = $('cw-knob'); kn.style.left = (hsl[0] / 360 * 100) + '%'; kn.style.setProperty('--c', pure); $('cw-hue').setAttribute('aria-valuenow', String(Math.round(hsl[0]) % 360));
+    seg('cw-model', MODEL);
+    nf.forEach((f, i) => { const N = NAMES[MODEL][i]; f.closest('.cw-fd').firstChild.textContent = N[0]; f.setAttribute('aria-label', N[0]); f.nextElementSibling.textContent = N[2]; if (act !== f) { f.value = String(nNow(i)); f.parentNode.classList.remove('bad'); } });
+    if (act !== hx) { hx.value = hex6; hx.parentNode.classList.remove('bad'); }
+    $('cw-new').style.setProperty('--c', hex6); $('cw-code').textContent = hex6;
+  }
+  function drag(box, fn) {
+    box.addEventListener('pointerdown', (e) => { if (e.button > 0) return; e.preventDefault(); box.focus({ preventScroll: true }); try { box.setPointerCapture(e.pointerId); } catch (x) { /* no capture */ }
+      const at = (ev) => { const r = box.getBoundingClientRect(); fn(clamp((ev.clientX - r.left) / r.width, 0, 1), clamp((ev.clientY - r.top) / r.height, 0, 1)); };
+      at(e); const up = () => { box.removeEventListener('pointermove', at); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); };
+      box.addEventListener('pointermove', at); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); });
+  }
+  drag($('cw-sq'), (x, y) => { const n = fromHsv(hsl[0], x * 100, (1 - y) * 100); setHsl(n[0], n[1], n[2]); });
+  drag($('cw-hue'), (x) => setHsl(x * 360 >= 360 ? 359.9 : x * 360, hsl[1], hsl[2]));
+  $('cw-sq').addEventListener('keydown', (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; e.preventDefault(); const k = e.shiftKey ? 10 : 1, v = toHsv(hsl), n = fromHsv(v[0], clamp(v[1] + d[0] * k, 0, 100), clamp(v[2] + d[1] * k, 0, 100)); setHsl(n[0], n[1], n[2]); });
+  $('cw-hue').addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return; e.preventDefault(); setHsl((hsl[0] + d * (e.shiftKey ? 10 : 1) + 360) % 360, hsl[1], hsl[2]); });
+  $('cw').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-c]'), st = e.target.closest('.cw-steps button'), m = e.target.closest('#cw-model button');
+    if (c) setRgb(parts(c.dataset.c));
+    else if (st) { const i = +st.dataset.i, v = clamp(nNow(i) + (+st.dataset.d) * (e.shiftKey ? 10 : 1), 0, NAMES[MODEL][i][1]); nf[i].value = String(v); fields(); }
+    else if (m) { MODEL = m.dataset.v; draw(); }
+    else if (e.target === $('cw')) cancel();
+  });
+  $('cw').addEventListener('dblclick', (e) => { if (e.target.closest('[data-c]')) ok(); });
+  function fields() { const v = nf.map((f, i) => { const x = nOk(i, f.value); return x == null ? nNow(i) : x; }); if (MODEL === 'rgb') setRgb(v); else setHsl(v[0], v[1], v[2]); }
+  nf.forEach((f, i) => { f.addEventListener('input', () => { const v = nOk(i, f.value); f.parentNode.classList.toggle('bad', f.value.trim() !== '' && v == null); if (v != null) fields(); });
+    f.addEventListener('blur', () => { f.value = String(nNow(i)); f.parentNode.classList.remove('bad'); });
+    f.addEventListener('keydown', (e) => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); f.value = String(clamp(nNow(i) + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1), 0, NAMES[MODEL][i][1])); fields(); }); });
+  hx.addEventListener('input', () => { const t = hx.value.trim(), v = hexOf(t) || (/[(,]/.test(t) ? rgbOf(t) : ''); hx.parentNode.classList.toggle('bad', !!t && !v && (/[^#0-9a-f]/i.test(t) || t.replace(/^#/, '').length > 6)); if (v) setRgb(parts(v)); });
+  function hexDone() { const t = hx.value.trim(), v = anyOf(t); if (v) { setRgb(parts(v)); hx.value = hexP(p); hx.parentNode.classList.remove('bad'); return true; } if (t) { hx.parentNode.classList.add('bad'); hx.title = 'Not a colour: a hash code is # and six digits, 0 to 9 or A to F'; return false; } hx.value = hexP(p); return true; }
+  hx.addEventListener('blur', hexDone);
+  if (window.EyeDropper) { $('cw-drop').hidden = false; $('cw-drop').addEventListener('click', () => { try { new window.EyeDropper().open().then((r) => { const v = hexOf(r && r.sRGBHex); if (v) setRgb(parts(v)); }, () => {}); } catch (e) { /* not allowed here */ } }); }
+  $('cw-cur').addEventListener('click', () => setRgb(parts(start)));
+  function shut() { $('cw').hidden = true; if (from) from.focus(); }
+  function ok() { if (document.activeElement === hx && !hexDone()) return; const c = hexP(p); used = [c].concat(used.filter((x) => x !== c)).slice(0, 12); try { localStorage.setItem('engine-mock-colours', JSON.stringify(used)); } catch (e) { /* this visit only */ } shut(); }
+  function cancel() { set({ ['c' + target]: start.toLowerCase() }); shut(); }
+  $('cw-ok').addEventListener('click', ok); $('cw-no').addEventListener('click', cancel);
+  window.addEventListener('keydown', (e) => { if ($('cw').hidden) { if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return; } if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); ok(); } });
+  return (k) => {
+    target = k; from = $('sw' + k); start = hexOf(state['c' + k]); p = parts(start); hsl = toHsl(p);
+    $('cw-line').textContent = (k === 1 ? 'First colour' : 'Second colour') + '. Take one, or make your own.';
+    const P = rule(state), own = []; [state.c1, P.g1, state.c2].concat(P.set(5).map((i) => i.a)).forEach((c) => { c = hexOf(c); if (c && own.indexOf(c) < 0) own.push(c); });
+    const sw = (c) => '<button type="button" class="cw-th" data-c="' + c + '" style="--c:' + c + '" title="' + c + '" aria-label="' + c + '"></button>';
+    $('cw-theme').innerHTML = own.map(sw).join(''); $('cw-used').innerHTML = used.map(sw).join(''); $('cw-usedh').hidden = $('cw-used').hidden = !used.length;
+    $('cw-cur').style.setProperty('--c', start); $('cw').hidden = false; draw(); $('cw-sq').focus({ preventScroll: true });
+  };
+})();
+function openColours(k) { CW(k); }
+
