@@ -6,14 +6,14 @@ What the proof of 1 January 2027 found, when every page of the mock was written 
 
 ## The short answer
 
-> Yes. All 33 pages of the mock come into Madav Studio as slides on which every shape and every text is a thing of its own that can be chosen, moved, recoloured, retyped and removed. Five things do not come across as they are yet, and one rule is needed for the ground patterns.
+> Yes. All 33 pages of the mock come into Madav Studio as slides on which every shape and every text is a thing of its own that can be chosen, moved, recoloured, retyped and removed. Six things do not come across as they are yet, and one rule is needed for the ground patterns.
 
 ## What was done
 
 1. **Every page written as a template file.** Each thing on a page became one of the Studio's own kinds: a rectangle, a rounded rectangle, an oval, a line, a free form or a text box.
 2. **Brought in as a person does.** New, New presentation, Bring your own template, A template file. The Studio said "1 template added to Yours" and named it "Its own design".
 3. **Made into a presentation.** Create gave 30 slides "exactly as designed". A template holds 30 slides at most, so the 33 pages are two files.
-4. **Counted on the editing screen.** On all 33 slides the number of things that can be chosen equals the number in the file: 1,063 in all.
+4. **Counted on the editing screen.** On all 33 slides the number of things that can be chosen equals the number in the file: 1,066 in all.
 5. **Changed.** A text was moved with the arrow keys, new words were typed into a text, and a shape was removed.
 6. **Looked at.** Every slide was set beside its page of the mock.
 
@@ -43,7 +43,7 @@ The largest page holds 63 things. Madav Studio takes 80 on a slide.
 
 ## The one rule it needs
 
-The ground patterns drawn from many lines put a page over 80 things: with "circuit", seven pages hold 83 to 105; with "waves", one page holds 81.
+The ground patterns drawn from many lines put a page over 80 things: with "circuit", six pages hold 82 to 95, and with six items seven pages hold 83 to 105; with "waves" and six items, one page holds 81.
 Past 80 the Studio leaves things out. So the engine must write a ground as one thing, or as the slide's picture.
 
 ## What was not tried
