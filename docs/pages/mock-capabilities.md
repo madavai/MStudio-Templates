@@ -206,3 +206,17 @@ To check a page: Pages, "Add a page", press its name. It joins the deck in the m
 | P38 | Scan code | A code to scan, with its address |
 | P39 | Closing | The closing line and how to reach you |
 | P40 | Questions | A page for questions |
+
+## For an uploaded slide
+
+Which capabilities can work on a slide the owner uploads without disturbing its design, as the agent judged them on 1 January 2027 from how each is made. Tried in the mock: only the first group. The numbers are those above.
+
+| Verdict | Numbers | Why |
+|---|---|---|
+| Works today | 2, 3, 4, 37, 38 | The order of the pages, the app's face, dark and light, the two colours and their combinations |
+| Can be made to work: colour only | 1 (its colours), 7, 39, 40, 41, 42 (its colours), 47 (its colours), 50 (its colours), 52, 54 (the lock on colours), 56 | Each only sets or guards colours |
+| Can be made to work: beside or around the slide | 5, 6, 14, 24, 25, 26, 29, 30, 55, 75, 79, 80, 84, 85, 86, 87, 88, 89 | Downloads, finding, adding other pages or a menu, leaving pages out, saving, versions, advice, notes, words for pictures, and other forms made from pictures of the slides: none touches the slide itself |
+| Possible, but it changes his words or adds to his slide | 11, 12, 13, 27, 51, 60, 82, 83 | New order by a rule, new numbers or words written into his texts, a page number or a second logo added: the design stays but the content moves, and long words may no longer fit |
+| Cannot, without changing the design | 8, 15 to 21, 28, 31 to 36, 43 to 46, 48, 49, 53, 57 to 59, 61 to 74, 76, 78, 81 | Each draws or rebuilds a page: layouts, designs, frames, formats, processes, shapes, looks, grounds, motion, and everything that makes an engine page |
+| Not a matter of the slide | 9, 10, 22, 23, 77 | They make new decks, are the upload itself, or show places to type |
+
