@@ -50,7 +50,8 @@ p_proc = ''.join([
    + field('Or your own steps, with commas between', '<div class="line">'+inp('steps','First, Second, Third','Your own steps')+btn('nosteps','Clear')+'</div>','steps')
    + note('The same steps show as a process, a timeline, a roadmap, a pyramid, a flywheel, a journey, lanes, next steps and steps with detail.'), 'y-steps'),
  card('ClipboardCheck','Status of each step', box('stat') + note('Press a step to turn it from to do, to doing, to done. Every page that shows the steps follows.')),
- card('SlidersHorizontal','Items and their colours', field('Number of items', seg('count',[('3','3'),('4','4'),('5','5'),('6','6')],'Number of items')) + field('Each item\'s colour', seg('many',[('0','Along the gradient'),('1','Many colours')],'Each item\'s colour')), '', False),
+ card('SlidersHorizontal','Items and their colours', field('Number of items', pchips('count',[(str(k),str(k)) for k in range(2,13)],'Number of items') + note('From seven on, a page sets its items in rows, a grid or a wheel.')) + field('Each item\'s colour', seg('many',[('0','Along the gradient'),('1','Many colours')],'Each item\'s colour')), 'y-count'),
+ card('Maximize2','Overview, then detail', toggle('zoomP','A page for each step') + toggle('zoomM','A page for each region') + note('The same picture, with one part lit. The arrows on the page do the same.'), 'y-zoom'),
 ])
 p_col = ''.join([
  card('Target','Your two colours', '<p class="at-quiet" id="locked" hidden>The colours are locked by the company. Shape, look and layout stay free.</p><fieldset id="colfs">' + colour(1,'First') + colour(2,'Second') + field('Goes with your first colour','<div class="at-swatches"><div id="combos" role="group" aria-label="Combinations"></div></div>') + '</fieldset>', 'y-colours'),
@@ -98,10 +99,13 @@ p_brand = ''.join([
  card('Save','Your colour sets', '<div class="line">'+inp('setname','A name for this set','A name for this colour set')+btn('saveset','Save')+'</div>' + box('sets') + note('','setstx'), '', False),
 ])
 p_make = ''.join([
- card('Pencil','Story first', area('story','Your title&#10;First point&#10;Second point&#10;Third point','Your story, a line each',5) + '<div class="line">'+btn('lay','Lay it out')+btn('unlay','Clear')+'</div>' + note('The first line becomes the title. Each further line becomes a point, a step and a milestone.')),
+ card('Pencil','Story first', area('story','Your title&#10;First point&#10;Second point&#10;Third point','Your story, a line each',5) + '<div class="line">'+btn('lay','Lay it out')+btn('unlay','Clear')+'</div>' + box('fittx') + note('The first line becomes the title. Each further line becomes a point, a step and a milestone. Long words shrink, then wrap; a long list goes on to a next page.')),
  card('Search','Icons by a word', inp('words','idea, team, build, launch, grow','A word for each item') + note('A word for each item, with commas between.','wordstx'), '', False),
- card('Cpu','Named figures', inp('nums','Revenue: 120, Customers: 340, Growth: 56','Your figures, each with its name') + note('Give a figure its name once. Every page that shows it uses the same number.'), '', False),
- card('FileText','A table becomes a picture', area('table','North, 40&#10;South, 65&#10;East, 90','Your table: a name and a number on each line',4) + note('It joins your deck as "Your table". Press its turning arrow for bars, rings, rows of figures or a ranking.'), '', False),
+ card('Cpu','Named figures', inp('nums','Revenue: 120, Customers: 340, Growth: 56','Your figures, each with its name') + note('Give a figure its name once. Every page that shows it uses the same number.') + box('propose2')),
+ card('FileText','A table becomes a picture', area('table','North, 40&#10;South, 65&#10;East, 90','Your table: a name and a number on each line',4) + '<div id="propose"></div>' + toggle('tso','Bars: largest first') + note('A simple rule proposes the picture, no model. The turning arrow on the page shows the other ten.')),
+ card('FileDiff','Then and now', area('vs','Revenue, 95, 120&#10;Customers, 310, 340&#10;Returns, 24, 18','A name, the figure then, the figure now',4) + note('','vstx') + field('What the two are called', inp('vsl','2025, 2026','What the two sets are called'),'vsl')),
+ card('Target','One big number', box('bigpick') + note('Press a figure: it gets a page of its own.')),
+ card('MessageCircle','Point at it', pchips('pointers',[('growth','Growth'),('finance','Finance'),('table','Your table')],'Charts that take a callout') + note('Press any bar or point on these pages, then type your "so what".')),
  card('SquareSplitHorizontal','Layouts', field('The timeline drawn as', seg('lt',[('0','Line'),('1','Wave')],'The timeline drawn as')) + field('The figures drawn as', seg('lf',[('0','Rings'),('1','Bars')],'The figures drawn as')), '', False),
  card('Camera','A photo that wears the colours', drop('pdrop','photo','pdroptx','Choose a photo for the profile slide') + note('It is tinted in your two colours, so any picture matches.'), '', False),
  card('Puzzle','Your own slide, from blocks', chips('blocks',[('title','Title'),('ribbons','Items'),('ring','Ring'),('cards','Cards'),('figures','Figures'),('picture','Picture'),('words','Words')]) + note('Switch blocks on in the order you want them. Add "Your own slide" to the deck to see it. Up to four besides the title.'), '', False),
@@ -170,6 +174,7 @@ input[type=range].plain{width:100%;margin:0;accent-color:var(--accent);cursor:po
 .codev{font-family:var(--font-code);font-size:var(--size-small);color:var(--text-2)}
 fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}fieldset:disabled{opacity:var(--faded)}
 #combos,#found{display:flex;flex-wrap:wrap;gap:var(--space-2)}.at-swatch>i{display:block;width:100%;height:100%}
+#propose .fitpick,#propose2 .fitpick{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);align-items:start}.fitpick p{margin:0}#propose2{display:block}
 #designs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}.dpick{padding:var(--space-1);display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--size-small);color:var(--text-2);text-align:left}.dpick svg{display:block;width:100%;border-radius:var(--radius-small)}.dpick span{padding:0 var(--space-1) var(--space-1)}
 #gallery{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}#icgrid{display:flex;flex-wrap:wrap;gap:var(--space-1)}
 #filmv{background:#000;flex-direction:column;gap:var(--space-3);cursor:pointer}#film-s{display:block;width:min(96vw,168vh);height:auto;border-radius:var(--radius)}
@@ -187,7 +192,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:col
 @media (max-width:760px){html,body{height:auto}body{display:flex;flex-direction:column;height:auto;overflow:visible}#side{max-height:none}.at-side-scroll{max-height:32vh}.props{order:2;overflow:visible}#main{order:3;height:auto;overflow:visible}.scrim{align-items:flex-end;padding:0}.win{width:100%;max-height:94vh;border-radius:var(--radius) var(--radius) 0 0}.cw-main{grid-template-columns:minmax(0,1fr)}.cw-lt{border-right:0;border-bottom:1px solid var(--line)}.cw-sq{height:112px}}
 '''
 theme=open(T+'/components/bundle.css').read()
-IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','Pencil']}
+IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','Pencil','Maximize2']}
 js='const $ = (id) => document.getElementById(id);\nconst clamp = (v, a, b) => Math.max(a, Math.min(b, v));\nconst IC = %s;\nconst FONTFACE = %s;\n' % (json.dumps(IC), json.dumps({'modern':F_TEXT,'classic':F_DISP,'madav':F_SERIF}))
 ui=open('ui.js').read(); assert ui.count('FONTCSS')>=2; ui=ui.replace('FONTCSS','FONTFACE[state.font]')
 cwjs=open('cwjs.txt').read(); q="if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return;"; assert cwjs.count(q)==1; cwjs=cwjs.replace(q,'return;')
@@ -195,7 +200,7 @@ js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+o
 // ---- start, and keep what was chosen when the page is renewed
 function start(kept0) {
   if (kept0) Object.keys(state).forEach((k) => { if (typeof kept0[k] === typeof state[k] && (!/^c\\d$/.test(k) || /^#[0-9a-f]{6}$/i.test(kept0[k]))) state[k] = kept0[k]; });
-  $('story').value = [state.title].concat(state.points.split('\\n')).filter(Boolean).join('\\n'); $('words').value = state.words; $('nums').value = state.nums; $('table').value = state.table;
+  $('story').value = [state.title].concat(state.points.split('\\n')).filter(Boolean).join('\\n'); $('words').value = state.words; $('nums').value = state.nums; $('table').value = state.table; $('vs').value = state.vs; $('vsl').value = state.vsl;
   const mq = matchMedia('(max-width: 760px)'), phone = () => document.documentElement.toggleAttribute('data-phone', mq.matches); mq.addEventListener('change', phone); phone();
   build(); paint();
 }

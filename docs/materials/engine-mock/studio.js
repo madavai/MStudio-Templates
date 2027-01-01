@@ -1,7 +1,8 @@
 // One page's drawing -> the objects of a slide of one's own in Madav Studio, each thing one of the Studio's editable kinds.
 // The form is the Studio's published one: its docs/data-contract.md ("Templates") and docs/canvas-contract.md.
 // `ground` counts the things the page's ground pattern draws: they stand first.
-function carry(svg, U) {
+// `most` is the largest size of words in points: 96 in the Studio's own form, more in a presentation file.
+function carry(svg, U, most) {
   const PT = 72 / U, objs = [], left = {}, note = (k) => { left[k] = (left[k] || 0) + 1; };
   const r2 = (v) => Math.round(v * 100) / 100, r1 = (v) => Math.round(v * 10) / 10, lim = (v, a, b) => Math.min(b, Math.max(a, v));
   const rgb = (s) => { const m = (s || '').match(/[\d.]+/g); if (!m || m.length < 3) return null; return { c: '#' + m.slice(0, 3).map((v) => Math.round(+v).toString(16).padStart(2, '0')).join('').toUpperCase(), a: m.length > 3 ? +m[3] : 1 }; };
@@ -118,7 +119,7 @@ function carry(svg, U) {
     const s = scaleOf(M), fs = parseFloat(cs.fontSize), p0 = el.getStartPositionOfChar(0), len = el.getComputedTextLength(), slack = len * (parseFloat(cs.letterSpacing) ? 0.5 : 0.12) + 6, an = cs.textAnchor;   // room for another font, more where the letters stand apart
     let c = rgb(cs.fill); if (!c) { const g = paint(cs.fill, 1, 1, 1); if (!g) return; note('words filled with a gradient, carried in its first colour'); c = { c: g.c, a: 1 }; }
     const x = an === 'middle' ? p0.x - slack / 2 : an === 'end' ? p0.x - slack : p0.x, y = p0.y - fs, w = len + slack, h = fs * 1.3, mid = at(M, x + w / 2, y + h / 2), rot = (Math.atan2(M.b, M.a) * 180 / Math.PI + 360) % 360;
-    const f = { font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().slice(0, 60), pt: lim(r1(fs * s * PT), 3, 96), c: c.c, al: an === 'middle' ? 'center' : an === 'end' ? 'right' : 'left', an: 'm', fit: 'none', wrap: 'none', ins: [0, 0, 0, 0] };
+    const f = { font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().slice(0, 60), pt: lim(r1(fs * s * PT), 3, most || 96), c: c.c, al: an === 'middle' ? 'center' : an === 'end' ? 'right' : 'left', an: 'm', fit: 'none', wrap: 'none', ins: [0, 0, 0, 0] };
     const fw = lim(Math.round(parseFloat(cs.fontWeight) / 100) * 100, 300, 700); if (fw !== 400) f.fw = fw; if (parseFloat(cs.fontWeight) < 300) note('words lighter than the lightest weight (300)');
     if (cs.fontStyle === 'italic') f.i = 1; const ls = parseFloat(cs.letterSpacing); if (ls) f.ls = lim(r1(ls * s * PT), -5, 20);
     const a = Math.round(c.a * parseFloat(cs.fillOpacity) * op * 100); if (a < 100) f.op = Math.max(1, a);

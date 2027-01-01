@@ -52,6 +52,10 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - The regions map: tiles, not true outlines, which need map data under a free licence.
 - Photos: a drawn picture only. Icons: the 24 drawn for the mock.
 - Sharing, saved decks, designs and colour sets: kept on the device. A colour lock has no sign-in behind it.
+- Numbers pick their picture: a plain rule reads the names and the sum (times a line, shares a ring, the rest bars, largest first). No model judges what the numbers mean.
+- The page for each step or region: the large words are places to fill, and only a region's rank and share are worked out.
+- "Grew most" is the largest rise in percent. The rule does not know whether a rise is good.
+- Words that fit: measured in the browser's own font. In PowerPoint another font can run a little wider.
 - From a sketch: not there at all.
 
 ## What must never happen

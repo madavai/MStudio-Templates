@@ -1,7 +1,9 @@
 // ---- painting: the controls stay in place, only what they show changes
 const holders = {}, TABS = ['start', 'design', 'pages', 'proc', 'col', 'look', 'brand', 'make', 'coach'];
 const SEGS = ['look', 'count', 'many', 'as', 'shape', 'pat', 'lp', 'lt', 'lf', 'motion', 'few', 'fmt', 'logoAt', 'font', 'weight', 'frame', 'headS', 'scope', 'lang', 'pic', 'sched'];
-const TOGS = ['kCol', 'kLook', 'kShape', 'kLay', 'showLogo', 'brandLock', 'pageNo', 'footer', 'secCol', 'where', 'cb', 'margin', 'heads'];
+const TOGS = ['kCol', 'kLook', 'kShape', 'kLay', 'showLogo', 'brandLock', 'pageNo', 'footer', 'secCol', 'where', 'cb', 'margin', 'heads', 'zoomP', 'zoomM', 'tso'];
+const POINTS = { growth: 'point', finance: 'bar', table: 'bar or point' };   // the charts that take a callout
+const ZOOM = { process: 'zoomP', map: 'zoomM' };
 const RANGES = ['light', 'vivid', 'depth', 'patS', 'flow', 'shade', 'corner', 'pad', 'line', 'type'];
 // a design: everything but the colours and the pages. One page can wear its own.
 const DKEYS = ['shape', 'look', 'depth', 'pat', 'frame', 'headS', 'font', 'shade', 'corner', 'line', 'weight'], OVERK = ['shape', 'look', 'frame', 'headS', 'corner', 'line', 'type', 'weight', 'few', 'pad'];
@@ -26,13 +28,19 @@ const press = (el, on) => { el.classList.toggle('on', !!on); el.setAttribute(el.
 const seg = (id, v) => $(id).querySelectorAll('button').forEach((b) => press(b, b.dataset.v === String(v)));
 const safe = (t) => esc(t).slice(0, 40);
 const deckOf = () => state.pages.split(',').filter((k) => PAGE[k]);
+// the deck as it is shown and saved: his pages, and after each the pages the engine adds to it (a zoom, a list that goes on)
+let allPages = []; const deckAll = () => allPages.slice();
 let shownPages = null, baseDeck = '', lastHealth = '', needText = '';
 
 function makeHolder(k, name, up) {
+  const added = baseOf(k) !== k, zoomed = ZOOM[baseOf(k)];
   const f = document.createElement('figure'); f.className = 'at-box at-card slide'; f.dataset.k = k; if (up) f.dataset.up = '1';
+  if (added) { f.innerHTML = '<svg viewBox="0 0 960 540" role="img" aria-label="' + name + '"></svg><div class="at-card-head"><h3>' + name + '</h3><span class="at-quiet at-card-says"></span><div class="at-card-tail">' + (zoomed ? '<button type="button" class="icon-btn" data-zoom="' + zoomed + '" title="Take the zoom pages out" aria-label="Take the zoom pages out">' + IC.X + '</button>' : '') + '</div></div>'; $('slides').appendChild(f); holders[k] = f; return f; }
   f.innerHTML = '<svg viewBox="0 0 960 540" role="img" aria-label="' + name + '"></svg><div class="at-card-head"><h3>' + name + '</h3><span class="at-quiet at-card-says"></span><div class="at-card-tail">'
+    + (ZOOM[k] ? '<button type="button" class="icon-btn" data-zoom="' + ZOOM[k] + '" title="Zoom: a page for each part" aria-label="Zoom: a page for each part of ' + name + '">' + IC.Maximize2 + '</button>' : '')
     + (LAYS[k] ? '<button type="button" class="icon-btn" data-lay="' + LAYS[k] + '" title="Another layout" aria-label="Another layout of ' + name + '">' + IC.RotateCw + '</button>' : '')
-    + '<button type="button" class="icon-btn" data-sel="' + k + '" title="Change this page only" aria-label="Change ' + name + ' only">' + IC.Pencil + '</button><button type="button" class="icon-btn" data-rm="' + k + '" title="Take out of the deck" aria-label="Take ' + name + ' out of the deck">' + IC.X + '</button></div></div>';
+    + '<button type="button" class="icon-btn" data-sel="' + k + '" title="Change this page only" aria-label="Change ' + name + ' only">' + IC.Pencil + '</button><button type="button" class="icon-btn" data-rm="' + k + '" title="Take out of the deck" aria-label="Take ' + name + ' out of the deck">' + IC.X + '</button></div></div>'
+    + (POINTS[k] ? '<p class="at-quiet" data-callhint="' + k + '">Press a ' + POINTS[k] + ' to point at it.</p><div class="line" data-callrow="' + k + '" hidden><input class="at-box at-input grow" type="text" data-callt="' + k + '" placeholder="So what?" aria-label="What the callout says" autocomplete="off"><button type="button" class="icon-btn" data-calloff="' + k + '" title="Take the callout away" aria-label="Take the callout away">' + IC.X + '</button></div>' : '');
   $('slides').appendChild(f); holders[k] = f; return f;
 }
 function build() { PAGES.forEach(([k, name]) => makeHolder(k, name)); }
@@ -52,7 +60,7 @@ function dress(P, k, i, chosen, secs, secIts, W, H) {
   if (state.footer) o += '<text x="72" y="' + (H - 18) + '" font-size="9" letter-spacing="3" fill="' + P.ink + '" fill-opacity="0.6">[YOUR COMPANY]  \u00b7  [DATE]</text>';
   return o;
 }
-function health(P, S, chosen, objs) {
+function health(P, S, chosen, objs, all) {
   const l = [], g = guard(P, S.its), named = state.steps.split(',').filter((x) => x.trim()).length >= 2;
   if (!chosen.length) l.push(['warn', 'No page is chosen yet. Pick a ready deck or add a page.']);
   else { if (chosen.indexOf('cover') < 0) l.push(['warn', 'Your deck has no starting page.', 'cover', 'Add it']);
@@ -61,38 +69,44 @@ function health(P, S, chosen, objs) {
     if (!state.few && chosen.length >= 9) l.push(['warn', 'Much writing on ' + chosen.length + ' pages for a talk.', 'few', 'Use few words']);
     if (g.tone === 'warn') l.push(['warn', 'The colours are hard to read on this ground.', 'colours', 'Mend colours']);
     if (state.many && !state.safe) l.push(['warn', 'Some item colours can look alike to a colour-blind reader.', 'safe', 'Mend it']);
-    if (state.count === 6 && !named && !state.few) l.push(['warn', 'Six items make small words on a phone.', 'five', 'Show five']);
+    if (state.count >= 6 && !named && !state.few) l.push(['warn', NUMW[state.count] + ' items make small words on a phone.', 'five', 'Show five']);
     if (!state.heads && state.lang === 'en') l.push(['warn', 'The titles are still labels, not messages.', 'heads', 'Write headlines']);
-    chosen.filter((k) => objs[k] > 80).slice(0, 2).forEach((k) => l.push(['warn', PAGE[k] + ' has about ' + objs[k] + ' objects. Madav Studio takes 80 on a slide.'].concat(state.few ? [] : ['few', 'Use few words']))); }
+    all.filter((k) => objs[k] > 80).slice(0, 2).forEach((k) => l.push(['warn', PAGE[k] + ' has about ' + objs[k] + ' objects. Madav Studio takes 80 on a slide.'].concat(state.few ? [] : ['few', 'Use few words']))); }
   if (!l.length) l.push(['ok', 'The deck is in good health: it starts, it closes and it reads well.']);
   return l;
 }
 const PROC = { 0: 'Items', 6: 'Arrows', 1: 'Stairs', 2: 'Cycle', 5: 'Funnel', 3: 'Mountain', 4: 'Road' };
 
 function paint() {
-  const P = rule(state), S = slides(P, Object.assign({}, state, { _bare: 1 })), chosen = deckOf();
+  const P = rule(state), S = slides(P, Object.assign({}, state, { _bare: 1 })), mine1 = deckOf(), worn = {};
+  // a page that wears a design of its own is drawn from its own settings, and so are the pages the engine adds to it
+  const drawn = (k) => { const ov = state.over[k]; if (!ov) return S; if (!worn[k]) { const m = Object.assign({}, state, ov, { _bare: 1 }); worn[k] = slides(Object.assign({}, P, { look: m.look }), m); } return worn[k]; };
+  const chosen = allPages = [].concat(...mine1.map((k) => [k].concat(drawn(k).more[k] || [])));
+  chosen.forEach((k) => { const b = baseOf(k); if (b !== k && !PAGE[k]) PAGE[k] = PAGE[b] + (b === 'agenda' ? ', continued' : ', part ' + k.split('~')[1]); if (!holders[k]) makeHolder(k, PAGE[k]); });
   document.documentElement.dataset.theme = state.face;
   $('defs').innerHTML = defsOf(P, state);
-  const fresh = shownPages !== state.pages; shownPages = state.pages;
+  const fresh = shownPages !== chosen.join(); shownPages = chosen.join();
   const W = FMT[state.fmt][0], H = FMT[state.fmt][1], k0 = Math.min(W / 960, H / 540), tx = (W - 960 * k0) / 2, ty = (H - 540 * k0) / 2, gk = Math.max(W / 960, H / 540);
   const secs = []; chosen.forEach((k) => { const g = groupOf(k); if (secs.indexOf(g) < 0) secs.push(g); }); const secIts = P.set(Math.max(2, secs.length));
   Object.keys(holders).forEach((k) => { holders[k].hidden = chosen.indexOf(k) < 0; });
   const objs = {};
-  chosen.forEach((k, i) => { const h = holders[k], svg = h.firstChild, ov = state.over[k], m = ov ? Object.assign({}, state, ov, { _bare: 1 }) : null, Sk = m ? slides(Object.assign({}, P, { look: m.look }), m) : S, pg = Sk.pages[k], sc = Math.min(state.margin ? 0.92 : 1, 1 - 0.16 * (m || state).pad / 100); if (fresh) $('slides').appendChild(h);
+  chosen.forEach((k, i) => { const h = holders[k], svg = h.firstChild, ov = state.over[baseOf(k)], Sk = drawn(baseOf(k)), pg = Sk.pages[k], sc = Math.min(state.margin ? 0.92 : 1, 1 - 0.16 * (ov && 'pad' in ov ? ov.pad : state.pad) / 100); if (fresh) $('slides').appendChild(h);
     h.classList.toggle('on', state.sel === k);
     if (pg) { svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('font-family', FONTS[state.font]);
       svg.innerHTML = '<rect width="' + W + '" height="' + H + '" fill="url(#gbg)"/><g transform="translate(' + ((W - 960 * gk) / 2) + ' ' + ((H - 540 * gk) / 2) + ') scale(' + gk + ')"><use href="#ground"/></g>'
         + (pg[2] ? pg[1] : '<g transform="translate(' + tx + ' ' + ty + ') scale(' + k0 + ')">' + Sk.deco + (sc < 1 ? '<g transform="translate(' + 480 * (1 - sc) + ' ' + 270 * (1 - sc) + ') scale(' + sc + ')">' + pg[1] + '</g>' : pg[1]) + '</g>') + dress(P, k, i, chosen, secs, secIts, W, H); }
     objs[k] = pg ? svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,text,image,line').length - 1 : 0;
-    h.querySelector('.at-card-says').textContent = (i + 1) + ' of ' + chosen.length + ' \u00b7 ' + (pg ? pg[0] + ' \u00b7 ' + objs[k] + ' objects' : 'From your file'); });
+    h.querySelector('.at-card-says').textContent = (i + 1) + ' of ' + chosen.length + ' \u00b7 ' + (pg ? pg[0] + ' \u00b7 ' + objs[k] + ' objects' : 'From your file');
+    const zb = h.querySelector('[data-zoom]'); if (zb && ZOOM[k]) press(zb, state[ZOOM[k]]);
+    if (POINTS[k]) { const c = state.call[k], at = (k === 'table' && [0, 4].indexOf(state.tv) < 0), row = h.querySelector('[data-callrow]'), hint = h.querySelector('[data-callhint]'), on = !!c && !at && !!svg.querySelector('[data-point="' + k + ':' + c.i + '"]'), inp = h.querySelector('[data-callt]'); row.hidden = !on; hint.hidden = on || at; if (on && document.activeElement !== inp) inp.value = c.t; } });
   $('empty').hidden = chosen.length > 0; $('slides').classList.toggle('cb', !!state.cb);
   if (fresh) {
-    $('deck').innerHTML = chosen.map((k, i) => '<div role="listitem" class="at-li has-aside"><button type="button" class="at-li-go" data-go="' + k + '"><span class="at-li-t">' + (i + 1) + '\u2002' + PAGE[k] + '</span></button><span class="at-li-aside"><button type="button" class="icon-btn" data-mv="' + k + ':-1" title="Move up" aria-label="Move ' + PAGE[k] + ' up"' + (i ? '' : ' disabled') + '>' + IC.ArrowUp + '</button><button type="button" class="icon-btn down" data-mv="' + k + ':1" title="Move down" aria-label="Move ' + PAGE[k] + ' down"' + (i < chosen.length - 1 ? '' : ' disabled') + '>' + IC.ArrowUp + '</button><button type="button" class="icon-btn" data-rm="' + k + '" title="Take out" aria-label="Take ' + PAGE[k] + ' out">' + IC.X + '</button></span></div>').join('');
+    $('deck').innerHTML = chosen.map((k, i) => baseOf(k) !== k ? '<div role="listitem" class="at-li"><button type="button" class="at-li-go" data-go="' + k + '"><span class="at-li-t at-quiet">' + (i + 1) + '\u2002' + PAGE[k] + '</span></button></div>' : '<div role="listitem" class="at-li has-aside"><button type="button" class="at-li-go" data-go="' + k + '"><span class="at-li-t">' + (i + 1) + '\u2002' + PAGE[k] + '</span></button><span class="at-li-aside"><button type="button" class="icon-btn" data-mv="' + k + ':-1" title="Move up" aria-label="Move ' + PAGE[k] + ' up"' + (mine1.indexOf(k) ? '' : ' disabled') + '>' + IC.ArrowUp + '</button><button type="button" class="icon-btn down" data-mv="' + k + ':1" title="Move down" aria-label="Move ' + PAGE[k] + ' down"' + (mine1.indexOf(k) < mine1.length - 1 ? '' : ' disabled') + '>' + IC.ArrowUp + '</button><button type="button" class="icon-btn" data-rm="' + k + '" title="Take out" aria-label="Take ' + PAGE[k] + ' out">' + IC.X + '</button></span></div>').join('');
     $('deckn').textContent = String(chosen.length);
     $('shelf').innerHTML = GROUPS.map(([g, ks]) => '<div class="at-field"><span class="at-field-l">' + g + '</span><div class="at-row wrap">' + ks.map((k) => '<button type="button" class="at-press at-chip' + (chosen.indexOf(k) >= 0 ? ' on' : '') + '" data-add="' + k + '" aria-pressed="' + (chosen.indexOf(k) >= 0) + '">' + PAGE[k] + '</button>').join('') + '</div></div>').join('');
     $('mydecks').innerHTML = chipList(decks.map((d) => ({ name: d.name + ' \u00b7 ' + d.pages.split(',').length })), false);
   }
-  const hl = healthNow = health(P, S, chosen, objs), hs = JSON.stringify(hl);
+  const hl = healthNow = health(P, S, mine1, objs, chosen), hs = JSON.stringify(hl);
   if (hs !== lastHealth) { lastHealth = hs; $('coachlist').innerHTML = $('health').innerHTML = hl.map((x) => '<div class="line"><span class="at-chip ' + x[0] + '">' + (x[0] === 'ok' ? 'Good' : 'Look') + '</span><span class="grow">' + x[1] + '</span>' + (x[2] ? '<button type="button" class="at-press at-btn" data-mend="' + x[2] + '">' + x[3] + '</button>' : '') + '</div>').join(''); }
   [1, 2].forEach((k) => { const c = state['c' + k]; $('sw' + k).firstChild.style.background = c; $('cv' + k).textContent = c.toUpperCase(); if (document.activeElement !== $('h' + k)) $('h' + k).value = Math.round(lch(c).H) % 360; });
   RANGES.forEach((k) => { if (document.activeElement !== $(k)) $(k).value = E(k); });
@@ -126,7 +140,7 @@ function paint() {
   TABS.forEach((k) => { const b = $('t-' + k), sel = state.tab === k; b.classList.toggle('on', sel); if (sel) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); $('p-' + k).hidden = !sel; });
   $('slides').style.setProperty('--an', state.motion === 'draw' ? 'fade' : state.motion);
   ['deckseg', 'kits', 'whom'].forEach((id) => $(id).querySelectorAll('button').forEach((b) => press(b, PRESETS[id][b.dataset.v].pages === state.pages)));
-  const nowSteps = state.steps.split(',').map((x) => x.trim()).filter(Boolean), n = nowSteps.length >= 2 ? Math.min(6, nowSteps.length) : state.count;
+  const nowSteps = state.steps.split(',').map((x) => x.trim()).filter(Boolean), n = itemsOf(state);
   $('stepsets').querySelectorAll('button').forEach((b) => press(b, b.dataset.s === state.steps));
   if (document.activeElement !== $('steps')) $('steps').value = state.steps.split(',').join(', ');
   $('stat').innerHTML = Array.from({ length: n }, (_, i) => { const v = +(state.stat[i] || 0); return '<button type="button" class="at-press at-chip' + (v ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (v > 0) + '">' + (i + 1) + ' ' + esc(cut(nowSteps[i] || '', 10)) + ' \u00b7 ' + ['To do', 'Doing', 'Done'][v] + '</button>'; }).join('');
@@ -135,7 +149,9 @@ function paint() {
   const says = { 'y-colours': state.c1.toUpperCase() + ' to ' + state.c2.toUpperCase(), 'y-mood': state.light < 50 ? 'Dark' : 'Light', 'y-shape': $('shape').querySelector('.on') ? $('shape').querySelector('.on').textContent : '', 'y-look': state.look[0].toUpperCase() + state.look.slice(1),
     'y-pat': state.pat === 'none' ? 'None' : state.pat[0].toUpperCase() + state.pat.slice(1), 'y-kind': PROC[state.lp], 'y-steps': n + ' steps', 'y-fmt': state.fmt[0].toUpperCase() + state.fmt.slice(1), 'y-health': hl[0][0] === 'ok' ? 'Good' : hl.length + ' to look at',
     'y-motion': state.motion[0].toUpperCase() + state.motion.slice(1), 'y-every': state.few ? 'Few words' : 'More detail', 'y-rules': state.logoAt === 'none' ? 'No logo place' : 'Logo on every page', 'y-read': g.tone === 'ok' ? 'Good' : 'Look', 'y-design': now ? now.name : 'Your own', 'y-scope': paged() ? PAGE[state.sel] : 'All pages', 'y-score': String(score) };
+  says['y-zoom'] = state.zoomP || state.zoomM ? 'On' : 'Off'; says['y-count'] = n + (n === 2 || n <= 6 ? ' in one row' : ' in rows');
   Object.keys(says).forEach((id) => { $(id).textContent = says[id]; });
+  thinking(S);
   wearUpload(P);
 }
 function set(part0) { const part = Object.assign({}, part0);
@@ -163,7 +179,10 @@ const MEND = { cover: () => addPage('cover'), closing: () => addPage('closing'),
   colours: () => set({ light: lch(state.c1).L + lch(state.c2).L > 1.2 ? 12 : 94 }), safe: () => set({ safe: 1 }), five: () => set({ count: 5 }), heads: () => set({ heads: 1 }) };
 function pageClick(e) {
   const lay = e.target.closest('[data-lay]'), rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]'), mv = e.target.closest('[data-mv]'), go = e.target.closest('[data-go]'), mend = e.target.closest('[data-mend]'), op = e.target.closest('[data-open]');
-  const sel = e.target.closest('[data-sel]');
+  const sel = e.target.closest('[data-sel]'), zoom = e.target.closest('[data-zoom]'), pt = e.target.closest('[data-point]'), off = e.target.closest('[data-calloff]');
+  if (zoom) { set({ [zoom.dataset.zoom]: state[zoom.dataset.zoom] ? 0 : 1 }); return; }
+  if (off) { pointAt(off.dataset.calloff, -1); return; }
+  if (pt) { const q = pt.dataset.point.split(':'), c = state.call[q[0]]; pointAt(q[0], c && c.i === +q[1] ? -1 : +q[1]); return; }
   if (sel) { const k = sel.dataset.sel, on = state.sel !== k; set({ sel: on ? k : '', scope: on ? 'page' : 'all', tab: 'design' }); }
   else if (lay) { const k = lay.dataset.lay; set({ [k]: (state[k] + 1) % LMAX[k] }); }
   else if (rm) setPages(deckOf().filter((x) => x !== rm.dataset.rm).join(','));
@@ -183,7 +202,7 @@ $('clearover').addEventListener('click', () => { const o = Object.assign({}, sta
 listPress('mine', () => mine, (d) => { const q = Object.assign({}, d); delete q.name; set(q); }, (i) => mine.splice(i, 1));
 // a page found by what a person wants to show
 const NEED = { plain: 'plain empty blank free own words write text notes', cover: 'start open title begin', closing: 'end close thanks contact', agenda: 'agenda contents overview topics', statement: 'quote message vision statement belief', process: 'steps how process flow method way', timeline: 'when history dates milestones time past',
-  tabs: 'detail explain each step deep', next: 'actions next todo tasks follow plan', supply: 'supply chain logistics delivery source stock', figures: 'numbers figures results percent share', compare: 'compare versus options offers choose two against', table: 'table list rows data ranking',
+  tabs: 'detail explain each step deep', next: 'actions next todo tasks follow plan', supply: 'supply chain logistics delivery source stock', figures: 'numbers figures results percent share', compare: 'compare versus options offers choose two against', table: 'table list rows data ranking', big: 'one big number single figure moment', then: 'then now before after change last year this compare',
   metrics: 'kpi metrics dashboard performance numbers', finance: 'money budget cost profit finance bridge revenue', growth: 'growth trend rise trajectory future forecast', sales: 'sales funnel pipeline leads customers win', matrix: 'priorities two axes matrix effort impact',
   swot: 'strengths weaknesses opportunities threats position', pyramid: 'levels hierarchy priority layers foundation', flywheel: 'loop cycle momentum repeat flywheel', journey: 'customer journey experience feel stages', lanes: 'who does what responsibilities roles teams lanes',
   tree: 'decision choices if yes no decide', org: 'people team organisation organization who leads structure', roadmap: 'plan quarters roadmap year schedule', profile: 'person profile speaker cv about', team: 'team people members faces', questions: 'questions answers discuss', divider: 'section part chapter break' };
@@ -212,14 +231,37 @@ TOGS.forEach((id) => $(id).addEventListener('click', () => set({ [id]: state[id]
 $('upOwn').addEventListener('click', () => set({ upOwn: state.upOwn ? 0 : 1 }));
 $('found').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b && !state.brandLock) set({ ['c' + state.as]: b.dataset.c }); });
 $('blocks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const list = state.blocks.split(',').filter(Boolean), at = list.indexOf(b.dataset.v); if (at >= 0) list.splice(at, 1); else if (b.dataset.v === 'title' || list.filter((x) => x !== 'title').length < 4) list.push(b.dataset.v); set({ blocks: list.join(',') }); });
-['words', 'nums', 'table'].forEach((k) => $(k).addEventListener('input', (e) => { const p = { [k]: e.target.value }; if (k === 'table' && e.target.value.trim() && deckOf().indexOf('table') < 0) { set(p); addPage('table'); } else set(p); }));
-$('lay').addEventListener('click', () => { const l = $('story').value.split('\n').map((x) => x.trim()).filter(Boolean); if (!l.length) return; const p = l.slice(1, 7); set({ title: l[0], points: p.join('\n'), count: p.length ? clamp(p.length, 3, 6) : state.count }); });
-$('unlay').addEventListener('click', () => { $('story').value = ''; set({ title: '', points: '' }); });
+['words', 'nums', 'table', 'vs', 'vsl'].forEach((k) => $(k).addEventListener('input', (e) => { const p = { [k]: e.target.value }; const pg = { table: 'table', vs: 'then' }[k]; if (pg && (k === 'table' ? e.target.value.trim() : vsRows(e.target.value).length >= 2) && deckOf().indexOf(pg) < 0) { set(p); addPage(pg); } else set(p); }));
+// the story is laid out while he types; the button does the same once more
+function layIt() { const l = $('story').value.split('\n').map((x) => x.trim()).filter(Boolean); if (!l.length) return; const p = l.slice(1); set({ title: l[0], points: p.join('\n'), count: p.length ? clamp(p.length, 3, NMAX) : state.count }); }
+$('lay').addEventListener('click', layIt); $('story').addEventListener('input', () => { clearTimeout(layIt.t); layIt.t = setTimeout(layIt, 250); });
+$('unlay').addEventListener('click', () => { clearTimeout(layIt.t); $('story').value = ''; set({ title: '', points: '' }); });
 $('play').addEventListener('click', play);
 $('stepsets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) set({ steps: state.steps === b.dataset.s ? '' : b.dataset.s, stat: '' }); });
 $('steps').addEventListener('input', (e) => set({ steps: e.target.value.split(',').map((x) => x.trim()).filter(Boolean).join(','), stat: '' }));
 $('nosteps').addEventListener('click', () => set({ steps: '', stat: '' }));
-$('stat').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const a = (state.stat + '000000').slice(0, 6).split(''), i = +b.dataset.i; a[i] = String((+a[i] + 1) % 3); set({ stat: a.join('') }); });
+$('stat').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const a = (state.stat + '0'.repeat(NMAX)).slice(0, NMAX).split(''), i = +b.dataset.i; a[i] = String((+a[i] + 1) % 3); set({ stat: a.join('') }); });
+
+// ---- pictures that think: the picture that fits the numbers, one big number, pointing at a chart, words that fit
+function pointAt(k, i) { const c = Object.assign({}, state.call); if (i < 0) delete c[k]; else c[k] = { i, t: c[k] ? c[k].t : '' }; set({ call: c }); if (i >= 0 && holders[k]) { const inp = holders[k].querySelector('[data-callt]'); inp.value = c[k].t; inp.focus({ preventScroll: true }); } }
+$('slides').addEventListener('input', (e) => { const k = e.target.dataset.callt; if (k && state.call[k]) set({ call: Object.assign({}, state.call, { [k]: { i: state.call[k].i, t: e.target.value } }) }); });
+$('pointers').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.v; if (deckOf().indexOf(k) < 0) addPage(k); if (k === 'table' && [0, 4].indexOf(state.tv) < 0) set({ tv: 0 });
+  if (!state.call[k]) { const r = tableRows(state); pointAt(k, k === 'finance' ? 4 : k === 'growth' ? itemsOf(state) - 1 : r.reduce((b1, x, i) => (x[1] > r[b1][1] ? i : b1), 0)); } holders[k].scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+$('bigpick').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; set({ big: b.dataset.v }); if (deckOf().indexOf('big') < 0) addPage('big'); });
+['propose', 'propose2'].forEach((id) => $(id).addEventListener('click', (e) => { if (!e.target.closest('[data-fit]')) return; const from = id === 'propose2', t = from ? figsIn(state.nums).map((f) => f[0] + ', ' + f[1]).join('\n') : state.table, pk = pickPicture(rowsIn(t)); if (!pk) return;
+  if (from) $('table').value = t; set(Object.assign({ table: t }, pk.part)); if (deckOf().indexOf('table') < 0) addPage('table'); }));
+let thought = '';
+function thinking(S) {
+  const offer = (txt) => { const rows = rowsIn(txt), pk = pickPicture(rows); if (!pk) return ''; const on = txt === state.table && state.tv === pk.part.tv && state.tso === pk.part.tso && deckOf().indexOf('table') >= 0, s2 = Object.assign({}, state, { table: txt, call: {} }, pk.part);
+    return '<div class="fitpick"><button type="button" class="at-box at-press dpick' + (on ? ' on' : '') + '" data-fit="1" aria-pressed="' + on + '"><svg viewBox="0 0 960 540" font-family="' + FONTS[state.font] + '" aria-hidden="true">' + slides(rule(s2), s2).pages.table[1].replace(/ data-point="[^"]*"/g, '') + '</svg><span>' + pk.name + '</span></button><p class="at-quiet">' + (on ? '<span class="at-chip ok">In use</span> ' : '<span class="at-chip accent">It fits</span> ') + pk.why + '</p></div>'; };
+  const nt = figsIn(state.nums), named = nt.length >= 2 && nt.every((f) => f[0]) ? nt.map((f) => f[0] + ', ' + f[1]).join('\n') : '', own = rowsIn(state.table);
+  if (state.tab === 'make') { const key = JSON.stringify(Object.assign({}, state, { call: 0, over: 0, stat: 0, open: 0 })); if (key !== thought) { thought = key; $('propose').innerHTML = offer(state.table) || '<span class="at-quiet">Two lines or more, and a picture is proposed here.</span>'; $('propose2').innerHTML = named && (own.length < 2 || named === state.table) ? offer(named) : ''; }
+    const BL = bigList(state), cur = BL.find((o) => o[0] === state.big) || BL[0]; $('bigpick').innerHTML = BL.length ? BL.map((o) => '<button type="button" class="at-press at-chip' + (o === cur ? ' on' : '') + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (o === cur) + '">' + safe(cut(o[0], 18)) + ' \u00b7 ' + o[1] + '</button>').join('') : '<button type="button" class="at-press at-chip" data-v="">Add the page</button>'; }
+  const vr = vsRows(state.vs).length; $('vstx').textContent = state.vs.trim() && vr < 2 ? 'Each line needs a name and two numbers.' : vr ? vr + ' figures read.' : 'A name, the figure then, the figure now.';
+  const F = S.fits, title = { 'as it is': 'fits as it is', smaller: 'made smaller', 'two lines': 'on two lines', 'cut short': 'cut short, the last resort' }[F.title];
+  $('fittx').innerHTML = state.title ? '<span class="at-chip">Title \u00b7 ' + title + '</span>' + (F.points ? '<span class="at-chip">' + F.points + (F.points === 1 ? ' point' : ' points') + ' \u00b7 ' + (F.agenda > 1 ? 'goes on over ' + F.agenda + ' agenda pages' : 'one agenda page') + '</span>' : '') : '';
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure.forget(); thought = ''; if (holders.cover) paint(); });
 
 // ---- mood words, and Surprise me with its locks
 const MOODS = { calm: { c1: '#2a9d8f', c2: '#8ecae6', light: 90, vivid: 35, look: 'soft', shape: 'round', depth: 35, pat: 'waves' }, bold: { c1: '#e63946', c2: '#1d4ed8', light: 12, vivid: 95, look: 'bold', shape: 'sharp', depth: 70, pat: 'none' },
@@ -304,7 +346,7 @@ function pageSvg(k, withDefs) { const svg = holders[k].firstChild.cloneNode(true
   if (holders[k].dataset.up) svg.setAttribute('style', upVars());
   if (withDefs) { const d = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); d.innerHTML = $('defs').innerHTML; svg.insertBefore(d, svg.firstChild); const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = FONTCSS; svg.insertBefore(st, svg.firstChild); }
   return svg; }
-$('dlHtml').addEventListener('click', () => { const ks = deckOf(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
+$('dlHtml').addEventListener('click', () => { const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
   const grab = () => ({ defs: $('defs').innerHTML, pages: ks.map((k) => pageSvg(k, false).outerHTML), bg: rule(state).gr1 });
   const here = grab(), was = state.light; state.light = flip(was); paint(); const twin = grab(); state.light = was; paint();
   const pre = (t) => t.replace(/\bid="/g, 'id="L-').replace(/url\(#/g, 'url(#L-').replace(/href="#/g, 'href="#L-'), dark = was < 50 ? here : twin, light = was < 50 ? twin : here;
@@ -330,10 +372,10 @@ function pagePng(k, w, h) { return new Promise((res, rej) => { const svg = pageS
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NSA = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
 const rels = (l) => X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + l.map(([id, t, target]) => '<Relationship Id="' + id + '" Type="' + REL + t + '" Target="' + target + '"/>').join('') + '</Relationships>';
 const TREE0 = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
-$('dlPptx').addEventListener('click', async () => { const ks = deckOf(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
+$('dlPptx').addEventListener('click', async () => { const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
   $('dlsay').textContent = 'Drawing ' + ks.length + ' pages\u2026';
   try { const W = FMT[state.fmt][0], H = FMT[state.fmt][1], cx = 12192000, cy = Math.round(cx * H / W), pw = 1920, phh = Math.round(pw * H / W), pics = [], made = [];
-    for (const k of ks) { const g = carry(holders[k].firstChild, W / (cx / 914400)); if (asPicture(g.left)) { pics.push(await pagePng(k, pw, phh)); made.push(null); } else { pics.push(null); made.push(g); } }
+    for (const k of ks) { const g = carry(holders[k].firstChild, W / (cx / 914400), 400); if (asPicture(g.left)) { pics.push(await pagePng(k, pw, phh)); made.push(null); } else { pics.push(null); made.push(g); } }
     const fill3 = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>', ln3 = '<a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>', ef3 = '<a:effectStyle><a:effectLst/></a:effectStyle>';
     const theme = X + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Template engine"><a:themeElements><a:clrScheme name="Template engine"><a:dk1><a:srgbClr val="171512"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="26221A"/></a:dk2><a:lt2><a:srgbClr val="FCFBF8"/></a:lt2>'
       + [state.c1, state.c2, '#06AEFE', '#D95926', '#199E70', '#C98500'].map((c, i) => '<a:accent' + (i + 1) + '><a:srgbClr val="' + c.slice(1).toUpperCase() + '"/></a:accent' + (i + 1) + '>').join('') + '<a:hlink><a:srgbClr val="06AEFE"/></a:hlink><a:folHlink><a:srgbClr val="058BCB"/></a:folHlink></a:clrScheme>'
@@ -378,9 +420,9 @@ function fromAnything(text) {
   const low = text.toLowerCase(), figs = [], pts = []; let title = '';
   lines.forEach((l) => { const m = /^[-*\u2022\s]*(.{2,30}?)\s*[:=,\t]\s*(-?[\d.]+)\s*%?$/.exec(l); if (m) figs.push([m[1], m[2]]); else if (!title) title = l.replace(/^#+\s*/, ''); else pts.push(l.replace(/^[-*\u2022\d.)\s]+/, '')); });
   const hits = (k) => DECKW[k].split(' ').filter((w) => low.indexOf(w) >= 0).length, best = Object.keys(DECKW).sort((a, b) => hits(b) - hits(a))[0], kind = hits(best) ? best : 'metrics', d = Object.assign({}, PRESETS.deckseg[kind]), pages = d.pages; delete d.pages;
-  const short = pts.length >= 2 && pts.length <= 6 && pts.every((x) => x.split(' ').length <= 3);
-  Object.assign(d, { title: title.slice(0, 60), points: pts.slice(0, 6).join('\n'), heads: 1, stat: '' }, short ? { steps: pts.join(',') } : {}, figs.length >= 2 ? { nums: figs.slice(0, 6).map((f) => f[0] + ': ' + f[1]).join(', '), table: figs.slice(0, 6).map((f) => f[0] + ', ' + f[1]).join('\n') } : {});
-  $('story').value = [d.title].concat(pts.slice(0, 6)).join('\n'); if (d.nums) { $('nums').value = d.nums; $('table').value = d.table; }
+  const short = pts.length >= 2 && pts.length <= NMAX && pts.every((x) => x.split(' ').length <= 3);
+  Object.assign(d, { title: title.slice(0, 60), points: pts.slice(0, 48).join('\n'), heads: 1, stat: '' }, short ? { steps: pts.join(',') } : {}, figs.length >= 2 ? { nums: figs.slice(0, NMAX).map((f) => f[0] + ': ' + f[1]).join(', '), table: figs.slice(0, NMAX).map((f) => f[0] + ', ' + f[1]).join('\n') } : {});
+  $('story').value = [d.title].concat(pts.slice(0, 48)).join('\n'); if (d.nums) { $('nums').value = d.nums; $('table').value = d.table; }
   setPages(pages, d);
   return 'Read: ' + (title ? 'a title, ' : '') + pts.length + ' points and ' + figs.length + ' figures. It reads like a ' + kind + ' deck, so those pages were chosen and the headlines written.';
 }
@@ -388,8 +430,8 @@ $('anygo').addEventListener('click', () => { $('anytx').textContent = fromAnythi
 $('anyfile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { $('any').value = String(r.result).slice(0, 4000); $('anydroptx').textContent = safe(f.name); $('anytx').textContent = fromAnything($('any').value); }; r.onerror = () => { $('anytx').textContent = 'This file could not be read.'; }; r.readAsText(f); });
 $('speak').addEventListener('click', () => { const R = window.SpeechRecognition || window.webkitSpeechRecognition, say = (t) => { $('anytx').textContent = t; }; if (!R) { say('This browser cannot listen. Type or paste instead.'); return; }
   try { const r = new R(); r.lang = 'en-US'; r.onresult = (e) => { $('any').value = Array.from(e.results).map((x) => x[0].transcript).join('. ').replace(/,? (and )?then /g, '\n'); say(fromAnything($('any').value)); }; r.onerror = () => say('The microphone is not allowed in this view. Type or paste instead.'); r.start(); say('Listening\u2026 say your title, then your points.'); } catch (err) { say('The microphone is not allowed in this view. Type or paste instead.'); } });
-const ORDERS = { problem: ['cover', 'agenda', 'statement', 'swot', 'metrics', 'figures', 'finance', 'table', 'compare', 'process', 'roadmap', 'next', 'closing', 'questions'], before: ['cover', 'agenda', 'timeline', 'metrics', 'figures', 'journey', 'process', 'growth', 'roadmap', 'next', 'closing', 'questions'],
-  acts: ['cover', 'agenda', 'statement', 'divider', 'process', 'timeline', 'figures', 'metrics', 'growth', 'compare', 'next', 'team', 'closing', 'questions'] };
+const ORDERS = { problem: ['cover', 'agenda', 'statement', 'swot', 'metrics', 'big', 'figures', 'then', 'finance', 'table', 'compare', 'process', 'roadmap', 'next', 'closing', 'questions'], before: ['cover', 'agenda', 'timeline', 'then', 'metrics', 'big', 'figures', 'journey', 'process', 'growth', 'roadmap', 'next', 'closing', 'questions'],
+  acts: ['cover', 'agenda', 'statement', 'divider', 'process', 'timeline', 'big', 'figures', 'then', 'metrics', 'growth', 'compare', 'next', 'team', 'closing', 'questions'] };
 $('story3').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const o = ORDERS[b.dataset.v], l = deckOf(), at = (k) => { const i = o.indexOf(k); return i < 0 ? o.indexOf('next') - 0.5 : i; };
   if (b.dataset.v === 'problem' && l.indexOf('statement') < 0) l.push('statement'); setPages(l.map((k, i) => [k, at(k), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map((x) => x[0]).join(','));
   $('story3tx').textContent = { problem: 'The problem first, then the proof, then your answer and what happens next.', before: 'How it was, what changed, and where it leads.', acts: 'Set the scene, build the case, and close with what to do.' }[b.dataset.v]; });
@@ -427,12 +469,12 @@ $('better').addEventListener('click', () => { const ks = deckOf().filter((k) => 
   $('wall').hidden = false; $('wall-no').focus(); });
 const NOTE = { cover: [20, 'Open with the title, and say in one sentence why the people in the room should care.'], agenda: [25, 'Name the points. Do not explain them yet.'], closing: [20, 'Say the one thing to remember, then what you ask of them.'], questions: [120, 'Repeat each question before you answer it.'],
   Steps: [60, 'Walk through the steps in order. Stop at the one that matters most and say why.'], Numbers: [50, 'Say the biggest figure first, then what it means for the people in the room.'], Frameworks: [60, 'Explain how to read the picture before you say what it shows.'], People: [30, 'One sentence a person: what they bring.'], Explain: [40, 'Say the message of the page, then give one example.'] };
-$('notes').addEventListener('click', () => { const ks = deckOf(); let tot = 0;
-  const rows = ks.map((k, i) => { const x = NOTE[k] || NOTE[groupOf(k)] || NOTE.Explain; tot += x[0]; return '<div class="line"><span class="at-chip">' + (i + 1) + '</span><span class="grow"><b>' + PAGE[k] + '</b> \u00b7 ' + x[0] + ' seconds<br><span class="at-quiet">' + x[1] + '</span></span></div>'; }).join('');
+$('notes').addEventListener('click', () => { const ks = deckAll(); let tot = 0;
+  const rows = ks.map((k, i) => { const x = NOTE[baseOf(k)] || NOTE[groupOf(k)] || NOTE.Explain; tot += x[0]; return '<div class="line"><span class="at-chip">' + (i + 1) + '</span><span class="grow"><b>' + PAGE[k] + '</b> \u00b7 ' + x[0] + ' seconds<br><span class="at-quiet">' + x[1] + '</span></span></div>'; }).join('');
   info('Speaker notes and a rehearsal', 'About ' + Math.max(1, Math.round(tot / 60)) + ' minutes for ' + ks.length + ' pages. Simple rules wrote these; a model would write them from your own words.', rows + '<p class="at-field-l">Questions you may be asked</p>' + ['What does it cost, and when does it pay back?', 'What happens if the first step slips?', 'Who owns each step?'].map((q) => '<p class="at-quiet">' + q + '</p>').join('')); });
 let filmT = null;
 function endFilm() { clearTimeout(filmT); $('filmv').hidden = true; }
-function film(i) { const ks = deckOf(); if (i >= ks.length) { endFilm(); return; } const src = holders[ks[i]].firstChild, f = $('film-s'), v = $('filmv');
+function film(i) { const ks = deckAll(); if (i >= ks.length) { endFilm(); return; } const src = holders[ks[i]].firstChild, f = $('film-s'), v = $('filmv');
   f.setAttribute('viewBox', src.getAttribute('viewBox')); f.setAttribute('font-family', src.getAttribute('font-family') || ''); if (holders[ks[i]].dataset.up) f.setAttribute('style', upVars()); else f.removeAttribute('style'); f.innerHTML = src.innerHTML;
   $('film-n').textContent = (i + 1) + ' / ' + ks.length + ' \u00b7 press anywhere to stop'; v.classList.remove('play'); void v.offsetWidth; if (state.motion !== 'none') v.classList.add('play'); filmT = setTimeout(() => film(i + 1), 2800); }
 $('film').addEventListener('click', () => { if (!deckOf().length) return; $('filmv').hidden = false; $('filmv').style.setProperty('--an', state.motion === 'draw' ? 'fade' : state.motion); film(0); });

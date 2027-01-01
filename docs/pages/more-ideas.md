@@ -129,6 +129,8 @@ Proposed on 1 January 2027, after editing in Madav Studio was proven and the own
 
 ### Infographics that think
 
+All seven can be tried in the mock: under Create, and under Process for the number of items. A simple rule proposes the picture; no model.
+
 | Idea | What a person does | What he sees |
 |---|---|---|
 | Numbers pick their picture | Types his numbers | The engine proposes the picture that fits them: shares as a ring, a trend as a line, a ranking as bars, with one line that says why |

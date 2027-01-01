@@ -32,7 +32,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 No worker of the plan. The coordinator puts the sixth round of ideas into the mock (decision 38), on the branch `claude/round-six-ideas`, draft pull request 5, group by group:
 
-1. Infographics that think (seven ideas).
+1. Infographics that think (seven ideas): in the mock and its artifact since 1 January 2027; checked by `play9.cjs`, the older checks, and its PowerPoint file pressed through the Studio (27 slides, all match).
 2. One meaning, one colour (five).
 3. In front of people (five).
 4. With Madav Studio, both ways (five): shown as it would look, and said so.
