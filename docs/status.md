@@ -34,7 +34,9 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Running
 
-No worker of the plan. The coordinator puts "the file stays the truth" into the mock (decision 43), on the branch `claude/too-complicated`, draft pull request 8: an uploaded PowerPoint file is kept as it is, its colours are sorted into roles, the sliders recolour them, and the PowerPoint tile gives the same file back with only its colours changed. A helper inside the session builds it; the coordinator checks it, has it reviewed and merges.
+No worker of the plan. The coordinator puts "the file stays the truth" into the mock (decision 43), on the branch `claude/too-complicated`, draft pull request 8.
+An uploaded PowerPoint file is kept as it is, its colours are sorted into roles, the sliders recolour them, and the PowerPoint tile gives the same file back with only its colours changed.
+A helper inside the session builds it; the coordinator checks it, has it reviewed and merges.
 
 ## The short list of the handover
 
