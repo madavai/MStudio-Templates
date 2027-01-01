@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The blueprint is being made. The idea is written down: an engine for presentation templates that recolour as a whole from colour sliders. Nothing is built or mocked until the owner's questions are answered (decision 1).
+The blueprint is being made. The idea is written down: an engine for presentation templates that recolour as a whole from colour sliders. Decisions 1 to 5 are written down. The owner has asked to see a mock of the engine and how it will be made: the plan is said first.
 
 ## Which build
 
@@ -33,7 +33,8 @@ Nothing yet.
 
 ## Waiting for the owner
 
-- The blueprint: the questions about the template engine, asked in the chat.
+- The mock of the engine: your go-ahead, and its open choices, asked in the chat.
+- Still to ask for the blueprint: how a finished template reaches Madav Studio, what besides colour can be changed, photos, animation, and how much the first version holds.
 - The fifteen example presentations are kept out of the repository for now: it is public, and they carry another name ("Creative Venus").
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 

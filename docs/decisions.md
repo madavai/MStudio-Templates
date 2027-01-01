@@ -4,3 +4,7 @@ One line a decision, numbered and dated. A recorded decision is not reopened wit
 A big one, hard to undo or long discussed, has a page with its reasons in `docs/adr/`, named at the end of its line (the skill `record-decision`).
 
 1. 1 January 2027: no mock and no object is made before the owner's requirement is understood in full; questions come first ("Ask me questions. I want to make sure you have understood my business requirement 100% before we create any mock or any object.").
+2. 1 January 2027: nothing in the DTCKit project (Madav Studio) is changed; the colour sliders are in this project's engine, which makes the templates and changes their colour and gradient combination ("Do not change anything in the DTCKit project. The objective is having the slider in this project's engine.").
+3. 1 January 2027: a template is a single slide that belongs to a family; a family shares one look and one set of sliders.
+4. 1 January 2027: templates are designed here as originals first; reading in PowerPoint files is a later stage.
+5. 1 January 2027: the sliders are two colours and a mood: the gradient's first colour, its second colour, and the mood (light to dark, calm to vivid). The engine works out every other colour from them.

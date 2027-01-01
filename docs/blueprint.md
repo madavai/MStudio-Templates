@@ -11,7 +11,7 @@
 > **Not here.** What it can do goes to chapter 2, how it is built to chapter 3, single wishes to chapter 5.
 
 An engine that prepares exceptional presentation templates for Madav Studio (MStudio) presentations: beautiful, colourful, futuristic infographic slides.
-Each template has colour sliders. The user picks a colour combination by sliding, and the whole template changes its colours and gradients at once.
+The engine also has the colour sliders: two colours and a mood. The user picks a colour combination by sliding, and the whole template changes its colours and gradients at once.
 
 - **Who uses it**: not said yet.
 - **Why**: so that nobody has to go into a template and change each and every object to give it other colours.
@@ -43,6 +43,8 @@ Each template has colour sliders. The user picks a colour combination by sliding
 ### What is always true
 
 - Every template recolours as a whole from its colour sliders: its colours and gradients change together, and the user never changes object by object.
+- Nothing in the DTCKit project (Madav Studio) is changed by this project. The sliders are in this project's engine.
+- Every template is a single slide in a family: the slides of one family share one look and one set of sliders.
 - Every template is beautiful, colourful and futuristic: an exceptional infographic, in the taste of the owner's own examples.
 
 ## 4. Decisions
