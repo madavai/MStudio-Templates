@@ -1,21 +1,21 @@
 // ---- an uploaded presentation, read on this device and made recolourable: every colour in it becomes a name the sliders can set
-const UP = { colours: [], weight: [], urls: [], n: 0, left: {} };
+const UP = { colours: [], weight: [], urls: [], n: 0, left: {}, made: [], keep: false, file: null };   // made: of a file that is kept, the colour each name comes from
 const EMU = 9525;
 async function unzip(buf) {
   const v = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder(); let e = buf.byteLength - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw new Error('zip');
-  const count = v.getUint16(e + 10, true), files = {}; let p = v.getUint32(e + 16, true);
+  const count = v.getUint16(e + 10, true), files = {}, names = []; let p = v.getUint32(e + 16, true);
   for (let i = 0; i < count && v.getUint32(p, true) === 0x02014b50; i++) {
     const nlen = v.getUint16(p + 28, true), name = td.decode(u8.subarray(p + 46, p + 46 + nlen));
-    files[name] = { method: v.getUint16(p + 10, true), csize: v.getUint32(p + 20, true), off: v.getUint32(p + 42, true) };
+    names.push(name); files[name] = { method: v.getUint16(p + 10, true), csize: v.getUint32(p + 20, true), off: v.getUint32(p + 42, true) };
     p += 46 + nlen + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
   }
   const get = async (name) => { const f = files[name]; if (!f) return null; const start = f.off + 30 + v.getUint16(f.off + 26, true) + v.getUint16(f.off + 28, true), raw = u8.subarray(start, start + f.csize);
     if (f.method === 0) return raw.slice();
     return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
   const xml = async (name) => { const b = await get(name); return b ? new DOMParser().parseFromString(td.decode(b), 'application/xml') : null; };
-  return { has: (n) => !!files[n], get, xml };
+  return { has: (n) => !!files[n], get, xml, names };
 }
 const embedOf = (blip) => { if (!blip) return ''; const own = blip.getAttribute('r:embed'); if (own) return own; const sv = [...blip.getElementsByTagName('*')].find((x) => x.localName === 'svgBlip'); return sv ? sv.getAttribute('r:embed') : ''; };
 const kid = (el, name) => { if (!el) return null; for (const c of el.children) if (c.localName === name) return c; return null; };
@@ -29,12 +29,16 @@ const PRESET = { black: '000000', white: 'FFFFFF', red: 'FF0000', green: '008000
 // a colour as the file writes it, with its lighter, darker and see-through changes
 function colourOf(el, theme) {
   const c = el && [...el.children].find((x) => /Clr$/.test(x.localName)); if (!c) return null;
-  const val = c.getAttribute('val'); let h = null;
-  if (c.localName === 'srgbClr') h = val; else if (c.localName === 'schemeClr') h = theme[{ bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2', phClr: 'accent1' }[val] || val];
+  const val = c.getAttribute('val'); let h = null, slot = '';
+  if (c.localName === 'srgbClr') h = val; else if (c.localName === 'schemeClr') h = theme[slot = theme._slot && val !== 'phClr' ? theme._slot(val) : { bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2', phClr: 'accent1' }[val] || val];
   else if (c.localName === 'sysClr') h = c.getAttribute('lastClr') || (val === 'window' ? 'FFFFFF' : '000000'); else if (c.localName === 'prstClr') h = PRESET[val] || '808080';
   if (!/^[0-9a-f]{6}$/i.test(h || '')) return null;
+  const mods = modsOf(c); return Object.assign({ mods, from: slot ? 'S' + (theme._id || '') + '|' + slot : c.getAttribute('data-use') || '' }, bend(h, mods));
+}
+const modsOf = (c) => [...c.children].map((t) => [t.localName, num(t, 'val') / 100000]);
+function bend(h, mods) {
   let rgb = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)), a = 1;
-  for (const t of c.children) { const k = num(t, 'val') / 100000, nm = t.localName;
+  for (const [nm, k] of mods || []) {
     if (nm === 'alpha') a = k; else if (nm === 'tint') rgb = rgb.map((q) => q + (255 - q) * (1 - k)); else if (nm === 'shade') rgb = rgb.map((q) => q * k);
     else if (nm === 'lumMod' || nm === 'lumOff' || nm === 'satMod') { const mx = Math.max(...rgb) / 255, mn = Math.min(...rgb) / 255; let l = (mx + mn) / 2, d = mx - mn, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, hh = 0;
       if (d) { const [r, g, b] = rgb.map((q) => q / 255); hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh = (hh * 60 + 360) % 360; }
@@ -42,7 +46,7 @@ function colourOf(el, theme) {
       const cc = (1 - Math.abs(2 * l - 1)) * s, x = cc * (1 - Math.abs((hh / 60) % 2 - 1)), m = l - cc / 2; rgb = [[cc, x, 0], [x, cc, 0], [0, cc, x], [0, x, cc], [x, 0, cc], [cc, 0, x]][Math.floor(hh / 60) % 6].map((q) => (q + m) * 255); } }
   return { hex: '#' + rgb.map((q) => clamp(Math.round(q), 0, 255).toString(16).padStart(2, '0')).join(''), a };
 }
-const cvar = (col, area) => { let i = UP.colours.indexOf(col.hex); if (i < 0) { i = UP.colours.push(col.hex) - 1; UP.weight.push(0); } UP.weight[i] += area || 1; return 'var(--u' + i + ')'; };
+const cvar = (col, area) => { if (UP.keep) { const key = (col.from || col.hex) + JSON.stringify(col.mods || []); let j = UP.keys.indexOf(key); if (j < 0) { j = UP.keys.push(key) - 1; UP.colours.push(col.hex); UP.weight.push(1); UP.made.push(col); } return 'var(--u' + j + ')'; } let i = UP.colours.indexOf(col.hex); if (i < 0) { i = UP.colours.push(col.hex) - 1; UP.weight.push(0); } UP.weight[i] += area || 1; return 'var(--u' + i + ')'; };
 
 // the outline of a ready shape, in its own box
 function geom(prst, w, h, av) {
@@ -86,21 +90,22 @@ async function aboveOf(zip, rels) { const out = []; let lay = Object.values(rels
 const phOf = (el) => deep(el, 'nvSpPr', 'nvPr', 'ph'), phKind = (p) => (/title/i.test(p.getAttribute('type') || '') && p.getAttribute('type') !== 'subTitle' ? 'title' : p.getAttribute('type') || 'body');
 function placeOf(el, above) { const p = phOf(el); if (!p) return null; for (const d of above) { const all = [...d.getElementsByTagNameNS('*', 'sp')].filter(phOf), hit = (p.hasAttribute('idx') && all.find((q) => phOf(q).getAttribute('idx') === p.getAttribute('idx'))) || all.find((q) => phKind(phOf(q)) === phKind(p)) || (phKind(p) === 'subTitle' && all.find((q) => phKind(phOf(q)) === 'body')), b = hit && boxOf(kid(hit, 'spPr')); if (b) return b; } return null; }
 
-async function readPptx(file, most) {
-  const zip = await unzip(await file.arrayBuffer()), pres = await zip.xml('ppt/presentation.xml'); if (!pres) throw new Error('pptx');
+// with a third word, the file is one that is kept (kept.js): each slide then reads its own theme and its master's drawings too
+async function readPptx(file, most, whole) {
+  const zip = whole ? whole.zip : await unzip(await file.arrayBuffer()), pres = await zip.xml('ppt/presentation.xml'); if (!pres) throw new Error('pptx');
   const prels = await relsOf(zip, 'ppt/presentation.xml'), sz = [...pres.documentElement.children].find((c) => c.localName === 'sldSz'), W = num(sz, 'cx', 12192000) / EMU, H = num(sz, 'cy', 6858000) / EMU;
   const order = kids(kid(pres.documentElement, 'sldIdLst')).map((x) => (prels[x.getAttribute('r:id')] || {}).target).filter(Boolean).slice(0, most || 12);
-  const themeDoc = await zip.xml(Object.values(prels).filter((r) => r.type === 'theme').map((r) => r.target)[0] || 'ppt/theme/theme1.xml'), theme = {};
+  const themeDoc = await zip.xml(Object.values(prels).filter((r) => r.type === 'theme').map((r) => r.target)[0] || 'ppt/theme/theme1.xml'); let theme = {};
   const scheme = themeDoc && themeDoc.getElementsByTagNameNS('*', 'clrScheme')[0];
   if (scheme) for (const c of scheme.children) { const x = c.firstElementChild; theme[c.localName] = x ? (x.getAttribute('val') && x.localName === 'srgbClr' ? x.getAttribute('val') : x.getAttribute('lastClr') || '000000') : '000000'; }
-  Object.assign(UP, { colours: [], weight: [], urls: [], left: {} });
+  Object.assign(UP, { colours: [], weight: [], urls: [], left: {}, made: [], keys: [], keep: !!whole });
   const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml', webp: 'image/webp' }, pics = {};
   const picture = async (part) => { if (part in pics) return pics[part]; const ext = part.split('.').pop().toLowerCase(), b = MIME[ext] ? await zip.get(part) : null; let u = ''; if (b) { let bin = ''; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); u = 'data:' + MIME[ext] + ';base64,' + btoa(bin); } pics[part] = u; return u; };
   const out = []; let gid = 0;
   const leave = (what) => { UP.left[what] = (UP.left[what] || 0) + 1; };
   for (const part of order) {
     const doc = await zip.xml(part); if (!doc) continue;
-    const rels = await relsOf(zip, part), defs = [], above = await aboveOf(zip, rels);
+    let rels = await relsOf(zip, part), above = await aboveOf(zip, rels); const defs = [], S1 = whole && whole.slides.find((s) => s.part === part); if (S1) theme = S1.env.theme;
     // the ground: the slide's own, else its layout's, else its master's
     let bgEl = deep(doc.documentElement, 'cSld', 'bg'), bgRels = rels, lay = Object.values(rels).find((r) => r.type === 'slideLayout');
     if (!bgEl && lay) { const ld = await zip.xml(lay.target), lr = await relsOf(zip, lay.target); bgEl = ld && deep(ld.documentElement, 'cSld', 'bg'); bgRels = lr;
@@ -129,7 +134,7 @@ async function readPptx(file, most) {
       const body = kid(sp, 'txBody'); if (!body || !body.textContent.trim()) return '';
       const bp = kid(body, 'bodyPr'), ph = deep(sp, 'nvSpPr', 'nvPr', 'ph'), type = ph ? ph.getAttribute('type') || 'body' : '', base = /title/i.test(type) ? (type === 'subTitle' ? 2400 : 4000) : 1800;
       const ins = ['lIns', 'tIns', 'rIns', 'bIns'].map((k, i) => num(bp, k, i % 2 ? 45720 : 91440) / EMU), scale = num(kid(bp, 'normAutofit'), 'fontScale', 100000) / 100000;
-      const fref = style && kid(style, 'fontRef'), dflt = (fref && colourOf(fref, theme)) || { hex: dark ? '#ffffff' : '#' + (theme.dk1 || '000000').toLowerCase(), a: 1 };
+      const fref = style && kid(style, 'fontRef'), inh = S1 && whole.ink(sp, above, S1.env), dflt = (inh && colourOf(inh, theme)) || (S1 && theme[theme._slot('tx1')] && { hex: '#' + theme[theme._slot('tx1')].toLowerCase(), a: 1, mods: [], from: 'S' + theme._id + '|' + theme._slot('tx1') }) || (fref && colourOf(fref, theme)) || { hex: dark ? '#ffffff' : '#' + (theme.dk1 || '000000').toLowerCase(), a: 1 };
       const html = kids(body, 'p').map((p) => { const pp = kid(p, 'pPr'), al = { ctr: 'center', r: 'right', just: 'justify' }[pp && pp.getAttribute('algn')] || 'left'; let inner = '', endSz = num(kid(p, 'endParaRPr'), 'sz', base);
         for (const r of p.children) { if (r.localName === 'br') { inner += '<br>'; continue; } if (r.localName !== 'r' && r.localName !== 'fld') continue;
           const rp = kid(r, 'rPr'), c = (rp && kid(rp, 'solidFill') && colourOf(kid(rp, 'solidFill'), theme)) || dflt, szp = num(rp, 'sz', base) / 100 * 1.3333 * scale, face = rp && kid(rp, 'latin') ? kid(rp, 'latin').getAttribute('typeface') : '';
@@ -161,10 +166,11 @@ async function readPptx(file, most) {
         else if (nm === 'grpSp') { const b = box(kid(el, 'grpSpPr')); if (!b) { s += await walk(el, gf); continue; } const co = kid(b.el, 'chOff'), ce = kid(b.el, 'chExt'), cw = num(ce, 'cx') / EMU || b.w, chh = num(ce, 'cy') / EMU || b.h, gp = kid(el, 'grpSpPr'), gb = deep(gp, 'blipFill', 'blip'), gr = gb && rels[embedOf(gb)], gu = gr && await picture(gr.target), gst = gu ? '' : paint(gp, cw, chh, cw * chh);
           const mine = gu ? { url: gu, x: num(co, 'x') / EMU, y: num(co, 'y') / EMU, w: cw, h: chh } : gst && gst !== 'fill:none' ? { style: gst } : gf;
           s += '<g transform="' + place(b) + ' scale(' + (b.w / cw).toFixed(5) + ' ' + (b.h / chh).toFixed(5) + ') translate(' + (-num(co, 'x') / EMU).toFixed(2) + ' ' + (-num(co, 'y') / EMU).toFixed(2) + ')">' + await walk(el, mine) + '</g>'; }
-        else if (nm === 'graphicFrame') leave('charts, tables and ready-made diagrams');
+        else if (nm === 'graphicFrame') { leave('charts, tables and ready-made diagrams'); const b = S1 && box(el); if (b) { const what = el.getElementsByTagNameNS('*', 'tbl').length ? 'Table' : el.getElementsByTagNameNS('*', 'chart').length ? 'Chart' : 'Diagram'; s += '<g transform="' + place(b) + '"><rect width="' + b.w.toFixed(1) + '" height="' + b.h.toFixed(1) + '" rx="6" style="fill:#888;fill-opacity:0.12;stroke:#888;stroke-dasharray:6 6"/><text x="' + (b.w / 2).toFixed(1) + '" y="' + (b.h / 2 + 7).toFixed(1) + '" text-anchor="middle" style="fill:#888;font-size:20px">' + what + ': in your file, not drawn here</text></g>'; } }
         else if (nm === 'AlternateContent') { const ch = kid(el, 'Fallback') || kid(el, 'Choice'); if (ch) s += await walk(ch, gf); } }
       return s; };
-    const tree = deep(doc.documentElement, 'cSld', 'spTree'), content = tree ? await walk(tree) : '';
+    let behind = ''; if (S1) { const r0 = rels, a0 = above; above = []; for (const [d0, p0] of S1.under) { rels = await relsOf(zip, p0); const t0 = deep(d0.documentElement, 'cSld', 'spTree'); behind += await walk({ children: [...t0.children].filter((x) => !x.getElementsByTagNameNS('*', 'ph').length) }); } rels = r0; above = a0; }
+    const tree = deep(doc.documentElement, 'cSld', 'spTree'), content = behind + (tree ? await walk(tree) : '');
     if (deep(doc.documentElement, 'timing')) leave('slides with animation, shown still');
     out.push('<defs>' + defs.join('') + '</defs>' + bg + content);
   }
@@ -173,6 +179,7 @@ async function readPptx(file, most) {
 
 // the file's colours, set anew from the sliders: greys stay, every colour takes its place between your two colours
 function wearUpload(P) {
+  if (UP.keep) return;   // a file that is kept answers to its own rule (kept.js)
   const root = $('slides'); if (!UP.colours.length) return;
   const src = UP.colours.map(lch), chrom = src.map((o, i) => (o.C >= 0.045 ? i : -1)).filter((i) => i >= 0);
   if (!state.upOwn || !chrom.length) { UP.colours.forEach((c, i) => root.style.setProperty('--u' + i, c)); return; }
@@ -184,16 +191,22 @@ function wearUpload(P) {
     root.style.setProperty('--u' + i, state.many ? hex(o.L + (A.L - Lm) * 0.4, o.C * Math.max(A.C, 0.1) / cmax, A.H + d) : hex(o.L + (T.L - Lm) * 0.5, o.C * Math.max(T.C, 0.08) / cmax, A.H + dh * t)); });
 }
 
+// the drawn slides become pages of the deck, in the place of those of the file before
+function placeSlides(r) {
+  document.querySelectorAll('figure[data-up]').forEach((f) => f.remove()); Object.keys(PAGE).filter((k) => /^u\d+$/.test(k)).forEach((k) => { delete PAGE[k]; delete holders[k]; });
+  r.slides.forEach((svg, i) => { const k = 'u' + (i + 1); PAGE[k] = 'Your slide ' + (i + 1); const f = makeHolder(k, PAGE[k], true); f.firstChild.setAttribute('viewBox', '0 0 ' + r.W + ' ' + r.H); f.firstChild.setAttribute('font-family', 'Inter, system-ui, sans-serif'); f.firstChild.innerHTML = svg; });
+  UP.n = r.slides.length;
+}
 async function takeUpload(file) {
   const tx = $('uptx'); if (!file) return;
   if (!/\.(pptx|potx)$/i.test(file.name)) { tx.textContent = 'That is not a PowerPoint file. Choose a .pptx file.'; return; }
   if (!window.DecompressionStream) { tx.textContent = 'This browser cannot open the file. A newer browser can.'; return; }
-  tx.textContent = 'Reading ' + safe(file.name) + '…';
+  tx.textContent = 'Reading ' + safe(file.name) + '…'; UP.file = file;
+  if (state.upKeep) { await takeKept(file); return; }
   try {
     const r = await readPptx(file);
-    document.querySelectorAll('figure[data-up]').forEach((f) => f.remove()); Object.keys(PAGE).filter((k) => /^u\d+$/.test(k)).forEach((k) => { delete PAGE[k]; delete holders[k]; });
-    r.slides.forEach((svg, i) => { const k = 'u' + (i + 1); PAGE[k] = 'Your slide ' + (i + 1); const f = makeHolder(k, PAGE[k], true); f.firstChild.setAttribute('viewBox', '0 0 ' + r.W + ' ' + r.H); f.firstChild.setAttribute('font-family', 'Inter, system-ui, sans-serif'); f.firstChild.innerHTML = svg; });
-    UP.n = r.slides.length; const left = Object.keys(UP.left);
+    placeSlides(r);
+    const left = Object.keys(UP.left);
     $('updroptx').textContent = safe(file.name);
     tx.textContent = UP.n + (UP.n === 1 ? ' slide' : ' slides') + ' read, with ' + UP.colours.length + ' colours. ' + (left.length ? 'Not carried over: ' + left.join('; ') + '.' : 'Everything in it was carried over.') + ' The fonts are replaced where this device does not have them.';
     setPages(r.slides.map((_, i) => 'u' + (i + 1)).concat(deckOf().filter((k) => !/^u\d+$/.test(k))).join(','), { upOwn: 0 });

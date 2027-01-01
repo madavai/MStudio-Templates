@@ -69,6 +69,7 @@ function dress(P, k, i, chosen, secs, secIts, W, H) {
   return o;
 }
 function health(P, S, chosen, objs, all) {
+  if (keptOn()) return [['ok', 'This is your own file. Only its colours are looked after here.']];
   const l = [], g = guard(P, S.its), named = state.steps.split(',').filter((x) => x.trim()).length >= 2;
   if (!chosen.length) l.push(['warn', 'No page is chosen yet. Pick a ready deck or add a page.']);
   else { if (chosen.indexOf('cover') < 0) l.push(['warn', 'Your deck has no starting page.', 'cover', 'Add it']);
@@ -101,6 +102,7 @@ function sheet() {
   return { P, S, mine1, chosen, page, W, H, k0 };
 }
 function paint() {
+  if (keptOn()) keptWork();
   const Q = sheet(), { P, S, mine1, chosen, W, H } = Q; allPages = chosen; chosen.forEach((k) => { if (!holders[k]) makeHolder(k, PAGE[k]); });
   document.documentElement.dataset.theme = state.face;
   $('defs').innerHTML = defsOf(P, state);
@@ -131,7 +133,7 @@ function paint() {
   $('vbar').style.background = 'linear-gradient(90deg,' + P.calm + ',' + state.c1 + ')';
   $('combos').innerHTML = P.combos.map(([nm, c]) => '<button type="button" class="at-swatch at-press' + (c === state.c2 ? ' on' : '') + '" data-c="' + c + '" title="' + nm + '" aria-label="' + nm + '"><i style="background:linear-gradient(135deg,' + state.c1 + ',' + c + ')"></i></button>').join('');
   $('twin').textContent = state.light < 50 ? 'Show the light twin' : 'Show the dark twin';
-  const g = guard(P, S.its); $('guard').innerHTML = '<span class="at-chip ' + g.tone + '">' + (g.tone === 'ok' ? 'Good' : 'Look') + '</span><span class="grow">' + g.words + '</span>' + (g.mend ? '<button type="button" class="at-press at-btn" data-mend="colours">Mend it</button>' : '');
+  const g = keptOn() ? keptGuard() : guard(P, S.its); $('guard').innerHTML = '<span class="at-chip ' + g.tone + '">' + (g.tone === 'ok' ? 'Good' : 'Look') + '</span><span class="grow">' + g.words + '</span>' + (g.mend ? '<button type="button" class="at-press at-btn" data-mend="colours">Mend it</button>' : '');
   SEGS.forEach((k) => seg(k, E(k)));
   const isD = (d) => DKEYS.every((k) => E(k) === d[k]), now = ALLD().find(isD);
   const thumb = (d, i) => { const s2 = Object.assign({}, state, d); return '<button type="button" class="at-box at-press dpick' + (isD(d) ? ' on' : '') + '" data-d="' + i + '" aria-pressed="' + isD(d) + '"><svg viewBox="0 0 960 540" font-family="' + FONTS[d.font] + '" aria-hidden="true">' + slides(rule(s2), s2).pages.process[1] + '</svg><span>' + safe(d.name) + '</span></button>'; };
@@ -145,7 +147,7 @@ function paint() {
   $('mine').innerHTML = chipList(mine, false);
   $('scopetx').textContent = state.scope === 'all' ? 'What you change here changes every page.' : paged() ? 'What you change now changes only "' + PAGE[state.sel] + '": its design, frame, headings and format. The colours stay the family\u2019s.' : 'Press the pencil under a page to choose it.';
   $('clearover').hidden = !state.over[state.sel]; seg('len', state.len); TOGS.forEach((k) => press($(k), state[k]));
-  press($('upOwn'), state.upOwn); $('upbox').hidden = !UP.n;
+  press($('upOwn'), state.upOwn); $('upbox').hidden = !UP.n || UP.keep;
   const on = state.blocks.split(','); $('blocks').querySelectorAll('button').forEach((b) => press(b, on.indexOf(b.dataset.v) >= 0));
   $('colfs').disabled = !!state.brandLock; $('locked').hidden = !state.brandLock;
   $('strip').innerHTML = [P.gr0, P.gr1, P.g0, P.g1, P.g2].concat(S.its.map((i) => i.a)).map((c) => '<span style="background:' + c + '" title="' + c.toUpperCase() + '"></span>').join('');
@@ -170,11 +172,11 @@ function paint() {
   says['y-zoom'] = state.zoomP || state.zoomM ? 'On' : 'Off'; says['y-count'] = n + (n === 2 || n <= 6 ? ' in one row' : ' in rows');
   Object.keys(says).forEach((id) => { $(id).textContent = says[id]; });
   thinking(S); company(P); inFront(S); bothWays(Q);
-  wearUpload(P);
+  wearUpload(P); keptPaint();
 }
-function set(part0) { const part = Object.assign({}, part0);
+function set(part0) { const part = Object.assign({}, part0); keptTouch(part);
   if (paged() && !('scope' in part) && !('sel' in part)) { const o = Object.assign({}, state.over[state.sel]); let hit = false; Object.keys(part).forEach((k) => { if (OVERK.indexOf(k) >= 0) { o[k] = part[k]; delete part[k]; hit = true; } }); if (hit) state.over = Object.assign({}, state.over, { [state.sel]: o }); }
-  Object.assign(state, part); paint(); }
+  Object.assign(state, part); keptRule(); paint(); }
 function setPages(p, more) { baseDeck = p; set(Object.assign({ pages: p, len: 'full' }, more || {})); }
 function play() { const el = $('slides'); if (state.motion === 'none') return; el.classList.remove('play'); paint(); void el.offsetWidth; el.classList.add('play'); clearTimeout(play.t); play.t = setTimeout(() => el.classList.remove('play'), 2600); }
 
@@ -194,7 +196,7 @@ function byLen(base, len) { const l = base.split(',').filter((k) => PAGE[k]), ma
 $('len').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (state.len === 'full' || !baseDeck) baseDeck = state.pages; set({ len: b.dataset.v, pages: byLen(baseDeck, b.dataset.v) }); });
 function addPage(k) { const l = deckOf(), at = l.indexOf(k); if (at >= 0) l.splice(at, 1); else if (k === 'cover') l.unshift(k); else if (k === 'menu') l.splice(l[0] === 'cover' ? 1 : 0, 0, k); else { const end = l.findIndex((x) => ['next', 'closing', 'questions'].indexOf(x) >= 0); if (end < 0 || ['closing', 'questions'].indexOf(k) >= 0) l.push(k); else l.splice(end, 0, k); } setPages(l.join(',')); }
 const MEND = { cover: () => addPage('cover'), closing: () => addPage('closing'), standard: () => { baseDeck = state.pages; set({ len: 'standard', pages: byLen(state.pages, 'standard') }); }, few: () => set({ few: 1 }),
-  colours: () => set({ light: lch(state.c1).L + lch(state.c2).L > 1.2 ? 12 : 94 }), safe: () => set({ safe: 1 }), five: () => set({ count: 5 }), heads: () => set({ heads: 1 }) };
+  colours: () => keptOn() ? keptMend() : set({ light: lch(state.c1).L + lch(state.c2).L > 1.2 ? 12 : 94 }), safe: () => set({ safe: 1 }), five: () => set({ count: 5 }), heads: () => set({ heads: 1 }) };
 function pageClick(e) {
   const lay = e.target.closest('[data-lay]'), rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]'), mv = e.target.closest('[data-mv]'), go = e.target.closest('[data-go]'), mend = e.target.closest('[data-mend]'), op = e.target.closest('[data-open]');
   const bu = e.target.closest('[data-build]'), bn = e.target.closest('[data-bnext]'), bb = e.target.closest('[data-bback]');
@@ -424,7 +426,7 @@ const WEBCSS = 'section.bu{cursor:pointer}.it{transition:opacity .3s}.it.off{opa
 const WEBJS = ';(function(){var all=[].slice.call(document.querySelectorAll("section"));function items(s){return [].slice.call(s.querySelectorAll(".d .it")).map(function(g,i){return [g,s.querySelectorAll(".l .it")[i]]})}function show(s,n){var q=items(s);n=Math.max(1,Math.min(q.length+1,n));s.setAttribute("data-at",n);q.forEach(function(p,i){p.forEach(function(g){if(g){g.classList.toggle("off",i>=n);g.classList.toggle("dim",n<=q.length&&i<n-1);g.classList.toggle("on",n<=q.length&&i===n-1)}})});s.querySelector(".nx").textContent=n>q.length?"All "+q.length:n+" / "+q.length+" \u203a"}function at(s){return +s.getAttribute("data-at")}'
   + 'all.forEach(function(s){if(s.className!=="bu")return;var b=document.createElement("button");b.type="button";b.className="nx";b.setAttribute("aria-label","Next item");s.appendChild(b);show(s,1);s.addEventListener("click",function(e){if(e.target.closest("a"))return;show(s,at(s)>items(s).length?1:at(s)+1)})});'
   + 'addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var best=0,cur=0;all.forEach(function(s,i){var r=s.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>best+1){best=v;cur=i}});var s=all[cur];e.preventDefault();if(s.className==="bu"&&(d>0?at(s)<=items(s).length:at(s)>1)){show(s,at(s)+d);return}var t=all[cur+d];if(t)t.scrollIntoView({block:"center"})})})()';
-$('dlHtml').addEventListener('click', () => { const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
+$('dlHtml').addEventListener('click', () => { if (keptOn()) { $('dlsay').textContent = 'A file that is kept whole has no web story. Press PowerPoint to get it back.'; return; } const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
   rest(); const grab = () => ({ defs: $('defs').innerHTML, pages: ks.map((k) => webPage(k, ks)), bg: rule(state).gr1 }), menuAt = ks.indexOf('menu'), homes = menuAt < 0 ? [] : menuTiles(state.pages).map((x) => x.k), ups = ks.filter((k) => isBuilt(k));
   const here = grab(), was = state.light; state.light = flip(was); paint(); const twin = grab(); state.light = was; paint();
   const pre = (t) => t.replace(/\bid="/g, 'id="L-').replace(/url\(#/g, 'url(#L-').replace(/href="#/g, 'href="#L-').replace(/href="#L-page-/g, 'href="#page-'), dark = was < 50 ? here : twin, light = was < 50 ? twin : here;
@@ -450,7 +452,7 @@ function pagePng(k, w, h) { return new Promise((res, rej) => { const svg = pageS
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NSA = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
 const rels = (l) => X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + l.map(([id, t, target]) => '<Relationship Id="' + id + '" Type="' + REL + t + '" Target="' + target + '"/>').join('') + '</Relationships>';
 const TREE0 = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
-$('dlPptx').addEventListener('click', async () => { const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
+$('dlPptx').addEventListener('click', async () => { if (keptOn()) { await saveKept(); return; } const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
   rest(); $('dlsay').textContent = 'Drawing ' + ks.length + ' pages\u2026';
   try { const W = FMT[state.fmt][0], H = FMT[state.fmt][1], cx = 12192000, cy = Math.round(cx * H / W), pw = 1920, phh = Math.round(pw * H / W), pics = [], made = [];
     for (const k of ks) { const g = carry(holders[k].firstChild, W / (cx / 914400), 400); if (asPicture(g.left)) { pics.push(await pagePng(k, pw, phh)); made.push(null); } else { pics.push(null); made.push(g); } }

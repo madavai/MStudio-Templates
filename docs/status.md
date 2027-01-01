@@ -36,7 +36,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 No worker of the plan. The coordinator puts "the file stays the truth" into the mock (decision 43), on the branch `claude/too-complicated`, draft pull request 8.
 An uploaded PowerPoint file is kept as it is, its colours are sorted into roles, the sliders recolour them, and the PowerPoint tile gives the same file back with only its colours changed.
-A helper inside the session builds it; the coordinator checks it, has it reviewed and merges.
+It is in the mock and its artifact since 1 January 2027, checked by `play13.cjs` on six files and by the coordinator's own comparison of three: only colour values differ, the animation is identical, and "Back to my file's colours" gives the original back. Not reviewed or merged yet.
 
 Next, on the same branch (decision 44): the twenty-nine capabilities that can work on an uploaded slide are made to work for it, in two parts.
 
@@ -72,6 +72,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- A kept file: pictures, embedded sheets, colours written by name, grey shadows and a tint's own strength are not moved. Turning a light deck dark can leave a table in a ready style, or a locked dark heading, hard to read; the page counts them. A file that names no ground colour stays white.
+- A kept file's slides are shown by the mock's own drawing, 60 at most, charts and tables as named boxes. Not tried: PowerPoint itself, a deck of the owner's.
 - The way back from Madav Studio reads the PowerPoint file the Studio saves: not tables, charts or animation; in another layout some changes find no place. No way back by a template file was found.
 - In Madav Studio a place to type (`ph: 1`) keeps its bracket words until they are emptied by hand. The figures from a dashboard are made up in the mock.
 - Madav Studio drops the menu page's jumps and the words for pictures from the PowerPoint file; it keeps the build-up. The mock says so.
@@ -90,6 +92,7 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
+- To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
 - Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.

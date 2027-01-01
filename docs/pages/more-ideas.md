@@ -179,7 +179,7 @@ All five can be tried in the mock, under the tab Studio. Real there: a deck chan
 
 ## A seventh round: an uploaded presentation, kept whole
 
-Notes of the brainstorm on decision 42, 1 January 2027. Nothing of it is built or in the mock.
+Notes of the brainstorm on decision 42, 1 January 2027. All seven are in the mock since that day (decision 43): Pages, "Your own presentation".
 
 | Idea | What a person does | What he sees |
 |---|---|---|

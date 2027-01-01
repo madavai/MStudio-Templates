@@ -5,6 +5,7 @@ These are the parts of the playable mock the owner tries during the brainstorm. 
 - `core.js`: the colour rule and the drawing of every page.
 - `ui.js`: the controls, the checks, the downloads.
 - `pptx.js`: reading an uploaded PowerPoint file.
+- `kept.js`: "the file stays the truth" (decisions 42 and 43): an uploaded PowerPoint file kept whole, its colours sorted into roles, moved by the sliders, and the same file given back with only colour values changed.
 - `studio.js`: a page as objects, each thing one of Madav Studio's editable kinds; from them the shapes and texts of the PowerPoint download (decision 37), and a template file of the Studio, which no button downloads (decision 36) and the check `checks/studio-file.cjs` asks for.
 - `colour.txt`, `cwhtml.txt`, `cwjs.txt`, `css.txt`: the colour arithmetic, and the Colours window rebuilt to match Madav Studio's.
 - `icons.json`: the Madav House theme's icons, as its own objects draw them.
@@ -22,7 +23,8 @@ The built file is kept as the owner's artifact, named in `docs/status.md`, not i
 `play10.cjs` presses "One meaning, one colour": meanings, icon styles, divisions, a guest logo and approved pages: `node checks/play10.cjs <the built file> <a folder for the pictures>`.
 `play11.cjs` presses "In front of people": a menu page, item by item, a code to scan, a handout and words for every picture: `node checks/play11.cjs <the built file> <a folder for the pictures> [a python with cv2, which reads the codes]`.
 `play12.cjs` presses "With Madav Studio, both ways", with an old presentation and, where given, the Studio's page for the way back: `node checks/play12.cjs <the built file> <a folder for the pictures> <an old .pptx> [the Studio's .test/index.html] [more .pptx]`.
-They need a small picture named `logo.png` in the folder for the pictures. `play6.js` also takes a third folder with the owner's example presentations, named `t01.pptx` to `t15.pptx`, which are not in this repository.
+`play13.cjs` presses "Keep my file whole" and proves it: each file is saved recoloured and back again, and every part is compared byte for byte with colour values masked: `node checks/play13.cjs <the built file> <a folder for the pictures> <a .pptx> [more .pptx]`.
+They need a small picture named `logo.png` in the folder for the pictures. `play6.js` was written before a file was kept whole: it waits for the words of "Rebuild as engine pages", now the second choice, and has not been run since. It also takes a third folder with the owner's example presentations, named `t01.pptx` to `t15.pptx`, which are not in this repository.
 `studio-file.cjs` and `studio-open.cjs` prove that the pages can be edited in Madav Studio: each says at its head how it is run.
 How the mock is changed and shown to the owner: `docs/reference/brainstorm-and-mock.md`.
 

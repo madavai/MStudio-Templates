@@ -1,6 +1,6 @@
 const state = { c1: '#c56be0', c2: '#19b5c9', light: 22, vivid: 88, many: 0, look: 'soft', depth: 60, count: 5, shape: 'ribbon', pat: 'none', patS: 60, flow: 30,
   lp: 0, lt: 0, lf: 0, tv: 0, motion: 'rise', brandLock: 0, kCol: 0, kLook: 0, kShape: 0, kLay: 0, showLogo: 1, blocks: 'title,ribbons,ring', title: '', points: '', words: '', nums: '', table: '', as: 1, tab: 'pages',
-  pages: 'cover,agenda,process,timeline,figures,compare,profile,closing', steps: '', stat: '', open: 0, few: 0, pageNo: 1, footer: 0, upOwn: 0, secCol: 0, where: 0, len: 'full', fmt: 'wide', cb: 0, safe: 0,
+  pages: 'cover,agenda,process,timeline,figures,compare,profile,closing', steps: '', stat: '', open: 0, few: 0, pageNo: 1, footer: 0, upOwn: 0, upKeep: 1, secCol: 0, where: 0, len: 'full', fmt: 'wide', cb: 0, safe: 0,
   logoAt: 'none', font: 'modern', margin: 0, face: 'dark',
   shade: 50, corner: 50, pad: 0, line: 50, type: 50, weight: 0, frame: 'panes', headS: 'left', pv: 0, sel: '', scope: 'all', over: {}, heads: 0, lang: 'en', pic: 'dots', sc: 0, sched: 'none',
   zoomP: 0, zoomM: 0, vs: '', vsl: '', lv: 0, big: '', tso: 0, call: {},

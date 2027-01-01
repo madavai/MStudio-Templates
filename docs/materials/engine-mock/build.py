@@ -34,7 +34,9 @@ def colour(n, word): return ('<div class="line"><button type="button" class="at-
 
 STEPSETS=[('Product','Discover,Design,Build,Launch,Grow'),('Quality','Plan,Do,Check,Act'),('Sales','Lead,Qualify,Propose,Close'),('Supply chain','Source,Make,Store,Ship,Deliver'),('Finance','Plan,Budget,Spend,Report'),('Growth','Seed,Launch,Scale,Lead'),('Hiring','Apply,Interview,Offer,Welcome')]
 p_pages = ''.join([
- card('Paperclip','Your own presentation', drop('updrop','upfile','updroptx','Choose a PowerPoint file, or drop one here','.pptx,.potx') + note('Its slides join your deck. The file stays on your device.','uptx') + '<div id="upbox" hidden>'+toggle('upOwn','My slides wear these colours')+'</div>'),
+ card('Paperclip','Your own presentation', drop('updrop','upfile','updroptx','Choose a PowerPoint file, or drop one here','.pptx,.potx') + seg('upKeep',[('1','Keep my file whole'),('0','Rebuild as engine pages')],'What happens to your file') + note('It stays on your device. Your colours then move its colours, nothing else.','uptx') + '<div id="upbox" hidden>'+toggle('upOwn','My slides wear these colours')+'</div>' + btn('keptgo','Show my file')
+   + '<div id="keptbox" class="pane" hidden><div class="kpair"><div><div id="kbefore"></div><span class="at-quiet">Before</span></div><div><div id="kafter"></div><span class="at-quiet">After</span></div></div><div class="line">' + btn('kcol','Move its colours','primary') + btn('kback','Back to my file\u2019s colours') + '</div><div id="kroles" class="pane"></div><div id="kmove" class="pane" hidden></div>' + btn('kmore','Show the rest') + note('The number: how often it is used. Press one to move or lock it.') + note('Drawn here by the engine: without shadows, 3D, charts, tables, animation. The PowerPoint tile gives your file with all of it. Photos and picture logos keep their colours.') + '</div>'),
+ '<div id="keptlist" hidden>' + card('FileDiff','What changed', '<div id="klines" class="at-list small"></div>', 'y-kdiff') + '</div>',
  card('Images','Ready decks', field('For a subject', pchips('deckseg',[('start','Start and end'),('sales','Sales'),('metrics','Metrics'),('finance','Finance'),('supply','Supply chain'),('growth','Growth'),('all','Everything')],'Ready decks'))
    + field('For an occasion', pchips('kits',[('review','Quarterly review'),('launch','Product launch'),('conference','Conference'),('training','Training')],'Kits for an occasion'))
    + field('For whom', seg('whom',[('board','Board'),('customers','Customers'),('team','Team')],'For whom')) + field('How long', seg('len',[('short','Short'),('standard','Standard'),('full','Full')],'How long'))),
@@ -147,6 +149,7 @@ body = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 <section class="at-section"><div class="slides" id="slides"><p class="at-quiet" id="empty" hidden>No page is chosen. Open Pages and pick a ready deck, or add a page.</p></div></section>
 </div></main>
 <aside class="props" id="props" aria-label="Settings">
+<div class="at-box at-card" id="keptbar" hidden><p class="at-quiet">Your own file is shown. Only colours change it.</p>%s</div>
 %s
 <div class="at-box at-card"><div class="at-card-head">%s<h3>Worked out from your colours</h3></div><div class="strip" id="strip"></div></div>
 </aside>
@@ -156,6 +159,7 @@ body = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 ''' % (WORD, btn('surprise','Surprise me','','RotateCw'), ''.join('<button type="button" class="at-press at-chip" id="%s">%s</button>' % x for x in [('kCol','Colours'),('kLook','Look'),('kShape','Shape'),('kLay','Layout')]),
        ''.join('<button type="button" role="listitem" class="at-li" id="t-%s">%s<span class="at-li-t">%s</span></button>' % (k, ic(i), n) for k,i,n in NAV), ic('Sun'),
        tile('dlHtml','HTML','Download as HTML','Globe'), tile('dlPptx','PowerPoint','Download as a presentation','Images'),
+       btn('keptoff','Show the engine\u2019s pages'),
        ''.join('<div class="pane" id="p-%s"%s>%s</div>' % (k, '' if k=='pages' else ' hidden', v) for k,v in [('start',p_start),('coach',p_coach),('design',p_design),('pages',p_pages),('proc',p_proc),('col',p_col),('look',p_look),('brand',p_brand),('make',p_make),('studio',p_studio)]),
        ic('SlidersHorizontal'), btn('wall-no','Close'))
 
@@ -190,6 +194,7 @@ input[type=range].plain{width:100%;margin:0;accent-color:var(--accent);cursor:po
 figure.slide{position:relative}.over{position:absolute;left:var(--space-3);right:var(--space-3);top:var(--space-3);pointer-events:none}.spot{position:absolute;box-sizing:border-box;border:1px dashed currentColor;border-radius:2px;pointer-events:auto;cursor:help}.spot.on,.spot:hover{border:1px solid var(--accent);background:var(--accent-tint)}.tip{position:absolute;box-sizing:border-box;height:14px;padding:0 5px;border-radius:4px;background:var(--panel);color:var(--text);font:500 9.5px/14px var(--font-code);letter-spacing:-.02em;white-space:nowrap}.tip.live{background:var(--accent);color:#fff;width:28px;height:12px;padding:0;text-align:center;border-radius:6px;font:500 8.5px/12px var(--font)}
 #vers{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}#vers:empty,#backtx:empty,#dresstx:empty,#vertx:empty{display:none}.ver{min-width:0}.ver .dpick{width:100%}.ver .dpick>span{overflow:hidden;text-overflow:ellipsis}.ver .line{justify-content:flex-end;gap:0}
 .pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3);align-items:start}.pairs>div{min-width:0}.pairs svg{box-shadow:0 0 0 1px var(--line-strong)}.pairs .both{grid-column:1 / 3;display:flex;gap:var(--space-2);align-items:center}.pairs .diff svg{outline:2px solid var(--accent);outline-offset:1px}.pairs .none{display:grid;place-items:center;aspect-ratio:16 / 9;margin:0;border:1px dashed var(--line-strong);border-radius:var(--radius)}#info .win:has(.pairs){width:1080px}
+.kpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);font-size:var(--size-small)}.kpair>div{min-width:0}.kpair svg{display:block;width:100%;height:auto;border-radius:var(--radius-small);box-shadow:0 0 0 1px var(--line-strong)}#keptbox .line{flex-wrap:wrap}#keptbox .line .at-btn{flex:1 1 auto}#upKeep{grid-auto-flow:row;width:100%}#upKeep .at-seg-b{width:100%}.kbeh{margin:0;padding:var(--space-1) var(--space-3)}#kroles{gap:var(--space-1)}.krow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:var(--space-2);align-items:start}.krow>.at-field-l{padding-top:var(--space-1)}.kset{display:flex;flex-wrap:wrap;gap:var(--space-1)}.kone{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:30px;border-radius:var(--radius-small)}.kone:focus-visible{outline:2px solid var(--accent)}#klines{max-height:340px;overflow-y:auto}#klines .at-li{height:auto;padding-block:var(--space-1);text-align:left}.ksays{display:block;white-space:normal;min-width:0;font-size:var(--size-small)}.ksays .at-quiet{display:block}.ksays b{font-weight:var(--weight-semibold)}details.idle>.at-card-b{opacity:var(--faded)}body.kept #slides .at-card-tail,body.kept #deck .at-li-aside{display:none}
 .icon-btn.down svg{transform:rotate(180deg)}
 .codev{font-family:var(--font-code);font-size:var(--size-small);color:var(--text-2)}
 fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}fieldset:disabled{opacity:var(--faded)}
@@ -217,7 +222,7 @@ IC={k: icons[k] for k in ['X','RotateCw','ArrowUp','ArrowLeft','Pencil','Maximiz
 js='const $ = (id) => document.getElementById(id);\nconst clamp = (v, a, b) => Math.max(a, Math.min(b, v));\nconst IC = %s;\nconst FONTFACE = %s;\n' % (json.dumps(IC), json.dumps({'modern':F_TEXT,'classic':F_DISP,'madav':F_SERIF}))
 ui=open('ui.js').read(); assert ui.count('FONTCSS')>=2; ui=ui.replace('FONTCSS','FONTFACE[state.font]')
 cwjs=open('cwjs.txt').read(); q="if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return;"; assert cwjs.count(q)==1; cwjs=cwjs.replace(q,'return;')
-js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+open('both.js').read()+cwjs+'''
+js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+open('both.js').read()+open('kept.js').read()+cwjs+'''
 // ---- start, and keep what was chosen when the page is renewed
 function start(kept0) {
   if (kept0) Object.keys(state).forEach((k) => { if (typeof kept0[k] === typeof state[k] && (!/^c\\d$/.test(k) || /^#[0-9a-f]{6}$/i.test(kept0[k]))) state[k] = kept0[k]; });
