@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The blueprint is being made, and decisions 1 to 8 are written down. A moving mock of the engine is ready for the owner to try: one family of four slides, recoloured by two colours and a mood.
+The blueprint is being made, and decisions 1 to 12 are written down. A moving mock of the engine is ready for the owner to try: one family of four slides, recoloured by two colours and a mood.
 
 ## Which build
 
@@ -38,7 +38,8 @@ Nothing yet.
 ## Waiting for the owner
 
 - Try the mock of the engine, a plain HTML page whose sliders work at once, https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V, and say what is right and wrong: the taste of the slides, the sliders, and which way an item gets its colour (along the gradient, or many colours).
-- Still to ask for the blueprint: how a finished template reaches Madav Studio, what besides colour can be changed, photos, animation, and how much the first version holds.
+- The owner has asks and changes for the mock's design: to be heard and written down next.
+- Still to ask for the blueprint: how customers reach the engine (an open page, or a sign-in), which way an item gets its colour, photos, animation, the font on the slides, and the main parts.
 - The fifteen example presentations show the taste only (decision 8) and are kept out of the repository.
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 

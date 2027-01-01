@@ -11,3 +11,7 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 6. 1 January 2027: the engine is made so that Madav Studio can take this capability in later ("I should be able to adopt this capability inside Mother Studio in the future."); until then decision 2 holds, and nothing there is changed.
 7. 1 January 2027: a moving mock of the engine is made now, before the remaining questions ("I would like to see a mock"); it shows one family of four slides, and a switch between the two ways an item gets its colour. For this mock it takes the place of decision 1.
 8. 1 January 2027: the owner's fifteen example slides show the taste only; every template is a new original, and none of them is rebuilt.
+9. 1 January 2027: a finished template reaches Madav Studio as a template file in the form the Studio already takes under "Bring your own template", with the chosen colours written in.
+10. 1 January 2027: in the engine a person changes the colours and the number of items (a process of three to six steps, and the like); words, icons and pictures are changed in Madav Studio.
+11. 1 January 2027: the first version is used by customers of Madav Studio, not only by the owner and his team.
+12. 1 January 2027: the first version holds one family of eight slides: cover, agenda, process, timeline, figures, comparison, profile and closing.

@@ -13,7 +13,7 @@
 An engine that prepares exceptional presentation templates for Madav Studio (MStudio) presentations: beautiful, colourful, futuristic infographic slides.
 The engine also has the colour sliders: two colours and a mood. The user picks a colour combination by sliding, and the whole template changes its colours and gradients at once.
 
-- **Who uses it**: not said yet.
+- **Who uses it**: customers of Madav Studio, who make presentations there.
 - **Why**: so that nobody has to go into a template and change each and every object to give it other colours.
 
 ## 2. Finished when
@@ -24,11 +24,16 @@ The engine also has the colour sliders: two colours and a mood. The user picks a
 
 ### It is finished when
 
-(not answered yet)
+- A person opens the engine and sees one family of eight slides: cover, agenda, process, timeline, figures, comparison, profile and closing.
+- He moves the sliders, two colours and a mood, and all eight slides change their colours and gradients together.
+- He changes the number of items on a slide, such as a process of three to six steps, and the slide still looks right.
+- He takes a slide out as a template file, brings it into Madav Studio under "Bring your own template", and it shows there as it did in the engine.
 
 ### Not in this version
 
-(not answered yet)
+- Changing words, icons and pictures in the engine: that is done in Madav Studio.
+- Reading in PowerPoint files: a later stage.
+- Any change inside Madav Studio itself.
 
 ## 3. How it works
 
