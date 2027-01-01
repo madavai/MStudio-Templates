@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The blueprint is being made. The idea is written down: an engine for presentation templates that recolour as a whole from colour sliders. Decisions 1 to 5 are written down. The owner has asked to see a mock of the engine and how it will be made: the plan is said first.
+The blueprint is being made. The idea is written down: an engine for presentation templates that recolour as a whole from colour sliders. Decisions 1 to 6 are written down. The owner has asked to see a mock of the engine and how it will be made: the plan is said first.
 
 ## Which build
 

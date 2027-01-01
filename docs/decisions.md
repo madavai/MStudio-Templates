@@ -8,3 +8,4 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 3. 1 January 2027: a template is a single slide that belongs to a family; a family shares one look and one set of sliders.
 4. 1 January 2027: templates are designed here as originals first; reading in PowerPoint files is a later stage.
 5. 1 January 2027: the sliders are two colours and a mood: the gradient's first colour, its second colour, and the mood (light to dark, calm to vivid). The engine works out every other colour from them.
+6. 1 January 2027: the engine is made so that Madav Studio can take this capability in later ("I should be able to adopt this capability inside Mother Studio in the future."); until then decision 2 holds, and nothing there is changed.
