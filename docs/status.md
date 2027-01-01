@@ -22,7 +22,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Merged
 
-Nothing yet.
+- The set-up of the project, the notes of the brainstorm and the handover: pull request 1, merged into `main` on 1 January 2027 on the owner's word (decision 32). Nothing of the product is in it.
 
 ## Running
 
@@ -37,7 +37,6 @@ Handed over by `session_01AxkzwaSso3Sp1GjRj23BsH`. What this page held before: `
 - Every idea stands on the page `docs/pages/more-ideas.md`, in five rounds. His own words stand in `docs/decisions.md`, 1 to 31.
 - The mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V . An older one on a design board is superseded and not deleted: https://claude.ai/artifact/9NgYqWDwArJ4LthRn7pJLb
 - What a new session does not have: the owner's fifteen example presentations (he uploaded them to the old session; ask him for them only when they are needed), and the checkouts of Madav Studio and of the House theme (add each, to read).
-- The set-up pull request is open as a draft: https://github.com/madavai/MStudio-Templates/pull/1
 
 ### Decided for the owner since the last handover
 
@@ -67,7 +66,6 @@ There was no handover before this one: these are the choices taken for him since
 - "Start creating", when the brainstorm has arrived: then the blueprint is drafted from the final version for you to approve (decision 23).
 - Still open from before: how many company colours a person can set, two or up to five; an open page or a sign-in for customers, and where the engine runs; the font on the slides.
 - Which of the ideas go into the plan, and which steps belong to the first version. All of it is notes until then.
-- The set-up pull request waits for your word: https://github.com/madavai/MStudio-Templates/pull/1
 - The repository is public. It is changed in the repository's Settings, by you alone.
 
 ## Questions waiting for their step
