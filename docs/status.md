@@ -80,7 +80,7 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
-- Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
+- Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
