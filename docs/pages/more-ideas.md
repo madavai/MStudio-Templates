@@ -58,3 +58,28 @@ Proposed later the same day, when the owner asked for ideas beyond colour. All o
 | How much writing | Presses "few words" or "more detail" | The same pages for presenting or for reading |
 | On every page | Switches page numbers and a company line on or off | All pages follow at once |
 
+## A third round: content, versions and reuse
+
+Proposed on 1 January 2027 while the owner was brainstorming. Notes only: none is in the mock or the plan.
+
+| Idea | What a person does | What he sees |
+|---|---|---|
+| One content, many views | Names his steps or his figures once | The same steps as a process, a timeline, a roadmap, a checklist and next steps; change one, all follow |
+| A shelf of business frameworks | Picks a framework: a two-by-two, strengths and weaknesses, a pyramid, a flywheel, a customer journey, lanes of who does what, a decision tree, an org chart, a roadmap by quarter | The framework drawn in his family, ready to fill |
+| Status on steps | Marks each step done, doing or to do | Ticks, a highlight and a progress line, the same on every page that shows the steps |
+| A colour for each section | Nothing | Each section of the deck takes its own colour from the gradient; divider, page marker and agenda follow |
+| Where we are | Switches it on | A small marker on every page shows which section of the agenda is on |
+| One deck, three lengths | Presses short, standard or full | The same deck in five, ten or twenty pages |
+| For whom | Presses board, customers or team | The fitting pages, with few words or more detail |
+| Every format | Presses wide, classic, square, upright or paper | The same page re-arranged for a screen, a post, a phone or a printout |
+| Style from any picture | Drops a photo, a poster or a product shot | Colours, mood and look taken from it, as from a logo |
+| A table becomes a picture | Pastes a small table | A gallery of ways to show it: bars, rings, rows of figures, a ranking |
+| Named figures | Gives a figure a name once, such as revenue | Every page that shows it uses the same number |
+| Find a page by need | Types what he wants to show, such as "compare two offers" | The kinds of page that fit, to press |
+| A health check for the deck | Nothing | Lines such as "too many words on page 4" or "two pages say the same", each with a press that mends it |
+| Seen by everyone | Switches on a check for colour-blind readers and small screens | What fails, and a press that mends it |
+| A company's house rules | The company sets logo place, margins and fonts once | Every page of every person keeps them |
+| Share a family | Publishes his family to his colleagues | They pick it like any ready deck |
+| Kits for an occasion | Picks quarterly review, product launch, conference or training | Pages, process, ground and motion chosen together |
+| Pages that answer a press | Chooses a page with tabs or hot spots | In Madav Studio a press on a step shows its detail |
+
