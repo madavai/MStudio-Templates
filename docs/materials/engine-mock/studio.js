@@ -50,7 +50,8 @@ function carry(svg, U) {
   function paint(value, alpha, w, h, line) {
     const f = {}, url = /url\(["']?#([^"')]+)/.exec(value || '');
     if (!url) { const c = rgb(value); if (!c || !(c.a * alpha > 0)) return null; f.c = c.c; f.a = c.a * alpha; return f; }
-    const g = document.getElementById(url[1]); if (!g || !/Gradient$/.test(g.tagName)) { note('a fill that is a ' + (g ? g.tagName : 'missing paint')); return null; }
+    const g = document.getElementById(url[1]); if (g && g.tagName === 'pattern') { note('the ground of dots, left out'); return null; }   // a pattern fill has a second colour that cannot be see-through: in Madav Studio it covers the slide
+    if (!g || !/Gradient$/.test(g.tagName)) { note('a fill that is a ' + (g ? g.tagName : 'missing paint')); return null; }
     const stops = [...g.querySelectorAll('stop')].map((s) => { const cs = getComputedStyle(s), c = rgb(cs.stopColor), o = parseFloat(s.getAttribute('offset')) || 0; return { p: Math.round(lim(o <= 1 ? o * 100 : o, 0, 100)), c: c.c, al: c.a * parseFloat(cs.stopOpacity) * alpha }; });
     if (stops.length < 2) { if (!stops.length) return null; f.c = stops[0].c; f.a = stops[0].al; return f; }
     f.c = stops[0].c; f.a = 1; f.gs = stops.slice(0, 8).map((s) => { const o = { p: s.p, c: s.c }, a = Math.round(100 - s.al * 100); if (a >= 1) o.a = lim(a, 1, 100); return o; }); f.c2 = stops[stops.length - 1].c;
@@ -60,9 +61,11 @@ function carry(svg, U) {
   }
   const seeThrough = (f, a) => { const t = Math.round(100 - a * 100); if (t > 95) { f.fa = 95; f.op = Math.max(1, Math.round(a / 0.05 * 100)); } else if (t >= 1) f.fa = t; };
   const fill = (f, p) => { f.fill = p.c; if (p.gs) { f.fill2 = p.c2; f.grad = p.grad; f.gs = p.gs; if (p.grad === 'lin') f.ga = p.ga; } else seeThrough(f, p.a); };
-  let ground = 0, inGround = false; const put = (o) => { if (inGround) ground++; objs.push(o); };
+  let ground = 0, inGround = false, held = null; const put = (o) => { if (inGround) ground++; if (glow > 0 && o.k === 'shape' && o.f) { const c = o.f.fill && o.f.fill !== 'none' ? o.f.fill : o.f.ln; if (c && c !== 'none') o.f.fx = [{ t: 'glow', b: r1(12 * PT), a: 60, c }]; } objs.push(o); };
   // runs of points on the slide -> a free form in its box
+  // the lines a ground pattern draws in one look are one thing: a slide of Madav Studio takes 80
   function free(rs, f) {
+    if (held) { const key = JSON.stringify(f); (held[key] = held[key] || { f, rs: [] }).rs.push(...rs); return; }
     const all = [].concat(...rs.map((r) => r.pts)), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
     let x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
     if (rs.length === 1 && rs[0].pts.length === 2 && !rs[0].closed) { const [a, b] = rs[0].pts, o = { k: 'shape', p: 'line', x: r2(x0 / U), y: r2(y0 / U), w: r2(w / U), h: r2(h / U), f }; if ((b[0] - a[0]) * (b[1] - a[1]) < 0) o.fv = 1; return put(o); }
@@ -90,7 +93,7 @@ function carry(svg, U) {
       if (da.length === 2 && da[1] * unit >= total * 0.98) part = Math.min(1, da[0] * unit / total); else dashed = true; }
     const cutAt = (r) => { if (part >= 1) return r; let L = 0; const P = r.closed ? r.pts.concat([r.pts[0]]) : r.pts, seg = P.map((q, i) => (i ? Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0)); seg.forEach((v) => { L += v; });
       const out = [P[0]]; let go = L * part; for (let i = 1; i < P.length && go > 0; i++) { if (seg[i] <= go) out.push(P[i]); else out.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * go / seg[i], P[i - 1][1] + (P[i][1] - P[i - 1][1]) * go / seg[i]]); go -= seg[i]; } return { pts: out, closed: false }; };
-    if (straight(M) && part >= 1) {
+    if (straight(M) && part >= 1 && !(held && cs.fill === 'none')) {
       if (t === 'rect') { const w = num(el, 'width'), h = num(el, 'height'), rx = Math.min(num(el, 'rx') || num(el, 'ry'), w / 2, h / 2); box = [num(el, 'x'), num(el, 'y'), w, h]; p = rx > 0.2 ? 'roundRect' : 'rect'; if (rx > 0.2) av = { adj: Math.round(rx / Math.min(w, h) * 100000) }; }
       else if (t === 'circle' || t === 'ellipse') { const rx = num(el, t === 'circle' ? 'r' : 'rx'), ry = num(el, t === 'circle' ? 'r' : 'ry'); box = [num(el, 'cx') - rx, num(el, 'cy') - ry, 2 * rx, 2 * ry]; p = 'ellipse'; }
       else if (ring) { box = [+ring[1], +ring[2] - +ring[4], 2 * +ring[3], 2 * +ring[4]]; p = 'ellipse'; }
@@ -112,7 +115,7 @@ function carry(svg, U) {
   function words(el, M, op, cs) {
     const t = el.textContent.replace(/\s+/g, ' ').trim(); if (!t) return;
     if (el.querySelector('tspan[x],tspan[dy],textPath')) note('words on several lines or on a curve');
-    const s = scaleOf(M), fs = parseFloat(cs.fontSize), p0 = el.getStartPositionOfChar(0), len = el.getComputedTextLength(), slack = len * 0.12 + 6, an = cs.textAnchor;
+    const s = scaleOf(M), fs = parseFloat(cs.fontSize), p0 = el.getStartPositionOfChar(0), len = el.getComputedTextLength(), slack = len * (parseFloat(cs.letterSpacing) ? 0.5 : 0.12) + 6, an = cs.textAnchor;   // room for another font, more where the letters stand apart
     let c = rgb(cs.fill); if (!c) { const g = paint(cs.fill, 1, 1, 1); if (!g) return; note('words filled with a gradient, carried in its first colour'); c = { c: g.c, a: 1 }; }
     const x = an === 'middle' ? p0.x - slack / 2 : an === 'end' ? p0.x - slack : p0.x, y = p0.y - fs, w = len + slack, h = fs * 1.3, mid = at(M, x + w / 2, y + h / 2), rot = (Math.atan2(M.b, M.a) * 180 / Math.PI + 360) % 360;
     const f = { font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().slice(0, 60), pt: lim(r1(fs * s * PT), 3, 96), c: c.c, al: an === 'middle' ? 'center' : an === 'end' ? 'right' : 'left', an: 'm', fit: 'none', wrap: 'none', ins: [0, 0, 0, 0] };
@@ -121,17 +124,19 @@ function carry(svg, U) {
     const a = Math.round(c.a * parseFloat(cs.fillOpacity) * op * 100); if (a < 100) f.op = Math.max(1, a);
     const o = { k: 'text', x: r2((mid[0] - w * s / 2) / U), y: r2((mid[1] - h * s / 2) / U), w: r2(w * s / U), h: r2(h * s / U), f, paras: [{ t: t.slice(0, 2000) }] }; if (rot > 0.05 && rot < 359.95) o.rot = r1(rot); put(o);
   }
+  let glow = 0;
   function walk(el, M0, op0, inUse) {
     const t = el.tagName; if (el === probe || /^(defs|title|desc|style|script|metadata|linearGradient|radialGradient|pattern|filter|clipPath|mask|animate.*|set)$/.test(t)) return;
     const cs = getComputedStyle(el); if (!inUse && (cs.display === 'none' || cs.visibility === 'hidden')) return;
     const op = op0 * (parseFloat(cs.opacity) || (cs.opacity === '0' ? 0 : 1)), M = M0.multiply(local(el)); if (!(op > 0)) return;
-    if (el.getAttribute('filter')) note('an effect (' + el.getAttribute('filter').replace(/[^a-z]/gi, '').replace(/^url/, '') + ')'); if (el.getAttribute('clip-path')) note('a cut to a form'); if (el.getAttribute('mask')) note('a mask');
+    const fx = (el.getAttribute('filter') || '').replace(/[^a-z]/gi, '').replace(/^url/, ''), lit = fx === 'glow'; if (fx && !lit) note('an effect (' + fx + ')'); if (lit) glow++; if (el.getAttribute('clip-path')) note('a cut to a form'); if (el.getAttribute('mask')) note('a mask');
     if (t === 'g' || t === 'svg' || t === 'a') [...el.children].forEach((c) => walk(c, M, op, inUse));
-    else if (t === 'use') { const ref = document.getElementById((el.getAttribute('href') || el.getAttribute('xlink:href') || '').slice(1)); if (ref) { const g = ref.id === 'ground' && !inGround; if (g) inGround = true; walk(ref, M.translate(num(el, 'x'), num(el, 'y')), op, true); if (g) inGround = false; } }
+    else if (t === 'use') { const ref = document.getElementById((el.getAttribute('href') || el.getAttribute('xlink:href') || '').slice(1)); if (ref) { const g = ref.id === 'ground' && !inGround; if (g) { inGround = true; held = {}; } walk(ref, M.translate(num(el, 'x'), num(el, 'y')), op, true); if (g) { const all = held; held = null; Object.keys(all).forEach((key) => free(all[key].rs, all[key].f)); inGround = false; } } }
     else if (/^(rect|circle|ellipse|polygon|polyline|path|line)$/.test(t)) shape(el, M, op, cs);
     else if (t === 'text') words(el, M, op, cs);
     else if (t === 'image') { const src = el.getAttribute('href') || el.getAttribute('xlink:href') || ''; if (/^data:image\/(png|jpeg|webp|gif)/.test(src) && src.length <= 700000 && straight(M)) put({ k: 'pic', x: r2((M.a * num(el, 'x') + M.e) / U), y: r2((M.d * num(el, 'y') + M.f) / U), w: r2(num(el, 'width') * M.a / U), h: r2(num(el, 'height') * M.d / U), src, fit: 'fill' }); else note('a picture that is no small PNG, JPEG, WebP or GIF'); }
     else note('a <' + t + '>');
+    if (lit) glow--;
   }
   [...svg.children].forEach((c) => walk(c, new DOMMatrix(), 1, false)); probe.remove();
   return { objs, left, ground };
@@ -149,3 +154,33 @@ function studioFiles(ks) {
       slides: some.map((g) => ({ title: g.name, lead: '', say: '', parts: [], canvas: { objs: g.objs, own: { title: { hide: 1 }, subtitle: { hide: 1 } } } })) }) }); }
   return { pages: pages.map((g) => ({ key: g.key, name: g.name, n: g.n, kept: g.objs.length, left: g.left, kinds: g.objs.reduce((a, o) => { const k = o.k === 'shape' ? (o.p === 'free' ? 'free form' : o.p === 'line' ? 'line' : 'shape') : o.k; a[k] = (a[k] || 0) + 1; return a; }, {}) })), files };
 }
+
+// The same objects as the shapes of a slide in a presentation file: every thing a shape or a text of its own.
+// The objects stand in inches; pictures are handed back in `media` for the slide's own parts.
+function shapesXml(objs, media) {
+  const E = 914400, emu = (v) => Math.round(v * E), xe = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const FACE = { 'Madav Text': 'Inter', 'Madav Display': 'Fraunces' };
+  const clr = (c, al) => '<a:srgbClr val="' + c.slice(1) + '">' + (al < 1 ? '<a:alpha val="' + Math.round(Math.max(0, al) * 100000) + '"/>' : '') + '</a:srgbClr>';
+  const stops = (gs, k) => '<a:gsLst>' + gs.map((g) => '<a:gs pos="' + g.p * 1000 + '">' + clr(g.c, (1 - (g.a || 0) / 100) * k) + '</a:gs>').join('') + '</a:gsLst>';
+  return objs.map((o, i) => { const f = o.f || {}, k = (f.op == null ? 100 : f.op) / 100, id = i + 2;
+    const xfrm = '<a:xfrm' + (o.rot ? ' rot="' + Math.round(o.rot * 60000) + '"' : '') + (o.fv ? ' flipV="1"' : '') + '><a:off x="' + emu(o.x) + '" y="' + emu(o.y) + '"/><a:ext cx="' + emu(o.w) + '" cy="' + emu(o.h) + '"/></a:xfrm>';
+    if (o.k === 'pic') { const m = /^data:image\/(png|jpeg|webp|gif);base64,(.*)$/.exec(o.src); if (!m) return ''; media.push({ ext: m[1] === 'jpeg' ? 'jpg' : m[1], b64: m[2] });
+      return '<p:pic><p:nvPicPr><p:cNvPr id="' + id + '" name="Picture ' + id + '"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rIdM' + media.length + '"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>' + xfrm + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'; }
+    if (o.k === 'text') { const t = o.paras.map((p) => p.t).join(' '), al = f.al === 'center' ? 'ctr' : f.al === 'right' ? 'r' : 'l';
+      return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>' + xfrm + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
+        + '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="' + al + '"/><a:r><a:rPr lang="en-US" sz="' + Math.round(f.pt * 100) + '"' + (f.fw >= 600 ? ' b="1"' : '') + (f.i ? ' i="1"' : '') + (f.ls ? ' spc="' + Math.round(f.ls * 100) + '"' : '') + ' dirty="0">'
+        + '<a:solidFill>' + clr(f.c, k) + '</a:solidFill><a:latin typeface="' + xe(FACE[f.font] || f.font) + '"/></a:rPr><a:t>' + xe(t) + '</a:t></a:r></a:p></p:txBody></p:sp>'; }
+    let geom;
+    if (o.p === 'free') { const path = (run, open) => '<a:path w="100000" h="100000"' + (open ? ' fill="none"' : '') + '>' + run + '</a:path>', pts = (r, open) => { let d = ''; for (let j = 0; j < r.length; j += 2) d += (j ? '<a:lnTo>' : '<a:moveTo>') + '<a:pt x="' + r[j] + '" y="' + r[j + 1] + '"/>' + (j ? '</a:lnTo>' : '</a:moveTo>'); return d + (open ? '' : '<a:close/>'); };
+      const shut = o.fp.filter((r, j) => !(o.fq && o.fq[j])), open = o.fp.filter((r, j) => o.fq && o.fq[j]);
+      geom = '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst>' + (shut.length ? path(shut.map((r) => pts(r, false)).join(''), false) : '') + open.map((r) => path(pts(r, true), true)).join('') + '</a:pathLst></a:custGeom>'; }
+    else geom = '<a:prstGeom prst="' + o.p + '"><a:avLst>' + (o.av ? '<a:gd name="adj" fmla="val ' + Math.min(50000, o.av.adj) + '"/>' : '') + '</a:avLst></a:prstGeom>';
+    const fa = (1 - (f.fa || 0) / 100) * k;
+    const fill = !f.fill || f.fill === 'none' ? '<a:noFill/>' : f.gs ? '<a:gradFill rotWithShape="1">' + stops(f.gs, k) + (f.grad === 'rad' ? '<a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path>' : '<a:lin ang="' + Math.round((f.ga == null ? 90 : f.ga) * 60000) + '" scaled="0"/>') + '</a:gradFill>'
+      : '<a:solidFill>' + clr(f.fill, fa) + '</a:solidFill>';
+    const ln = !f.ln || f.ln === 'none' ? '<a:ln><a:noFill/></a:ln>' : '<a:ln w="' + Math.round(f.lw * 12700) + '"' + (f.cap === 'rnd' ? ' cap="rnd"' : '') + '>' + (f.lgs ? '<a:gradFill>' + stops(f.lgs, k) + '<a:lin ang="' + Math.round((f.lga || 0) * 60000) + '" scaled="0"/></a:gradFill>' : '<a:solidFill>' + clr(f.ln, (1 - (f.lt || 0) / 100) * k) + '</a:solidFill>') + (f.ld ? '<a:prstDash val="dash"/>' : '') + '</a:ln>';
+    const fx = f.fx && f.fx[0] && f.fx[0].t === 'glow' ? '<a:effectLst><a:glow rad="' + Math.round(f.fx[0].b * 12700) + '">' + clr(f.fx[0].c, f.fx[0].a / 100 * k) + '</a:glow></a:effectLst>' : '';
+    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Shape ' + id + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' + xfrm + geom + fill + ln + fx + '</p:spPr></p:sp>'; }).join('');
+}
+// What a page holds that no shape of a presentation file can say: such a page is saved as a picture.
+const asPicture = (left) => Object.keys(left).some((k) => /^a <|^a picture|cut to a form|a mask|cannot read|fill that is a|an effect/.test(k));

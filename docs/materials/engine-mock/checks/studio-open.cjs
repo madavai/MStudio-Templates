@@ -1,7 +1,8 @@
-// Brings a template file written by studio-file.cjs into a local copy of Madav Studio, as a person does, and presses it:
-// New > New presentation > Bring your own template > A template file > Create, then every slide on the editing screen.
+// Brings a template file written by studio-file.cjs, or the presentation file the mock's PowerPoint tile saves, into a local copy of
+// Madav Studio, as a person does, and presses it: New > New presentation > Bring your own template > A template file (or A slide file) >
+// Create, then every slide on the editing screen.
 // It counts the things a person can choose on each slide, and on the first slide moves one, types into one and removes one.
-//   node checks/studio-open.cjs <the Studio's built page (.test/index.html)> <a template file> <pages.json of studio-file.cjs> <a folder for the pictures> [first page, 0]
+//   node checks/studio-open.cjs <the Studio's built page (.test/index.html)> <a template file or a .pptx> <pages.json: the count of things on each slide> <a folder for the pictures> [first page, 0]
 // Nothing of the Studio is changed: its page is opened from disk and all that is made stays in that browser.
 const { chromium } = require('playwright'); const fs = require('fs');
 (async () => {
@@ -12,9 +13,10 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const things = () => p.evaluate((re) => [...document.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).filter((t) => new RegExp(re).test(t)), THING.source);
   await p.goto('file://' + studio); await p.waitForTimeout(2500);
   await p.mouse.click(1380, 241); await p.waitForTimeout(700); await p.click('text=/^New presentation/'); await p.waitForTimeout(800);
-  await p.click('text=Bring your own template'); await p.waitForTimeout(800); await p.click('#tp-ways [data-v="file"]'); await p.waitForTimeout(500);
-  { const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#tp-file')]); await fc.setFiles(file); } await p.waitForTimeout(4000);
-  await p.click('#tp-make'); await p.waitForTimeout(4000); await p.click('#portal-edit'); await p.waitForTimeout(3000);
+  const deck = /\.pptx$/i.test(file);   // a presentation file comes in as "A slide file", a template file as "A template file"
+  await p.click('text=Bring your own template'); await p.waitForTimeout(800); await p.click('#tp-ways [data-v="' + (deck ? 'slides' : 'file') + '"]'); await p.waitForTimeout(500);
+  { const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click(deck ? '#tp-sfile' : '#tp-file')]); await fc.setFiles(file); } await p.waitForTimeout(deck ? 9000 : 4000);
+  await p.screenshot({ path: shots + '/studio-taken-in.png' }); await p.click((await p.locator('#tp-use').isVisible()) ? '#tp-use' : '#tp-make'); await p.waitForTimeout(4000); await p.click('#portal-edit'); await p.waitForTimeout(3000);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('[id^="ed-ds-"]')].filter((x) => x.offsetParent).map((x) => x.id).filter((id) => !/^ed-ds-(add|sec|cover|closing|prev|next)$/.test(id)));
   console.log('slides in the Studio ' + tabs.length + ', pages in the file ' + want.length);
   let bad = 0;

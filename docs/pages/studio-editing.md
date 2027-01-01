@@ -6,7 +6,7 @@ What the proof of 1 January 2027 found, when every page of the mock was written 
 
 ## The short answer
 
-> Yes. All 33 pages of the mock come into Madav Studio as slides on which every shape and every text is a thing of its own that can be chosen, moved, recoloured, retyped and removed. Six things do not come across as they are yet, and one rule is needed for the ground patterns.
+> Yes. All 33 pages of the mock come into Madav Studio as slides on which every shape and every text is a thing of its own that can be chosen, moved, recoloured, retyped and removed. Five things do not come across as they are yet.
 
 ## What was done
 
@@ -27,6 +27,7 @@ What the proof of 1 January 2027 found, when every page of the mock was written 
 | See-through fills and faint lines | The fill's transparency, the thing's opacity |
 | A thick ring, and a part of a ring | A free form of the ring's shape |
 | Words | A text box each, with size, colour, weight, spacing and side |
+| The glow of the look "neon" | The Studio's own Glow effect |
 
 The largest page holds 63 things. Madav Studio takes 80 on a slide.
 
@@ -37,23 +38,25 @@ The largest page holds 63 things. Madav Studio takes 80 on a slide.
 | The mock's fonts | Madav Studio shows its own fallback font | The fonts known to the Studio, or the engine uses the Studio's |
 | The lightest weight of words | Drawn one step heavier: 300 is the Studio's lightest | Nothing, or a heavier design weight |
 | Words filled with a gradient | Carried in the gradient's first colour | A rule of the engine: words have one colour |
-| The glow of the look "neon" | Left out | Written as the Studio's own Glow effect: not tried |
-| The ground of dots | Left out | Written as the Studio's own pattern fill: not tried |
+| The ground of dots | Left out, and the mock says so | A pattern fill covers the whole slide in the Studio: another way to write dots |
 | Curves | Many short straight sides | Written as true curves, which the Studio's form allows: not tried |
 
 ## The one rule it needs
 
-The ground patterns drawn from many lines put a page over 80 things: with "circuit", six pages hold 82 to 95, and with six items seven pages hold 83 to 105; with "waves" and six items, one page holds 81.
-Past 80 the Studio leaves things out. So the engine must write a ground as one thing, or as the slide's picture.
+The ground patterns drawn from many lines put a page over 80 things: with "circuit", six pages held 82 to 95. Past 80 the Studio leaves things out.
+So the lines of a ground are now written as one thing: with every ground pattern tried, the largest page holds 75.
 
 ## What was not tried
 
 - The light face, other shapes and other counts of items were counted only, not looked at in the Studio.
 - A logo and a photo: the mock's default pages hold none.
+- The file in PowerPoint itself: it was opened in LibreOffice, where small spaced-out labels are shown cut though the file holds the whole words.
 - The presentation file the Studio writes from such a slide, and the way back into the engine.
 - Madav Studio as it runs for you, with your sign-in: the proof used a local copy built from its repository.
 
 ## Try it yourself
 
-The proof used a template file of Madav Studio's own form, a `.json` file. Bring one into Madav Studio: New, New presentation, Bring your own template, A template file. It is kept in your browser only.
-The mock has no button for it (decision 36): you want the HTML download itself to be that file. Madav Studio reads an HTML file as words only today, so that is open.
+In the mock, press the tile PowerPoint: it saves your deck as an editable presentation file (decision 37).
+Bring that file into Madav Studio: New, New presentation, Bring your own template, A slide file, then Use this template. It is kept in your browser only.
+The same file opens in a presentation program, with every shape and text to change there.
+The HTML download is the web story. Madav Studio reads an HTML file as words only, so it is not the file to edit.
