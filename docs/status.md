@@ -12,7 +12,8 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far.
 Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
 A sixth round of 22 ideas is in the mock for him to try (decision 38).
-He now goes through every capability of the mock by number, to say what is needed (decision 39). A coordinator took over from the session that set the project up on 1 January 2027.
+He now goes through every capability of the mock by number, to say what is needed (decision 39).
+He finds the mock too much of the same format and asks whether it is too complicated (decision 40). A coordinator took over from the session that set the project up on 1 January 2027.
 
 ## Which build
 
@@ -80,6 +81,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
+- Whether the mock is cut back to its core, truly different templates for each kind of slide, and the rest is put aside (decision 40; the agent's advice is yes).
+  In the mock "Surprise me" changes colours, look, ground, frame and shape family; only Process, Timeline, Figures and Your table have other arrangements, and every other page has one composition.
 - Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
