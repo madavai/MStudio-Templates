@@ -149,9 +149,3 @@ function studioFiles(ks) {
       slides: some.map((g) => ({ title: g.name, lead: '', say: '', parts: [], canvas: { objs: g.objs, own: { title: { hide: 1 }, subtitle: { hide: 1 } } } })) }) }); }
   return { pages: pages.map((g) => ({ key: g.key, name: g.name, n: g.n, kept: g.objs.length, left: g.left, kinds: g.objs.reduce((a, o) => { const k = o.k === 'shape' ? (o.p === 'free' ? 'free form' : o.p === 'line' ? 'line' : 'shape') : o.k; a[k] = (a[k] || 0) + 1; return a; }, {}) })), files };
 }
-$('dlStudio').addEventListener('click', async () => { const tell = (t) => { $('dlsay').textContent = t; }, ks = deckOf(); if (!ks.length) { tell('There is no page to save yet.'); return; }
-  const r = studioFiles(ks), left = {}; r.pages.forEach((g) => Object.keys(g.left).forEach((k) => { left[k] = (left[k] || 0) + 1; }));
-  for (const f of r.files) await save(f.name, f.text, 'application/json');
-  const n = r.pages.length, miss = Object.keys(left).map((k) => k + ' (' + left[k] + (left[k] === 1 ? ' page)' : ' pages)'));
-  tell('Saved ' + n + (n === 1 ? ' page' : ' pages') + ' as ' + r.files.map((f) => f.name).join(' and ') + '. In Madav Studio: New, New presentation, Bring your own template, A template file. Every shape and text can be changed there.'
-    + (miss.length ? ' Not as here: ' + miss.join('; ') + '.' : '') + ' The fonts are the Studio\'s own.'); });

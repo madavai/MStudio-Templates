@@ -32,12 +32,13 @@ The session that talks with the owner changes the mock itself, a coordinator too
 Decision 26 says every page can be edited in Madav Studio. Two checks of the mock prove it for the pages as they are, and are run again when the mock's drawing changes.
 
 1. Add the repository `DTCKit/dtckit`, to read, and build its page: `python3 -m engine build --test` there writes `.test/index.html`.
-2. `node checks/studio-file.cjs <the built mock> <a folder>` asks the mock's own rule (`studio.js`, which the button "Download for Madav Studio" runs) for every page as template files, and prints what it could not carry.
+2. `node checks/studio-file.cjs <the built mock> <a folder>` asks the mock's own rule (`studio.js`) for every page as template files, and prints what it could not carry.
    The form is the one the Studio publishes: `docs/data-contract.md`, "Templates", and `docs/canvas-contract.md` there.
 3. `node checks/studio-open.cjs <.test/index.html> <a template file> <pages.json> <a folder>` brings a file in as a person does, counts the things to choose on each slide and changes three.
 4. Look at the pictures it writes beside the mock's. What was found and what is left: `docs/pages/studio-editing.md`.
 
-What holds for the engine from it: the Studio's slide is 10 inches wide, a slide takes 80 things and a template 30 slides, so a ground is written as one thing. Until it is, the mock leaves a ground pattern out of a page that would hold more than 80 things, and says so.
+What holds for the engine from it: the Studio's slide is 10 inches wide, a slide takes 80 things and a template 30 slides, so a ground is written as one thing. Until it is, the rule leaves a ground pattern out of a page that would hold more than 80 things, and the check prints it.
+The mock has two downloads, as small icon tiles: HTML and PowerPoint (decision 36). Neither is editable in the Studio yet: the Studio reads an HTML file as words only, and the PowerPoint file holds each page as a picture.
 
 ## Where simple rules stand in
 

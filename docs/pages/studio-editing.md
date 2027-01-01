@@ -55,6 +55,5 @@ Past 80 the Studio leaves things out. So the engine must write a ground as one t
 
 ## Try it yourself
 
-In the mock, press "Download for Madav Studio": it saves the pages of your deck, in the colours and look you chose, as a template file.
-Bring that file into Madav Studio: New, New presentation, Bring your own template, A template file. It is kept in your browser only.
-The mock says under its title what did not come across. A page that would hold more than 80 things is saved without its ground pattern.
+The proof used a template file of Madav Studio's own form, a `.json` file. Bring one into Madav Studio: New, New presentation, Bring your own template, A template file. It is kept in your browser only.
+The mock has no button for it (decision 36): you want the HTML download itself to be that file. Madav Studio reads an HTML file as words only today, so that is open.

@@ -26,11 +26,10 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 - The set-up of the project, the notes of the brainstorm and the handover: pull request 1, merged into `main` on 1 January 2027 on the owner's word (decision 32). Nothing of the product is in it.
 - The proof that the mock's pages can be edited in Madav Studio (decision 34): pull request 3, reviewed, merged on 1 January 2027.
-- The mock's button "Download for Madav Studio" (decision 35): pull request 4, with the mock's artifact updated.
 
 ## Running
 
-None.
+No worker. Pull request 4, branch `claude/studio-download`, is open and not merged: the rule that writes a Studio template file as the mock's part `studio.js`, and the two download tiles (decision 36). Its first form, with a third button, failed its review and was taken back on the owner's word. The mock's artifact holds the two tiles.
 
 ## The short list of the handover
 
@@ -60,7 +59,7 @@ There was no handover before this one: these are the choices taken for him since
 
 - Editing in Madav Studio is proven for the mock's 33 pages as they stand (decision 34, `docs/pages/studio-editing.md`). Not carried yet: the mock's fonts, the glow, the ground of dots, true curves; words filled with a gradient come in one colour.
 - A ground pattern drawn from many lines puts a page over the Studio's 80 things: the engine must write a ground as one thing.
-- Not tried: the new download inside the Claude app, and its file in Madav Studio as it runs for the owner with his sign-in.
+- Not tried: a template file in Madav Studio as it runs for the owner with his sign-in; a PowerPoint file with free forms read by the Studio.
 - Not tried: the mock's downloads inside the Claude app, where each save is confirmed, and its microphone.
 - The reader of uploaded files does not carry over shadows, glows, 3D, charts, tables, animation, drawings of the slide master, or a font the device lacks.
 - Only the cover is arranged anew for a square or an upright page; the other pages are fitted.
@@ -69,7 +68,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
-- To try: in the mock, "Download for Madav Studio" saves your deck as a template file (decision 35). Bring it into Madav Studio: New, New presentation, Bring your own template, A template file. What the proof found: the page "Can a page of the engine be edited in Madav Studio?".
+- How the HTML download becomes editable in Madav Studio (decision 36). The Studio reads an HTML file as words only today. The ways: the PowerPoint download carries real shapes (the agent's advice; the Studio reads a slide file as editable things); or Madav Studio is taught to read the engine's HTML, which changes the Studio (decision 2); or the HTML carries the objects inside now and the Studio is taught later.
+- What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
 - "Start creating", when the brainstorm has arrived: then the blueprint is drafted from the final version for you to approve (decision 23).
 - Still open from before: how many company colours a person can set, two or up to five; an open page or a sign-in for customers, and where the engine runs; the font on the slides.
