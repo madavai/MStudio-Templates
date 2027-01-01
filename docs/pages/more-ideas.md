@@ -191,3 +191,5 @@ Notes of the brainstorm on decision 42, 1 January 2027. Nothing of it is built o
 | A list of what changed | Nothing | How many colours moved on each slide, and what was left alone and why |
 | The same file back | Presses the tile PowerPoint | His own file, recoloured, with everything else as he made it |
 
+What Madav Studio does today with a PowerPoint file, tried on 1 January 2027 in a local copy with its own test file of three animated slides: New, New presentation, Upload. It offers "Open it as it is" ("Every slide as the file has it. Each text, shape, picture, table and chart can be changed"), "Make it beautiful" (the same slides in a theme), and "Keep its layouts as a template". It names what does not come along: on that file, an entrance it does not have, a list that comes in part by part, and a thing that stands until a later press. It has no sliders that recolour such a deck.
+
