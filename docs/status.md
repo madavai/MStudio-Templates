@@ -30,7 +30,14 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Running
 
-None.
+No worker of the plan. The coordinator puts the sixth round of ideas into the mock (decision 38), on the branch `claude/round-six-ideas`, draft pull request 5, group by group:
+
+1. Infographics that think (seven ideas).
+2. One meaning, one colour (five).
+3. In front of people (five).
+4. With Madav Studio, both ways (five): shown as it would look, and said so.
+
+After each group: the mock built, its checks run (`open5.js`, `play8.js`, `studio-file.cjs`, and a new `play9` for the round), the pictures looked at, the mock's artifact updated. What is done so far stands in pull request 5's commits.
 
 ## The short list of the handover
 
@@ -71,7 +78,6 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
-- Which ideas of the sixth round go into the mock: the page "More ideas for the engine", its last part. None is in the mock yet.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
