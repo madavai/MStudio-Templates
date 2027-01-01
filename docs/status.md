@@ -43,7 +43,11 @@ Next, on the same branch (decision 44): the twenty-nine capabilities that can wo
 1. Colour only (eleven): 1, 7, 39, 40, 41, 42, 47, 50, 52, 54, 56. Several come with the kept file's build.
 2. Beside the slide (eighteen): 5, 6, 14, 24, 25, 26, 29, 30, 55, 75, 79, 80, 84, 85, 86, 87, 88, 89.
 
-The numbers are those of `docs/pages/mock-capabilities.md`. A second helper starts when the first has finished: both change the same files.
+The numbers are those of `docs/pages/mock-capabilities.md`. The helper for both parts is running.
+
+After it (decision 45): design changes written into the kept file in place, each to be taken back.
+The look (soft, bold, glass, neon, depth), the shape of its boxes, format on every page, fonts, a living ground, motion where a slide has none, a ready design and mood words as the sum of these, and each for one slide alone.
+Open with the owner: whether the eight that change his words or add to his slide (11, 12, 13, 27, 51, 60, 82, 83) are wanted too.
 
 ## The short list of the handover
 
