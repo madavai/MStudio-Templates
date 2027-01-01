@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The project is set up as a product of several parts, and its checks pass. Nothing is built yet: the blueprint comes first.
+The blueprint is being made. The idea is written down: an engine for presentation templates that recolour as a whole from colour sliders. Nothing is built or mocked until the owner's questions are answered (decision 1).
 
 ## Which build
 
@@ -33,7 +33,8 @@ Nothing yet.
 
 ## Waiting for the owner
 
-- The blueprint: what do you want to build, and who will use it?
+- The blueprint: the questions about the template engine, asked in the chat.
+- The fifteen example presentations are kept out of the repository for now: it is public, and they carry another name ("Creative Venus").
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 
 ## Questions waiting for their step

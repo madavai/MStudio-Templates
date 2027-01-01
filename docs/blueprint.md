@@ -10,7 +10,11 @@
 > **Write here.** One to three sentences. Then two short lines: **Who uses it**, and **Why**, the problem it takes away.
 > **Not here.** What it can do goes to chapter 2, how it is built to chapter 3, single wishes to chapter 5.
 
-(not answered yet)
+An engine that prepares exceptional presentation templates for Madav Studio (MStudio) presentations: beautiful, colourful, futuristic infographic slides.
+Each template has colour sliders. The user picks a colour combination by sliding, and the whole template changes its colours and gradients at once.
+
+- **Who uses it**: not said yet.
+- **Why**: so that nobody has to go into a template and change each and every object to give it other colours.
 
 ## 2. Finished when
 
@@ -38,7 +42,8 @@
 
 ### What is always true
 
-(not answered yet)
+- Every template recolours as a whole from its colour sliders: its colours and gradients change together, and the user never changes object by object.
+- Every template is beautiful, colourful and futuristic: an exceptional infographic, in the taste of the owner's own examples.
 
 ## 4. Decisions
 
