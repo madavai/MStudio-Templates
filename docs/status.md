@@ -47,7 +47,7 @@ The numbers are those of `docs/pages/mock-capabilities.md`. The helper for both 
 
 After it (decision 45): design changes written into the kept file in place, each to be taken back.
 The look (soft, bold, glass, neon, depth), the shape of its boxes, format on every page, fonts, a living ground, motion where a slide has none, a ready design and mood words as the sum of these, and each for one slide alone.
-Open with the owner: whether the eight that change his words or add to his slide (11, 12, 13, 27, 51, 60, 82, 83) are wanted too.
+With them (decision 46): the eight that change his words or add to his slide (11, 12, 13, 27, 51, 60, 82, 83), each to be taken back.
 
 ## The short list of the handover
 
