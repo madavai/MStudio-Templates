@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The blueprint is being made. The idea is written down: an engine for presentation templates that recolour as a whole from colour sliders. Decisions 1 to 6 are written down. The owner has asked to see a mock of the engine and how it will be made: the plan is said first.
+The blueprint is being made, and decisions 1 to 8 are written down. A moving mock of the engine is ready for the owner to try: one family of four slides, recoloured by two colours and a mood.
 
 ## Which build
 
@@ -29,13 +29,16 @@ Nothing yet.
 
 ## The short list of the handover
 
-(filled in at each handover, as the skill `handoff` says)
+- Read first: `docs/blueprint.md`, then `docs/decisions.md`.
+- The mock is an artifact made from the Design type, not a file of this project. Its frame follows the Madav House theme of 31 December 2026, read from `madavai/madav-house-theme`; the theme is not taken into this project yet (the skill `update-theme`).
+- Madav Studio (the DTCKit repository) is read only here and is never changed (decision 2). It takes a template file of its own form, and a PowerPoint file, under "Bring your own template"; a colour there is one of its theme's names or a fixed value, and a gradient holds up to eight colours.
+- The set-up pull request is open as a draft and waits for the owner's word: https://github.com/madavai/MStudio-Templates/pull/1
 
 ## Waiting for the owner
 
-- The mock of the engine: your go-ahead, and its open choices, asked in the chat.
+- Try the mock of the engine, https://claude.ai/artifact/9NgYqWDwArJ4LthRn7pJLb, and say what is right and wrong: the taste of the slides, the sliders, and which way an item gets its colour (along the gradient, or many colours).
 - Still to ask for the blueprint: how a finished template reaches Madav Studio, what besides colour can be changed, photos, animation, and how much the first version holds.
-- The fifteen example presentations are kept out of the repository for now: it is public, and they carry another name ("Creative Venus").
+- The fifteen example presentations show the taste only (decision 8) and are kept out of the repository.
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 
 ## Questions waiting for their step

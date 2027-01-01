@@ -9,3 +9,5 @@ A big one, hard to undo or long discussed, has a page with its reasons in `docs/
 4. 1 January 2027: templates are designed here as originals first; reading in PowerPoint files is a later stage.
 5. 1 January 2027: the sliders are two colours and a mood: the gradient's first colour, its second colour, and the mood (light to dark, calm to vivid). The engine works out every other colour from them.
 6. 1 January 2027: the engine is made so that Madav Studio can take this capability in later ("I should be able to adopt this capability inside Mother Studio in the future."); until then decision 2 holds, and nothing there is changed.
+7. 1 January 2027: a moving mock of the engine is made now, before the remaining questions ("I would like to see a mock"); it shows one family of four slides, and a switch between the two ways an item gets its colour. For this mock it takes the place of decision 1.
+8. 1 January 2027: the owner's fifteen example slides show the taste only; every template is a new original, and none of them is rebuilt.
