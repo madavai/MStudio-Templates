@@ -33,7 +33,6 @@ Nothing yet.
 
 ## Waiting for the owner
 
-- Your first name, for the settings of `CLAUDE.md`.
 - The blueprint: what do you want to build, and who will use it?
 - The repository is public. The template's page says to choose Private: it is changed in the repository's Settings, by you alone.
 

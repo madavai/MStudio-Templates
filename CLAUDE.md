@@ -6,7 +6,7 @@ What we build, and in which order: `docs/blueprint.md`. It says where each thing
 
 ## This project's settings
 
-- The owner's first name: (not set)
+- The owner's first name: Chaithru
 - Status file: `docs/status.md`
 - One status file for each build at work, never one a handover. A coordinator the owner gives another build makes its own before anything else: `docs/status-<build>.md`, with the parts of `docs/status.md`.
 - The page the owner reads, his blueprint and his status report: `docs/status-report.html`, made by `node tools/report.mjs`. Its link stands in the status file. What he asks to read on a page: `docs/pages/`, made with the first one.
