@@ -2,7 +2,7 @@
 
 - Kind: Guide
 
-Ideas the agent proposed on 1 January 2027, when the owner asked for more imagination. All of them can be tried in the mock; none is in the plan until he says so.
+Ideas the agent proposed on 1 January 2027, when the owner asked for more imagination. All of them can be tried in the mock. He kept them all (decision 17), and each is a step of the plan now.
 
 ## The short answer
 

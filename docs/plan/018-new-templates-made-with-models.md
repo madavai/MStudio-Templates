@@ -2,7 +2,7 @@
 
 - State: Wish
 - When: Later
-- Stage: 7. Later
+- Stage: 9. Making new templates
 
 ## What we agreed
 

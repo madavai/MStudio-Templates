@@ -9,7 +9,7 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 ## In one line
 
-The blueprint is being made, and decisions 1 to 16 and a plan of 19 steps in seven stages are written down. A moving mock of the engine is ready for the owner to try: one family of four slides, recoloured by two colours and a mood.
+The blueprint is being made, and decisions 1 to 17 and a plan of 36 steps in ten stages are written down. A moving mock of the engine is ready for the owner to try: one family of four slides, recoloured by two colours and a mood.
 
 ## Which build
 
@@ -39,8 +39,7 @@ Nothing yet.
 ## Waiting for the owner
 
 - Read the plan and say whether its stages and their order are right. Nothing is built before "start building".
-- Do the kept ideas belong to the first version or come later: step 11, step 12, step 13, step 14, step 15 and step 16 are for Later until you say.
-- The further ideas on the page "More ideas for the engine" are all in the mock to try, at the owner's word ("All the new ideas"). Say which of them go into the plan; none is a step yet.
+- Which steps belong to the first version. For Next now: the steps of stages 1, 2 and 3 without step 11, and step 17. Every kept idea is for Later until you say: step 11, step 12, step 13, step 14, step 15, step 16, and every step from step 20 to step 36.
 - How many company colours a person can set, two or up to five (step 1). An open page or a sign-in for customers, and where the engine runs (step 17).
 - The font on the slides (step 7), and whether the switch for each item's colour stays (step 9).
 - The mock, a plain HTML page with nine slides and four tabs of controls (Colours, Look, Brand, Create), all working except "From a sketch", which needs a model: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V

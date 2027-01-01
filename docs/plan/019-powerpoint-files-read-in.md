@@ -2,7 +2,7 @@
 
 - State: Wish
 - When: Later
-- Stage: 7. Later
+- Stage: 10. PowerPoint files
 
 ## What we agreed
 
