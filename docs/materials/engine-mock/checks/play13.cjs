@@ -1,7 +1,8 @@
 // Presses "the file stays the truth": an uploaded presentation is kept whole and only its colours are changed. For each file: drop it in,
 // read the roles, lock a colour, move the two colours and the mood, save, go back to the file's own colours, save again. Then it proves, part
 // by part, that nothing but colour values was changed. Writes pictures, prints a line a file, then `wrong []` and `errors []`.
-//   node checks/play13.cjs <the built mock> <a folder for the pictures> <a .pptx> [more .pptx ...]
+//   node checks/play13.cjs <the built mock> <a folder for the pictures> <a .pptx> <another .pptx> [more .pptx ...]
+// Two files at least: the lock on the colours is tried with a file other than the last, since a file's own colours are the ones set after it.
 // The saved files stay in the folder: <name>-moved.pptx and <name>-back.pptx. Not product code.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
