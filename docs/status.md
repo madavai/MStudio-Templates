@@ -94,7 +94,9 @@ There was no handover before this one: these are the choices taken for him since
 - To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
 - To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
-- Whether the trimmed mock is right, tab by tab: anything more to take out, or to bring back. Then the final blueprint is drafted from it.
+- The second trim of the mock, one by one (decision 49). Nothing is removed before he says "completed"; then the final blueprint is drafted.
+  - To remove, so far: 59 Icons by a word, 71 Icon library, 72 Numbers as pictures, 73 A picture in your colours (ticked on a card he closed: to be confirmed).
+  - To understand first: none named yet.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
