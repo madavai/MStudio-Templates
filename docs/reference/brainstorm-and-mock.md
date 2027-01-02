@@ -21,7 +21,7 @@ The session that talks with the owner changes the mock itself, a coordinator too
 
 1. Its parts stand in `docs/materials/engine-mock/`. `README.md` there says what each part is.
 2. Add the repository `madavai/madav-house-theme`, to read: the build takes the theme's stylesheet, fonts and wordmark from it. Adding a repository switches the locks off: run `node tools/setup.mjs` then, and `node tools/gate.mjs --ci` before you finish.
-3. Change the parts. `core.js` is the colour rule and the drawing of every page; `ui.js` is the controls; `pptx.js` reads an uploaded file; `kept.js` keeps one whole and changes only its colours; `studio.js` turns a page into editable objects, for the PowerPoint download and for the Studio's template file; `build.py` holds the page's frame and its cards.
+3. Change the parts. `core.js` is the colour rule and the drawing of every page; `ui.js` is the controls; `pptx.js` reads an uploaded file; `kept.js` keeps one whole and changes only its colours; `beside.js` holds what stands beside its slides; `studio.js` turns a page into editable objects, for the PowerPoint download and for the Studio's template file; `build.py` holds the page's frame and its cards.
 4. Build: `python3 build.py <the project folder of the theme> <the file to write>`, from that folder.
 5. Try it in a browser with the scripts in `checks/`: each presses the controls, writes pictures and prints what it found. Look at the pictures before you say anything works.
 6. Send the built file to the owner's artifact, slug `56b0a2f2-e0f3-4263-b86e-73dba733584e`, as `index.html`. Its capability `downloads` is declared.
@@ -69,11 +69,21 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - A page that is not the engine's: recoloured by rule, its shapes stay. Madav Studio's template file is not taken back: the Studio writes none of a changed deck.
 - A new dress: simple rules choose the page, a model would choose better. A page counts only when every word and figure is on it; else the words stand on a plain page. Pictures and animation are left out, a chart becomes its figures, 24 slides at most.
 - Places to type: what to write and how long is a rule's guess. In Madav Studio's template file each is marked `ph: 1`: a click only picks the text; emptied, it says "Add a text" and is not shown. PowerPoint has no such place on a plain slide.
-- A file kept whole: real. The PowerPoint tile gives his own file back, and only colour values in its XML differ. Nothing is rebuilt, so the other cards do nothing to it, and the page says so.
+- A file kept whole: real. The PowerPoint tile gives his own file back, and only colour values in its XML differ, with what he adds by a press. Nothing is rebuilt. A card that does nothing to it says "Not for your file".
 - Its colours' roles: sorted by a rule, from how light and how grey a colour is, how often and how large it stands, and what it stands on. He moves or locks one where the rule is wrong.
 - Its slides on the screen: the mock's own drawing, 60 at most, without shadows, 3D, charts, tables and animation. The file keeps all of it.
 - Its readability: worked out from where the shapes stand, without turned shapes. Ready table styles and words on a picture cannot be mended by a colour value: the page counts them.
 - Not moved in it: pictures, embedded sheets, colours written by a name (black, white), shadows in grey, animation, notes. A tint of a theme colour follows its theme colour; the tint itself stays.
+- One slide of it alone: real. A colour the theme names is written on that slide by its value. What the slide takes from its layout or theme without naming it stays the whole file's, and the page says so.
+- Added pages in it: real. They become further slides in the same file, on one of its layouts, with its master's drawings off. A signed file, one in the strict form, or one whose slide list cannot be read letter for letter takes none: the page says so.
+- Its menu: a tile for each of his slides, twelve at most, then for each run of slides. Nothing is put on his slides, so in PowerPoint they have no way back to it.
+- Short and standard on it: a rule keeps the first, the last, and the slides with a table, a chart or figures. The others are marked hidden.
+- Advice on it: rules count words, small letters, fonts, titles and contrast. Contrast is judged as its readability is.
+- Its notes: a rule writes them from the slide's words. Into the file on a press, as notes pages; a slide with its own notes keeps them.
+- Words for its pictures: the rule knows the slide's words, not what a picture shows, and writes which picture on which slide. Into the file on a press, where a picture has none.
+- Saving it: its colours, roles, names, hidden slides and added pages are kept on the device, the file itself is not. After a reload it has to be dropped in again.
+- It comes back changed: known by its name or by most of its words; roles, locks and names go over by colour. Pages the engine had added are then slides of the file like all others.
+- Its web story, film, summary, posts and handout: pictures of the mock's own drawing, without shadows, 3D, charts, tables and animation.
 - Figures from a dashboard: three made-up dashboards, and "A new day" makes the numbers up. The mark "live" is on the screen only.
 - Versions: real, twelve at most, on the device. Logos, photos and the "before" pictures are not in them.
 - From a sketch: not there at all.

@@ -28,7 +28,7 @@ const paged = () => state.scope === 'page' && !!PAGE[state.sel];
 const E = (k) => (paged() && state.over[state.sel] && k in state.over[state.sel] ? state.over[state.sel][k] : state[k]);
 const press = (el, on) => { el.classList.toggle('on', !!on); el.setAttribute(el.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(!!on)); };
 const seg = (id, v) => $(id).querySelectorAll('button').forEach((b) => press(b, b.dataset.v === String(v)));
-const safe = (t) => esc(t).slice(0, 40);
+const safe = (t) => esc(t).slice(0, 40), sizeNow = () => (keptOn() ? [960, +(960 * KF.H / KF.W).toFixed(2)] : FMT[state.fmt]);   // beside a kept file a page takes the form of its slides
 const deckOf = () => state.pages.split(',').filter((k) => PAGE[k]);
 // the deck as it is shown and saved: his pages, and after each the pages the engine adds to it (a zoom, a list that goes on)
 let allPages = []; const deckAll = () => allPages.slice();
@@ -69,7 +69,7 @@ function dress(P, k, i, chosen, secs, secIts, W, H) {
   return o;
 }
 function health(P, S, chosen, objs, all) {
-  if (keptOn()) return [['ok', 'This is your own file. Only its colours are looked after here.']];
+  if (keptOn()) return keptHealth(chosen);
   const l = [], g = guard(P, S.its), named = state.steps.split(',').filter((x) => x.trim()).length >= 2;
   if (!chosen.length) l.push(['warn', 'No page is chosen yet. Pick a ready deck or add a page.']);
   else { if (chosen.indexOf('cover') < 0) l.push(['warn', 'Your deck has no starting page.', 'cover', 'Add it']);
@@ -88,12 +88,12 @@ const PROC = { 0: 'Items', 6: 'Arrows', 1: 'Stairs', 2: 'Cycle', 5: 'Funnel', 3:
 
 // the deck of `state`, ready to be drawn page by page: painted here, and drawn small for the versions (both.js)
 function sheet() {
-  ownPages(); const P = rule(state), S = slides(P, Object.assign({}, state, { _bare: 1 })), mine1 = deckOf(), worn = {};
+  ownPages(); const P = rule(state), S = slides(P, Object.assign({}, state, { _bare: 1 }, keptOn() ? { fmt: 'wide' } : {})), mine1 = deckOf(), worn = {};
   // a page that wears a design of its own is drawn from its own settings, and so are the pages the engine adds to it
-  const drawn = (k) => { const ov = state.over[k]; if (!ov) return S; if (!worn[k]) { const m = Object.assign({}, state, ov, { _bare: 1 }); worn[k] = slides(Object.assign({}, P, { look: m.look }), m); } return worn[k]; };
+  const drawn = (k) => { const ov = state.over[k]; if (!ov || isUp(k)) return S; if (!worn[k]) { const m = Object.assign({}, state, ov, { _bare: 1 }, keptOn() ? { fmt: 'wide' } : {}); worn[k] = slides(Object.assign({}, P, { look: m.look }), m); } return worn[k]; };
   const chosen = [].concat(...mine1.map((k) => [k].concat(drawn(k).more[k] || [])));
   chosen.forEach((k) => { const b = baseOf(k); if (b !== k && !PAGE[k]) PAGE[k] = PAGE[b] + (b === 'agenda' ? ', continued' : ', part ' + k.split('~')[1]); });
-  const W = FMT[state.fmt][0], H = FMT[state.fmt][1], k0 = Math.min(W / 960, H / 540), tx = (W - 960 * k0) / 2, ty = (H - 540 * k0) / 2, gk = Math.max(W / 960, H / 540);
+  const [W, H] = sizeNow(), k0 = Math.min(W / 960, H / 540), tx = (W - 960 * k0) / 2, ty = (H - 540 * k0) / 2, gk = Math.max(W / 960, H / 540);
   const secs = []; chosen.forEach((k) => { const g = groupOf(k); if (secs.indexOf(g) < 0) secs.push(g); }); const secIts = P.set(Math.max(2, secs.length));
   // one page: what it is, and what stands on it
   const page = (k, i) => { const ov = state.over[baseOf(k)], Sk = drawn(baseOf(k)), pg = ownPage(k, P) || Sk.pages[k], sc = Math.min(state.margin ? 0.92 : 1, 1 - 0.16 * (ov && 'pad' in ov ? ov.pad : state.pad) / 100);
@@ -106,7 +106,7 @@ function paint() {
   const Q = sheet(), { P, S, mine1, chosen, W, H } = Q; allPages = chosen; chosen.forEach((k) => { if (!holders[k]) makeHolder(k, PAGE[k]); });
   document.documentElement.dataset.theme = state.face;
   $('defs').innerHTML = defsOf(P, state);
-  const fresh = shownPages !== chosen.join(); shownPages = chosen.join(); mendLost = 0;
+  const deckKey = chosen.join() + (keptOn() ? '|' + keptLeft().join() : ''), fresh = shownPages !== deckKey; shownPages = deckKey; mendLost = 0;
   Object.keys(holders).forEach((k) => { holders[k].hidden = chosen.indexOf(k) < 0; });
   const objs = {};
   chosen.forEach((k, i) => { const h = holders[k], svg = h.firstChild, { Sk, pg, html } = Q.page(k, i); if (fresh) $('slides').appendChild(h);
@@ -121,18 +121,18 @@ function paint() {
     if (POINTS[k]) { const c = state.call[k], at = (k === 'table' && [0, 4].indexOf(state.tv) < 0), row = h.querySelector('[data-callrow]'), hint = h.querySelector('[data-callhint]'), on = !!c && !at && !!svg.querySelector('[data-point="' + k + ':' + c.i + '"]'), inp = h.querySelector('[data-callt]'); row.hidden = !on; hint.hidden = on || at; if (on && document.activeElement !== inp) inp.value = c.t; } });
   $('empty').hidden = chosen.length > 0; $('slides').classList.toggle('cb', !!state.cb);
   if (fresh) {
-    $('deck').innerHTML = chosen.map((k, i) => baseOf(k) !== k ? '<div role="listitem" class="at-li"><button type="button" class="at-li-go" data-go="' + k + '"><span class="at-li-t at-quiet">' + (i + 1) + '\u2002' + PAGE[k] + '</span></button></div>' : '<div role="listitem" class="at-li has-aside"><button type="button" class="at-li-go" data-go="' + k + '"><span class="at-li-t">' + (i + 1) + '\u2002' + PAGE[k] + '</span></button><span class="at-li-aside"><button type="button" class="icon-btn" data-mv="' + k + ':-1" title="Move up" aria-label="Move ' + PAGE[k] + ' up"' + (mine1.indexOf(k) ? '' : ' disabled') + '>' + IC.ArrowUp + '</button><button type="button" class="icon-btn down" data-mv="' + k + ':1" title="Move down" aria-label="Move ' + PAGE[k] + ' down"' + (mine1.indexOf(k) < mine1.length - 1 ? '' : ' disabled') + '>' + IC.ArrowUp + '</button><button type="button" class="icon-btn" data-rm="' + k + '" title="Take out" aria-label="Take ' + PAGE[k] + ' out">' + IC.X + '</button></span></div>').join('');
+    $('deck').innerHTML = chosen.map((k, i) => baseOf(k) !== k ? '<div role="listitem" class="at-li"><button type="button" class="at-li-go" data-go="' + k + '"><span class="at-li-t at-quiet">' + (i + 1) + '\u2002' + PAGE[k] + '</span></button></div>' : '<div role="listitem" class="at-li has-aside"><button type="button" class="at-li-go" data-go="' + k + '"><span class="at-li-t">' + (i + 1) + '\u2002' + PAGE[k] + '</span></button><span class="at-li-aside">' + (keptOn() && isUp(k) ? '' : '<button type="button" class="icon-btn" data-mv="' + k + ':-1" title="Move up" aria-label="Move ' + PAGE[k] + ' up"' + (mine1.indexOf(k) ? '' : ' disabled') + '>' + IC.ArrowUp + '</button><button type="button" class="icon-btn down" data-mv="' + k + ':1" title="Move down" aria-label="Move ' + PAGE[k] + ' down"' + (mine1.indexOf(k) < mine1.length - 1 ? '' : ' disabled') + '>' + IC.ArrowUp + '</button>') + '<button type="button" class="icon-btn" data-rm="' + k + '" title="Take out" aria-label="Take ' + PAGE[k] + ' out">' + IC.X + '</button></span></div>').join('') + (keptOn() ? keptLeftRows() : '');
     $('deckn').textContent = String(chosen.length);
     $('shelf').innerHTML = GROUPS.map(([g, ks]) => '<div class="at-field"><span class="at-field-l">' + g + '</span><div class="at-row wrap">' + ks.map((k) => '<button type="button" class="at-press at-chip' + (chosen.indexOf(k) >= 0 ? ' on' : '') + '" data-add="' + k + '" aria-pressed="' + (chosen.indexOf(k) >= 0) + '">' + PAGE[k] + '</button>').join('') + '</div></div>').join('');
     $('mydecks').innerHTML = chipList(decks.map((d) => ({ name: d.name + ' \u00b7 ' + d.pages.split(',').length })), false);
   }
   const hl = healthNow = health(P, S, mine1, objs, chosen), hs = JSON.stringify(hl);
   if (hs !== lastHealth) { lastHealth = hs; $('coachlist').innerHTML = $('health').innerHTML = hl.map((x) => '<div class="line"><span class="at-chip ' + x[0] + '">' + (x[0] === 'ok' ? 'Good' : 'Look') + '</span><span class="grow">' + x[1] + '</span>' + (x[2] ? '<button type="button" class="at-press at-btn" data-mend="' + x[2] + '">' + x[3] + '</button>' : '') + '</div>').join(''); }
-  [1, 2].forEach((k) => { const c = state['c' + k]; $('sw' + k).firstChild.style.background = c; $('cv' + k).textContent = c.toUpperCase(); if (document.activeElement !== $('h' + k)) $('h' + k).value = Math.round(lch(c).H) % 360; });
+  const Pc = paged() && isUp(state.sel) ? rule(Object.assign({}, state, state.over[state.sel])) : P; [1, 2].forEach((k) => { const c = E('c' + k); $('sw' + k).firstChild.style.background = c; $('cv' + k).textContent = c.toUpperCase(); if (document.activeElement !== $('h' + k)) $('h' + k).value = Math.round(lch(c).H) % 360; });
   RANGES.forEach((k) => { if (document.activeElement !== $(k)) $(k).value = E(k); });
-  $('vbar').style.background = 'linear-gradient(90deg,' + P.calm + ',' + state.c1 + ')';
-  $('combos').innerHTML = P.combos.map(([nm, c]) => '<button type="button" class="at-swatch at-press' + (c === state.c2 ? ' on' : '') + '" data-c="' + c + '" title="' + nm + '" aria-label="' + nm + '"><i style="background:linear-gradient(135deg,' + state.c1 + ',' + c + ')"></i></button>').join('');
-  $('twin').textContent = state.light < 50 ? 'Show the light twin' : 'Show the dark twin';
+  $('vbar').style.background = 'linear-gradient(90deg,' + P.calm + ',' + E('c1') + ')';
+  $('combos').innerHTML = Pc.combos.map(([nm, c]) => '<button type="button" class="at-swatch at-press' + (c === E('c2') ? ' on' : '') + '" data-c="' + c + '" title="' + nm + '" aria-label="' + nm + '"><i style="background:linear-gradient(135deg,' + E('c1') + ',' + c + ')"></i></button>').join('');
+  $('twin').textContent = E('light') < 50 ? 'Show the light twin' : 'Show the dark twin';
   const g = keptOn() ? keptGuard() : guard(P, S.its); $('guard').innerHTML = '<span class="at-chip ' + g.tone + '">' + (g.tone === 'ok' ? 'Good' : 'Look') + '</span><span class="grow">' + g.words + '</span>' + (g.mend ? '<button type="button" class="at-press at-btn" data-mend="colours">Mend it</button>' : '');
   SEGS.forEach((k) => seg(k, E(k)));
   const isD = (d) => DKEYS.every((k) => E(k) === d[k]), now = ALLD().find(isD);
@@ -140,12 +140,12 @@ function paint() {
   if (state.tab === 'design') { $('designs').innerHTML = DESIGNS.map(thumb).join('') + mine.map((d, i) => thumb(d, DESIGNS.length + GALLERY.length + i)).join(''); $('gallery').innerHTML = GALLERY.map((d, i) => thumb(d, DESIGNS.length + i)).join(''); }
   const warns = hl.filter((x) => x[0] === 'warn').length, score = Math.max(20, 100 - warns * 11 - Object.keys(state.over).length * 2);
   $('score').innerHTML = '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--line-strong)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (188.5 * score / 100).toFixed(1) + ' 188.5" transform="rotate(-90 36 36)"/><text x="36" y="43" text-anchor="middle" font-size="20" fill="currentColor">' + score + '</text></svg><span class="grow">' + (warns ? warns + (warns === 1 ? ' thing weakens' : ' things weaken') + ' this deck. Each has a press that mends it.' : 'Nothing weakens this deck.') + '</span>';
-  seg('pface', state.light < 50 ? 'dark' : 'light');
+  seg('pface', E('light') < 50 ? 'dark' : 'light');
   $('tastetx').textContent = topOf('shape') || topOf('look') ? 'So far you lean to ' + [topOf('shape'), topOf('look'), topOf('frame')].filter(Boolean).join(', ') + '. Surprise me leans that way too.' : 'Pick shapes, looks and designs: the engine remembers what you keep, and Surprise me follows.';
   $('schedtx').textContent = state.sched === 'none' ? 'Choose how often the deck is made anew from its figures.' : 'The deck would be made anew every ' + (state.sched === 'week' ? 'Monday' : 'first day of the month') + '. In the mock nothing runs by itself: press the button to see it.';
   $('libtx').textContent = 'Everything saved here wears the brand you set now. Change a colour or the logo, and your ' + decks.length + ' saved decks and ' + mine.length + ' own designs follow at once.';
   $('mine').innerHTML = chipList(mine, false);
-  $('scopetx').textContent = state.scope === 'all' ? 'What you change here changes every page.' : paged() ? 'What you change now changes only "' + PAGE[state.sel] + '": its design, frame, headings and format. The colours stay the family\u2019s.' : 'Press the pencil under a page to choose it.';
+  $('scopetx').textContent = state.scope === 'all' ? 'What you change here changes every page.' : paged() && isUp(state.sel) ? 'What you change now moves only the colours of "' + PAGE[state.sel] + '".' : paged() ? 'What you change now changes only "' + PAGE[state.sel] + '": its design, frame, headings and format. The colours stay the family\u2019s.' : 'Press the pencil under a page to choose it.';
   $('clearover').hidden = !state.over[state.sel]; seg('len', state.len); TOGS.forEach((k) => press($(k), state[k]));
   press($('upOwn'), state.upOwn); $('upbox').hidden = !UP.n || UP.keep;
   const on = state.blocks.split(','); $('blocks').querySelectorAll('button').forEach((b) => press(b, on.indexOf(b.dataset.v) >= 0));
@@ -166,7 +166,7 @@ function paint() {
   $('stat').innerHTML = Array.from({ length: n }, (_, i) => { const v = +(state.stat[i] || 0); return '<button type="button" class="at-press at-chip' + (v ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (v > 0) + '">' + (i + 1) + ' ' + esc(cut(nowSteps[i] || '', 10)) + ' \u00b7 ' + ['To do', 'Doing', 'Done'][v] + '</button>'; }).join('');
   $('count').style.opacity = nowSteps.length >= 2 ? '0.5' : '';
   $('face').querySelector('.at-li-t').textContent = state.face === 'dark' ? 'Light face' : 'Dark face';
-  const says = { 'y-colours': state.c1.toUpperCase() + ' to ' + state.c2.toUpperCase(), 'y-mood': state.light < 50 ? 'Dark' : 'Light', 'y-shape': $('shape').querySelector('.on') ? $('shape').querySelector('.on').textContent : '', 'y-look': state.look[0].toUpperCase() + state.look.slice(1),
+  const says = { 'y-colours': E('c1').toUpperCase() + ' to ' + E('c2').toUpperCase(), 'y-mood': E('light') < 50 ? 'Dark' : 'Light', 'y-shape': $('shape').querySelector('.on') ? $('shape').querySelector('.on').textContent : '', 'y-look': state.look[0].toUpperCase() + state.look.slice(1),
     'y-pat': state.pat === 'none' ? 'None' : state.pat[0].toUpperCase() + state.pat.slice(1), 'y-kind': PROC[state.lp], 'y-steps': n + ' steps', 'y-fmt': state.fmt[0].toUpperCase() + state.fmt.slice(1), 'y-health': hl[0][0] === 'ok' ? 'Good' : hl.length + ' to look at',
     'y-motion': state.motion[0].toUpperCase() + state.motion.slice(1), 'y-every': state.few ? 'Few words' : 'More detail', 'y-rules': state.logoAt === 'none' ? 'No logo place' : 'Logo on every page', 'y-read': g.tone === 'ok' ? 'Good' : 'Look', 'y-design': now ? now.name : 'Your own', 'y-scope': paged() ? PAGE[state.sel] : 'All pages', 'y-score': String(score) };
   says['y-zoom'] = state.zoomP || state.zoomM ? 'On' : 'Off'; says['y-count'] = n + (n === 2 || n <= 6 ? ' in one row' : ' in rows');
@@ -174,10 +174,10 @@ function paint() {
   thinking(S); company(P); inFront(S); bothWays(Q);
   wearUpload(P); keptPaint();
 }
-function set(part0) { const part = Object.assign({}, part0); keptTouch(part);
-  if (paged() && !('scope' in part) && !('sel' in part)) { const o = Object.assign({}, state.over[state.sel]); let hit = false; Object.keys(part).forEach((k) => { if (OVERK.indexOf(k) >= 0) { o[k] = part[k]; delete part[k]; hit = true; } }); if (hit) state.over = Object.assign({}, state.over, { [state.sel]: o }); }
+function set(part0) { const part = Object.assign({}, part0); keptPage(part); keptTouch(part);
+  if (paged() && !isUp(state.sel) && !('scope' in part) && !('sel' in part)) { const o = Object.assign({}, state.over[state.sel]); let hit = false; Object.keys(part).forEach((k) => { if (OVERK.indexOf(k) >= 0) { o[k] = part[k]; delete part[k]; hit = true; } }); if (hit) state.over = Object.assign({}, state.over, { [state.sel]: o }); }
   Object.assign(state, part); keptRule(); paint(); }
-function setPages(p, more) { baseDeck = p; set(Object.assign({ pages: p, len: 'full' }, more || {})); }
+function setPages(p, more) { baseDeck = p; set(Object.assign({ pages: p, len: keptOn() && /(^|,)u\d/.test(p) ? state.len : 'full' }, more || {})); }
 function play() { const el = $('slides'); if (state.motion === 'none') return; el.classList.remove('play'); paint(); void el.offsetWidth; el.classList.add('play'); clearTimeout(play.t); play.t = setTimeout(() => el.classList.remove('play'), 2600); }
 
 // ---- choosing pages: ready decks, kits, audiences, lengths, the shelf, the list
@@ -193,10 +193,10 @@ Object.keys(PRESETS).forEach((id) => $(id).addEventListener('click', (e) => { co
 const PRIO = ['cover', 'closing', 'process', 'metrics', 'figures', 'agenda', 'growth', 'timeline', 'sales', 'finance', 'compare', 'next', 'statement', 'roadmap', 'team'];
 function byLen(base, len) { const l = base.split(',').filter((k) => PAGE[k]), max = len === 'short' ? 5 : len === 'standard' ? 10 : 99; if (l.length <= max) return l.join(',');
   const keep = l.slice().sort((a, b) => ((PRIO.indexOf(a) + 1) || 99) - ((PRIO.indexOf(b) + 1) || 99)).slice(0, max); return l.filter((k) => keep.indexOf(k) >= 0).join(','); }
-$('len').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (state.len === 'full' || !baseDeck) baseDeck = state.pages; set({ len: b.dataset.v, pages: byLen(baseDeck, b.dataset.v) }); });
-function addPage(k) { const l = deckOf(), at = l.indexOf(k); if (at >= 0) l.splice(at, 1); else if (k === 'cover') l.unshift(k); else if (k === 'menu') l.splice(l[0] === 'cover' ? 1 : 0, 0, k); else { const end = l.findIndex((x) => ['next', 'closing', 'questions'].indexOf(x) >= 0); if (end < 0 || ['closing', 'questions'].indexOf(k) >= 0) l.push(k); else l.splice(end, 0, k); } setPages(l.join(',')); }
-const MEND = { cover: () => addPage('cover'), closing: () => addPage('closing'), standard: () => { baseDeck = state.pages; set({ len: 'standard', pages: byLen(state.pages, 'standard') }); }, few: () => set({ few: 1 }),
-  colours: () => keptOn() ? keptMend() : set({ light: lch(state.c1).L + lch(state.c2).L > 1.2 ? 12 : 94 }), safe: () => set({ safe: 1 }), five: () => set({ count: 5 }), heads: () => set({ heads: 1 }) };
+$('len').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (keptOn()) { keptLen(b.dataset.v); return; } if (state.len === 'full' || !baseDeck) baseDeck = state.pages; set({ len: b.dataset.v, pages: byLen(baseDeck, b.dataset.v) }); });
+function addPage(k) { if (keptOn()) { keptAdd(k); return; } const l = deckOf(), at = l.indexOf(k); if (at >= 0) l.splice(at, 1); else if (k === 'cover') l.unshift(k); else if (k === 'menu') l.splice(l[0] === 'cover' ? 1 : 0, 0, k); else { const end = l.findIndex((x) => ['next', 'closing', 'questions'].indexOf(x) >= 0); if (end < 0 || ['closing', 'questions'].indexOf(k) >= 0) l.push(k); else l.splice(end, 0, k); } setPages(l.join(',')); }
+const MEND = { cover: () => addPage('cover'), closing: () => addPage('closing'), standard: () => { if (keptOn()) { keptLen('standard'); return; } baseDeck = state.pages; set({ len: 'standard', pages: byLen(state.pages, 'standard') }); }, few: () => set({ few: 1 }),
+  colours: () => keptOn() ? keptMend() : set({ light: lch(state.c1).L + lch(state.c2).L > 1.2 ? 12 : 94 }), safe: () => set({ safe: 1 }), five: () => set({ count: 5 }), heads: () => set({ heads: 1 }), kalt: () => { kfSet({ descr: 1 }); set({ alt: 1 }); } };
 function pageClick(e) {
   const lay = e.target.closest('[data-lay]'), rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]'), mv = e.target.closest('[data-mv]'), go = e.target.closest('[data-go]'), mend = e.target.closest('[data-mend]'), op = e.target.closest('[data-open]');
   const bu = e.target.closest('[data-build]'), bn = e.target.closest('[data-bnext]'), bb = e.target.closest('[data-bback]');
@@ -207,8 +207,10 @@ function pageClick(e) {
   if (off) { pointAt(off.dataset.calloff, -1); return; }
   if (pt) { const q = pt.dataset.point.split(':'), c = state.call[q[0]]; pointAt(q[0], c && c.i === +q[1] ? -1 : +q[1]); return; }
   if (sel && locked(sel.dataset.sel)) { approvedSays(sel.dataset.sel); return; }
-  if (sel) { const k = sel.dataset.sel, on = state.sel !== k; set({ sel: on ? k : '', scope: on ? 'page' : 'all', tab: 'design' }); }
+  if (sel) { const k = sel.dataset.sel, on = state.sel !== k; set({ sel: on ? k : '', scope: on ? 'page' : 'all', tab: isUp(k) && keptOn() ? 'col' : 'design' }); }
   else if (lay) { const k = lay.dataset.lay; set({ [k]: (state[k] + 1) % LMAX[k] }); }
+  else if (rm && keptOn() && isUp(rm.dataset.rm)) keptLeave(rm.dataset.rm);
+  else if (e.target.closest('[data-kin]')) keptBring(e.target.closest('[data-kin]').dataset.kin);
   else if (rm) setPages(deckOf().filter((x) => x !== rm.dataset.rm).join(','));
   else if (add) addPage(add.dataset.add);
   else if (mv) { const q = mv.dataset.mv.split(':'), l = deckOf(), i = l.indexOf(q[0]), j = i + (+q[1]); if (i >= 0 && j >= 0 && j < l.length) { l.splice(i, 1); l.splice(j, 0, q[0]); setPages(l.join(',')); } }
@@ -217,9 +219,9 @@ function pageClick(e) {
   else if (op) set({ open: +op.dataset.open });
 }
 ['slides', 'side', 'props'].forEach((id) => $(id).addEventListener('click', pageClick));
-$('savedeck').addEventListener('click', () => { if (!deckOf().length) return; decks = [{ name: 'My deck ' + (decks.length + 1), pages: state.pages }].concat(decks).slice(0, 8); shownPages = null; paint(); });
+$('savedeck').addEventListener('click', () => { if (!deckOf().length) return; if (keptOn()) { keptSave(); return; } decks = [{ name: 'My deck ' + (decks.length + 1), pages: state.pages }].concat(decks).slice(0, 8); shownPages = null; paint(); });
 function listPress(id, get, use, drop) { $(id).addEventListener('click', (e) => { const x = e.target.closest('[data-x]'), c = e.target.closest('[data-i]'); if (x) { drop(+x.dataset.x); shownPages = null; paint(); } else if (c) use(get()[+c.dataset.i]); }); }
-listPress('mydecks', () => decks, (d) => setPages(d.pages), (i) => decks.splice(i, 1));
+listPress('mydecks', () => decks, (d) => (d.s ? keptBack(d.s) : setPages(d.pages)), (i) => { decks.splice(i, 1); keepKept(); });
 ['designs', 'gallery'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Object.assign({}, ALLD()[+b.dataset.d]); delete d.name; like('shape', d.shape); like('look', d.look); like('frame', d.frame); set(d); }));
 $('dsave').addEventListener('click', () => { const d = { name: $('dname').value.trim() || 'My design ' + (mine.length + 1) }; DKEYS.forEach((k) => { d[k] = E(k); }); mine = mine.filter((x) => x.name !== d.name).concat([d]).slice(-8); $('dname').value = ''; paint(); });
 $('clearover').addEventListener('click', () => { const o = Object.assign({}, state.over); delete o[state.sel]; state.over = o; paint(); });
@@ -242,14 +244,14 @@ listPress('shared', () => shared, (f) => { const p = {}; FAMILY.forEach((k) => {
 TABS.forEach((k) => $('t-' + k).addEventListener('click', () => set({ tab: k })));
 $('face').addEventListener('click', () => set({ face: state.face === 'dark' ? 'light' : 'dark' }));
 [1, 2].forEach((k) => {
-  $('h' + k).addEventListener('input', (e) => { const o = lch(state['c' + k]); set({ ['c' + k]: hex(o.L, Math.max(o.C, 0.1), +e.target.value) }); });
+  $('h' + k).addEventListener('input', (e) => { const o = lch(E('c' + k)); set({ ['c' + k]: hex(o.L, Math.max(o.C, 0.1), +e.target.value) }); });
   $('sw' + k).addEventListener('click', () => openColours(k));
 });
 RANGES.forEach((k) => $(k).addEventListener('input', (e) => set({ [k]: +e.target.value })));
 $('combos').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) set({ c2: b.dataset.c }); });
 // the other face of the same template: a dark ground answers with a clear light one, and back
 const flip = (l) => (l < 50 ? Math.round(100 - 0.4 * l) : Math.round(clamp((100 - l) / 0.4, 5, 45)));
-$('twin').addEventListener('click', () => set({ light: flip(state.light) }));
+$('twin').addEventListener('click', () => set({ light: flip(E('light')) }));
 SEGS.forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (id === 'shape' || id === 'look' || id === 'frame') like(id, b.dataset.v); set({ [id]: /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v }); if (id === 'motion') play(); }));
 TOGS.forEach((id) => $(id).addEventListener('click', () => set({ [id]: state[id] ? 0 : 1 })));
 $('upOwn').addEventListener('click', () => set({ upOwn: state.upOwn ? 0 : 1 }));
@@ -291,7 +293,7 @@ if (document.fonts && document.fonts.ready) { const anew = () => { measure.forge
 const MOODS = { calm: { c1: '#2a9d8f', c2: '#8ecae6', light: 90, vivid: 35, look: 'soft', shape: 'round', depth: 35, pat: 'waves' }, bold: { c1: '#e63946', c2: '#1d4ed8', light: 12, vivid: 95, look: 'bold', shape: 'sharp', depth: 70, pat: 'none' },
   tech: { c1: '#00d5ff', c2: '#7c4dff', light: 8, vivid: 85, look: 'neon', shape: 'hex', depth: 50, pat: 'circuit' }, luxury: { c1: '#e0b75a', c2: '#b8763a', light: 8, vivid: 30, look: 'glass', shape: 'circle', depth: 85, pat: 'map' },
   playful: { c1: '#ff5d8f', c2: '#ffb703', light: 92, vivid: 90, look: 'soft', shape: 'blob', depth: 55, pat: 'dots' } };
-$('moodw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = Object.assign({}, MOODS[b.dataset.v]); if (state.brandLock) { delete m.c1; delete m.c2; } set(m); });
+$('moodw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = Object.assign({}, MOODS[b.dataset.v]); if (state.brandLock) { delete m.c1; delete m.c2; } set(colourOnly(m)); });
 const any = (l) => l[Math.floor(Math.random() * l.length)];
 $('surprise').addEventListener('click', () => {
   const p = {};
@@ -299,7 +301,7 @@ $('surprise').addEventListener('click', () => {
   if (!state.kLook) { p.look = anyT('look', ['soft', 'bold', 'glass', 'neon']); p.depth = 30 + Math.round(Math.random() * 60); p.pat = any(['none', 'waves', 'dots', 'circuit', 'map', 'aurora']); p.flow = Math.round(Math.random() * 100); p.many = any([0, 0, 1]); p.frame = any(['panes', 'band', 'frame', 'orbit', 'clean']); p.headS = any(['left', 'centre', 'bar']); }
   if (!state.kShape) p.shape = anyT('shape', ['ribbon', 'sharp', 'round', 'circle', 'hex', 'blob']);
   if (!state.kLay) { p.lp = any([0, 1, 2, 3, 4, 5, 6]); p.lt = any([0, 1]); p.lf = any([0, 1]); p.tv = any([0, 1, 2, 3]); }
-  set(p);
+  set(colourOnly(p));
 });
 
 // ---- a wall of twelve versions of the process; one press makes the family like it
@@ -334,14 +336,14 @@ function readPicture(file, done, fail) { if (!file || !/^image\//.test(file.type
   fr.readAsDataURL(file);
 }
 function readLogo(file) { readPicture(file, (r) => { logoUrl = r.url; logoAR = r.ar; found = r.cols; $('droptx').textContent = safe(file.name);
-  if (!found.length) { $('foundtx').textContent = 'The logo is placed. No colour was found in it: it is black, white or grey.'; paint(); return; }
-  if (state.brandLock) { $('foundtx').textContent = 'The logo is placed. The colours are locked, so they stay.'; paint(); return; }
-  $('foundtx').textContent = found.length > 1 ? 'The two most used became your first and second colour. Press another to swap it in.' : 'One colour was found and became your first colour.';
+  if (!found.length) { $('foundtx').textContent = (keptOn() ? '' : 'The logo is placed. ') + 'No colour was found in it: it is black, white or grey.'; paint(); return; }
+  if (state.brandLock) { $('foundtx').textContent = (keptOn() ? '' : 'The logo is placed. ') + 'The colours are locked, so they stay.'; paint(); return; }
+  $('foundtx').textContent = found.length > 1 ? 'The two most used became your first and second colour. Press another to swap it in.' : 'One colour was found and became your first colour.'; if (keptOn()) $('foundtx').textContent += KLOGO;
   set(found.length > 1 ? { c1: found[0], c2: found[1] } : { c1: found[0] }); }, (why) => { $('foundtx').textContent = why; }); }
 function readPhoto(file) { readPicture(file, (r) => { photoUrl = r.url; $('pdroptx').textContent = safe(file.name); if (deckOf().indexOf('profile') < 0) addPage('profile'); else paint(); }, (why) => { $('pdroptx').textContent = why; }); }
 function readStyle(file) { readPicture(file, (r) => { const dark = r.L < 0.55, p = { light: dark ? 14 : 90, vivid: clamp(Math.round(r.C * 560), 20, 95), look: r.C > 0.12 && dark ? 'neon' : r.C < 0.05 ? 'glass' : r.C > 0.1 ? 'bold' : 'soft', depth: dark ? 70 : 45, pat: 'aurora' };
   if (!state.brandLock && r.cols.length) { p.c1 = r.cols[0]; if (r.cols[1]) p.c2 = r.cols[1]; }
-  $('sdroptx').textContent = safe(file.name); $('stx').textContent = 'Taken from the picture: ' + (r.cols.length ? Math.min(2, r.cols.length) + ' colours, ' : '') + 'a ' + (dark ? 'dark' : 'light') + ' mood and the ' + p.look + ' look.' + (state.brandLock ? ' The colours are locked, so they stay.' : ''); set(p); }, (why) => { $('stx').textContent = why; }); }
+  $('sdroptx').textContent = safe(file.name); $('stx').textContent = 'Taken from the picture: ' + (r.cols.length ? Math.min(2, r.cols.length) + ' colours, ' : '') + 'a ' + (dark ? 'dark' : 'light') + ' mood' + (keptOn() ? '. On your file that is all.' : ' and the ' + p.look + ' look.') + (state.brandLock ? ' The colours are locked, so they stay.' : ''); set(colourOnly(p)); }, (why) => { $('stx').textContent = why; }); }
 [['logo', 'drop', readLogo], ['guest', 'gdrop', readGuest], ['photo', 'pdrop', readPhoto], ['sfile', 'sdrop', readStyle]].forEach(([inp, zone, fn]) => {
   $(inp).addEventListener('change', (e) => { fn(e.target.files[0]); e.target.value = ''; });
   ['dragover', 'dragleave', 'drop'].forEach((k) => $(zone).addEventListener(k, (e) => { e.preventDefault(); $(zone).classList.toggle('over', k === 'dragover'); if (k === 'drop') fn(e.dataTransfer.files[0]); }));
@@ -412,9 +414,9 @@ async function save(filename, data, type) {
   if (window.claude && window.claude.use) { tell('Saving is not ready in this view yet. Try again in a moment.'); return; }
   const a = document.createElement('a'), url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); tell('Saved as ' + filename + '.');
 }
-const upVars = () => UP.colours.map((c, i) => '--u' + i + ':' + $('slides').style.getPropertyValue('--u' + i)).join(';');
+const upVars = (k) => UP.colours.map((c, i) => '--u' + i + ':' + (UP.keep && KF ? wornBy(k, i) : $('slides').style.getPropertyValue('--u' + i))).join(';');
 function pageSvg(k, withDefs) { const svg = holders[k].firstChild.cloneNode(true); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.removeAttribute('role'); if (!svg.getAttribute('font-family')) svg.setAttribute('font-family', FONTS[state.font]);
-  if (holders[k].dataset.up) svg.setAttribute('style', upVars());
+  if (holders[k].dataset.up) svg.setAttribute('style', upVars(k));
   if (withDefs) { const d = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); d.innerHTML = $('defs').innerHTML; svg.insertBefore(d, svg.firstChild); const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = FONTCSS; svg.insertBefore(st, svg.firstChild); }
   return svg; }
 // a page for the web: its words for who cannot see it, its tiles as links, its items marked where it builds up
@@ -426,15 +428,15 @@ const WEBCSS = 'section.bu{cursor:pointer}.it{transition:opacity .3s}.it.off{opa
 const WEBJS = ';(function(){var all=[].slice.call(document.querySelectorAll("section"));function items(s){return [].slice.call(s.querySelectorAll(".d .it")).map(function(g,i){return [g,s.querySelectorAll(".l .it")[i]]})}function show(s,n){var q=items(s);n=Math.max(1,Math.min(q.length+1,n));s.setAttribute("data-at",n);q.forEach(function(p,i){p.forEach(function(g){if(g){g.classList.toggle("off",i>=n);g.classList.toggle("dim",n<=q.length&&i<n-1);g.classList.toggle("on",n<=q.length&&i===n-1)}})});s.querySelector(".nx").textContent=n>q.length?"All "+q.length:n+" / "+q.length+" \u203a"}function at(s){return +s.getAttribute("data-at")}'
   + 'all.forEach(function(s){if(s.className!=="bu")return;var b=document.createElement("button");b.type="button";b.className="nx";b.setAttribute("aria-label","Next item");s.appendChild(b);show(s,1);s.addEventListener("click",function(e){if(e.target.closest("a"))return;show(s,at(s)>items(s).length?1:at(s)+1)})});'
   + 'addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var best=0,cur=0;all.forEach(function(s,i){var r=s.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>best+1){best=v;cur=i}});var s=all[cur];e.preventDefault();if(s.className==="bu"&&(d>0?at(s)<=items(s).length:at(s)>1)){show(s,at(s)+d);return}var t=all[cur+d];if(t)t.scrollIntoView({block:"center"})})})()';
-$('dlHtml').addEventListener('click', () => { if (keptOn()) { $('dlsay').textContent = 'A file that is kept whole has no web story. Press PowerPoint to get it back.'; return; } const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
+$('dlHtml').addEventListener('click', () => { const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
   rest(); const grab = () => ({ defs: $('defs').innerHTML, pages: ks.map((k) => webPage(k, ks)), bg: rule(state).gr1 }), menuAt = ks.indexOf('menu'), homes = menuAt < 0 ? [] : menuTiles(state.pages).map((x) => x.k), ups = ks.filter((k) => isBuilt(k));
-  const here = grab(), was = state.light; state.light = flip(was); paint(); const twin = grab(); state.light = was; paint();
+  const one = keptOn(), here = grab(), was = one ? (lum(keptGround()) < 0.25 ? 10 : 90) : state.light; let twin = { defs: '', pages: ks.map(() => ''), bg: '' }; if (!one) { state.light = flip(was); paint(); twin = grab(); state.light = was; paint(); } else here.bg = keptGround();   // a kept file has the one face it wears now
   const pre = (t) => t.replace(/\bid="/g, 'id="L-').replace(/url\(#/g, 'url(#L-').replace(/href="#/g, 'href="#L-').replace(/href="#L-page-/g, 'href="#page-'), dark = was < 50 ? here : twin, light = was < 50 ? twin : here;
   save('template-deck.html', '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(state.title || 'Template deck') + '</title><style>' + FONTCSS
     + 'html,body{margin:0}body{display:grid;gap:24px;justify-items:center;padding:24px;transition:background .3s}body.dark{background:' + dark.bg + '}body.light{background:' + light.bg + '}body.dark .l,body.light .d{display:none}section{width:min(100%,1280px);position:relative;scroll-margin:12px}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.it{transition:none!important}}a:focus-visible{outline:3px solid currentColor}' + (ups.length || homes.some((k) => holders[k].dataset.up) ? WEBCSS : '') + 'svg{display:block;width:100%;height:auto;border-radius:9px}'
     + '#f{position:fixed;top:12px;right:12px;z-index:2;height:32px;padding:0 14px;border-radius:9px;border:1px solid rgba(128,128,128,.5);background:rgba(128,128,128,.25);color:inherit;font:500 14px system-ui,sans-serif;cursor:pointer}body.dark{color:#fff}body.light{color:#222}</style></head><body class="' + (was < 50 ? 'dark' : 'light') + '">'
-    + '<button id="f" type="button">Light or dark</button><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + dark.defs + pre(light.defs) + '</defs></svg>\n' + ks.map((k, i) => '<section id="page-' + (i + 1) + '"' + (isBuilt(k) ? ' class="bu"' : '') + '>' + (holders[k].dataset.up && homes.indexOf(k) >= 0 ? '<a class="m" href="#page-' + (menuAt + 1) + '">\u2039 Menu</a>' : '') + '<div class="d">' + dark.pages[i] + '</div><div class="l">' + pre(light.pages[i]) + '</div></section>').join('\n')
-    + '\n<script>document.getElementById("f").onclick=function(){var b=document.body;b.className=b.className==="dark"?"light":"dark"}' + (ups.length ? WEBJS : '') + '<\/script></body></html>\n', 'text/html'); });
+    + (one ? '' : '<button id="f" type="button">Light or dark</button>') + '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + (one ? here.defs : dark.defs + pre(light.defs)) + '</defs></svg>\n' + ks.map((k, i) => '<section id="page-' + (i + 1) + '"' + (isBuilt(k) ? ' class="bu"' : '') + '>' + (holders[k].dataset.up && homes.indexOf(k) >= 0 ? '<a class="m" href="#page-' + (menuAt + 1) + '">\u2039 Menu</a>' : '') + (one ? '<div class="' + (was < 50 ? 'd' : 'l') + '">' + here.pages[i] + '</div>' : '<div class="d">' + dark.pages[i] + '</div><div class="l">' + pre(light.pages[i]) + '</div>') + '</section>').join('\n') + (one ? '\n<p style="margin:0;font:14px/1.5 system-ui,sans-serif">' + KDRAW + '</p>' : '')
+    + '\n<script>' + (one ? '' : 'document.getElementById("f").onclick=function(){var b=document.body;b.className=b.className==="dark"?"light":"dark"}') + (ups.length ? WEBJS : '') + '<\/script></body></html>\n', 'text/html').then(() => { if (one && /^Saved/.test($('dlsay').textContent)) $('dlsay').textContent += ' ' + KDRAW; }); });
 // a presentation document holds every thing of a page as a shape or a text of its own (studio.js), so that it can be edited,
 // in Madav Studio too; a page that holds what no shape can say is saved as a picture
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return (u) => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = t[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
@@ -485,7 +487,7 @@ $('dlPptx').addEventListener('click', async () => { if (keptOn()) { await saveKe
 });
 
 // ---- the presentation's own face, in one press: one template, two faces worked out from the same colours
-$('pface').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && (b.dataset.v === 'dark') !== (state.light < 50)) set({ light: flip(state.light) }); });
+$('pface').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && (b.dataset.v === 'dark') !== (E('light') < 50)) set({ light: flip(E('light')) }); });
 
 // ---- a small window for what is read, not chosen
 let infoDl = null;
@@ -524,7 +526,7 @@ $('schednow').addEventListener('click', () => { const n = sheetChanged(); $('sch
 $('ever').addEventListener('input', (e) => { const ws = e.target.value.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2), seen = {}, out = [];
   const src = Object.keys(DECKS).filter((k) => k !== 'all').map((k) => [k[0].toUpperCase() + k.slice(1) + ' deck', DECKS[k][0]]).concat(Object.keys(PRESETS.kits).map((k) => [k[0].toUpperCase() + k.slice(1) + ' kit', PRESETS.kits[k].pages]), decks.map((d) => [d.name, d.pages]));
   src.forEach(([nm, pages]) => pages.split(',').forEach((k) => { if (seen[k] || !PAGE[k]) return; const hay = (PAGE[k] + ' ' + (NEED[k] || '')).toLowerCase(); if (ws.some((w) => hay.indexOf(w) >= 0)) { seen[k] = 1; out.push([k, nm]); } }));
-  $('everres').innerHTML = !ws.length ? '' : out.length ? out.slice(0, 6).map(([k, nm]) => '<button type="button" class="at-press at-chip" data-add="' + k + '">' + PAGE[k] + ' \u00b7 in ' + safe(nm) + '</button>').join('') : '<span class="at-quiet">No page of yours fits these words.</span>'; });
+  const inFile = keptFind(e.target.value); $('everres').innerHTML = inFile + (!ws.length || (inFile && !out.length) ? '' : out.length ? out.slice(0, 6).map(([k, nm]) => '<button type="button" class="at-press at-chip" data-add="' + k + '">' + PAGE[k] + ' \u00b7 in ' + safe(nm) + '</button>').join('') : '<span class="at-quiet">No page of yours fits these words.</span>'); });
 
 // ---- Designs: packs for a season or an event
 const PACKS = { newyear: { c1: '#f5c542', c2: '#7c4dff', light: 8, vivid: 80, pat: 'dots', look: 'glass', shape: 'circle', frame: 'orbit' }, spring: { c1: '#5bbf6a', c2: '#f59ac0', light: 93, vivid: 60, pat: 'waves', look: 'soft', shape: 'blob', frame: 'clean' },
@@ -541,7 +543,7 @@ $('drawpic').addEventListener('click', () => { const P = rule(state), f = P.set(
   if (deckOf().indexOf('profile') < 0) addPage('profile'); else paint(); });
 
 // ---- Coach: mend everything, a better page, notes, and the same content in other forms
-$('mendall').addEventListener('click', () => { for (let i = 0; i < 8; i++) { const x = healthNow.find((h) => h[2]); if (!x) break; MEND[x[2]](); } });
+$('mendall').addEventListener('click', () => { for (let i = 0; i < 8; i++) { const x = healthNow.find((h) => h[2] && (!keptOn() || h[2] === 'colours')); if (!x) break; MEND[x[2]](); } });
 const SHAPES = ['ribbon', 'sharp', 'round', 'circle', 'hex', 'blob'], LOOKS = ['soft', 'bold', 'glass', 'neon'], nextOf = (l, v) => l[(l.indexOf(v) + 1) % l.length];
 $('better').addEventListener('click', () => { const ks = deckOf().filter((k) => !/^[udb]\d+$/.test(k) && !locked(k)), k = ks.indexOf(state.sel) >= 0 ? state.sel : ks.find((x) => LAYS[x]) || ks[0]; if (!k) return;
   const lk = LAYS[k], cur = Object.assign({}, state, state.over[k] || {});
@@ -552,21 +554,22 @@ $('better').addEventListener('click', () => { const ks = deckOf().filter((k) => 
 const NOTE = { menu: [10, 'Ask where they want to begin, and press that tile. "Menu" on a page brings you back.'], scan: [15, 'Leave the code up until everybody has it.'], cover: [20, 'Open with the title, and say in one sentence why the people in the room should care.'], agenda: [25, 'Name the points. Do not explain them yet.'], closing: [20, 'Say the one thing to remember, then what you ask of them.'], questions: [120, 'Repeat each question before you answer it.'],
   Steps: [60, 'Walk through the steps in order. Stop at the one that matters most and say why.'], Numbers: [50, 'Say the biggest figure first, then what it means for the people in the room.'], Frameworks: [60, 'Explain how to read the picture before you say what it shows.'], People: [30, 'One sentence a person: what they bring.'], Approved: [20, 'Say it as it stands: the company approved these words.'], Explain: [40, 'Say the message of the page, then give one example.'] };
 $('notes').addEventListener('click', () => { const ks = deckAll(); let tot = 0;
-  const rows = ks.map((k, i) => { const x = NOTE[baseOf(k)] || NOTE[groupOf(k)] || NOTE.Explain; tot += x[0]; return '<div class="line"><span class="at-chip">' + (i + 1) + '</span><span class="grow"><b>' + PAGE[k] + '</b> \u00b7 ' + x[0] + ' seconds<br><span class="at-quiet">' + x[1] + '</span></span></div>'; }).join('');
+  const rows = ks.map((k, i) => { const x = noteOf(k); tot += x[0]; return '<div class="line"><span class="at-chip">' + (i + 1) + '</span><span class="grow"><b>' + esc(nameOf(k)) + '</b> \u00b7 ' + x[0] + ' seconds<br><span class="at-quiet">' + esc(x[1]) + '</span></span></div>'; }).join('');
   info('Speaker notes and a rehearsal', 'About ' + Math.max(1, Math.round(tot / 60)) + ' minutes for ' + ks.length + ' pages. Simple rules wrote these; a model would write them from your own words.', rows + '<p class="at-field-l">Questions you may be asked</p>' + ['What does it cost, and when does it pay back?', 'What happens if the first step slips?', 'Who owns each step?'].map((q) => '<p class="at-quiet">' + q + '</p>').join('')); });
+const noteOf = (k) => (keptOn() && isUp(k) ? keptNote(+k.slice(1) - 1) : NOTE[baseOf(k)] || NOTE[groupOf(k)] || NOTE.Explain), nameOf = (k) => (keptOn() && isUp(k) ? slideName(+k.slice(1) - 1) : PAGE[k]);
 let filmT = null;
 function endFilm() { clearTimeout(filmT); $('filmv').hidden = true; }
 function film(i) { const ks = deckAll(); if (i >= ks.length) { endFilm(); return; } const src = holders[ks[i]].firstChild, f = $('film-s'), v = $('filmv');
-  f.setAttribute('viewBox', src.getAttribute('viewBox')); f.setAttribute('font-family', src.getAttribute('font-family') || ''); if (holders[ks[i]].dataset.up) f.setAttribute('style', upVars()); else f.removeAttribute('style'); f.innerHTML = src.innerHTML;
-  $('film-n').textContent = (i + 1) + ' / ' + ks.length + ' \u00b7 press anywhere to stop'; v.classList.remove('play'); void v.offsetWidth; if (state.motion !== 'none') v.classList.add('play'); filmT = setTimeout(() => film(i + 1), 2800); }
+  f.setAttribute('viewBox', src.getAttribute('viewBox')); f.setAttribute('font-family', src.getAttribute('font-family') || ''); if (holders[ks[i]].dataset.up) f.setAttribute('style', upVars(ks[i])); else f.removeAttribute('style'); f.innerHTML = src.innerHTML;
+  $('film-n').textContent = (i + 1) + ' / ' + ks.length + ' \u00b7 press anywhere to stop' + (keptOn() && isUp(ks[i]) ? ' \u00b7 the mock\u2019s own drawing' : ''); v.classList.remove('play'); void v.offsetWidth; if (state.motion !== 'none') v.classList.add('play'); filmT = setTimeout(() => film(i + 1), 2800); }
 $('film').addEventListener('click', () => { if (!deckOf().length) return; rest(); $('filmv').hidden = false; $('filmv').style.setProperty('--an', state.motion === 'draw' ? 'fade' : state.motion); film(0); });
 $('filmv').addEventListener('click', endFilm);
 window.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('filmv').hidden) endFilm(); if (!$('info').hidden) $('info').hidden = true; });
-$('poster').addEventListener('click', () => { const ks = deckOf(), S = slides(rule(state), Object.assign({}, state, { _bare: 1, fmt: 'wide' })), pickOf = (g) => ks.find((k) => g.indexOf(groupOf(k)) >= 0 && S.pages[k]);
+$('poster').addEventListener('click', () => { if (keptOn()) { keptPoster(); return; } const ks = deckOf(), S = slides(rule(state), Object.assign({}, state, { _bare: 1, fmt: 'wide' })), pickOf = (g) => ks.find((k) => g.indexOf(groupOf(k)) >= 0 && S.pages[k]);
   const three = ['cover', pickOf(['Steps', 'Frameworks']), pickOf(['Numbers'])].filter((k) => k && S.pages[k]), H = three.length * 540;
   const make = (style) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 ' + H + '" font-family="' + FONTS[state.font] + '">' + style + '<defs>' + $('defs').innerHTML + '</defs><rect width="960" height="' + H + '" fill="url(#gbg)"/>' + three.map((k, i) => '<g transform="translate(0 ' + i * 540 + ')">' + S.deco + S.pages[k][1] + '</g>').join('') + '</svg>';
   info('A one-page summary', three.length + ' pages of your deck on one tall page, in the same design and colours.', make(''), 'Download it as a picture', () => save('template-summary.svg', make('<style>' + FONTCSS + '</style>'), 'image/svg+xml')); });
-$('social').addEventListener('click', () => { baseDeck = state.pages; set({ fmt: 'square', len: 'short', pages: byLen(state.pages, 'short') }); $('dlsay').textContent = 'Your deck is now five square pages for social media. Format and length are under Pages.'; });
+$('social').addEventListener('click', () => { if (keptOn()) { keptPosts(); return; } baseDeck = state.pages; set({ fmt: 'square', len: 'short', pages: byLen(state.pages, 'short') }); $('dlsay').textContent = 'Your deck is now five square pages for social media. Format and length are under Pages.'; });
 
 // ---- in front of people: a menu, item by item, a code to scan, a handout, words for every picture
 let drawnLast = null; const stepAt = {};   // how many items of a page are shown now; none: the page stands whole
@@ -600,14 +603,14 @@ function altOf(k, S0) { const S = S0 || drawnLast, s = state, b = baseOf(k), par
     finance: () => 'A bridge of five bars from the start amount to the end amount: two rises and one fall.', growth: () => 'A rising curve with ' + low(n) + ' milestones on it' + of, matrix: () => 'Four fields by effort and impact: do first, plan, delegate and drop.', swot: () => 'Four fields: strengths, weaknesses, opportunities and threats.', pyramid: () => 'A pyramid of ' + low(n) + ' levels, from the top' + of, flywheel: () => 'A wheel of ' + low(n) + ' parts, each driving the next' + of, journey: () => 'A customer journey of ' + low(n) + ' stages, with a line for how each one feels' + of,
     lanes: () => low(n).replace(/^./, (c) => c.toUpperCase()) + ' steps in three lanes, one for each who does them' + of, tree: () => 'A decision tree: one question, two that follow, four outcomes.', org: () => 'An organisation chart of ten people on three levels.', roadmap: () => 'A roadmap over four quarters with ' + low(n) + ' bars' + of, profile: () => 'One person with a photo, a role and three skills.', team: () => 'Four people of the team, each with a photo, a name and a role.', about: () => 'Who the company is: ' + ap('about') + '.', values: () => 'What the company stands for: ' + listed(apprWords('values').slice(1, 5).map((x) => x.split(',')[0].replace(/[\[\]]/g, ''))) + '.', legal: () => 'The legal line: ' + ap('legal').replace(/\.$/, '') + '.',
     scan: () => (S.code === 'ok' ? 'A code to scan that opens ' + webOf(s.link).shown + '.' : 'A place for a code to scan.'), closing: () => 'The closing page, with a last line and how to reach you' + (S.code === 'ok' && s.linkAt ? ', and a code that opens ' + webOf(s.link).shown : '') + '.', questions: () => 'A large question mark: time for questions' + (S.code === 'ok' && s.linkAt ? ', and a code that opens ' + webOf(s.link).shown : '') + '.' }[b];
-  const own = () => { const q = [...holders[k].firstChild.querySelectorAll('text, foreignObject div')].map((x) => x.textContent.trim()).filter(Boolean); return 'A slide from your own file' + (q.length ? ': ' + listed([...new Set(q)].slice(0, 3)) : '') + '.'; }; return cut((says || own)().replace(/\.\.$/, '.'), 200); }
+  const own = () => { if (keptOn()) return keptAlt(+k.slice(1) - 1); const q = [...holders[k].firstChild.querySelectorAll('text, foreignObject div')].map((x) => x.textContent.trim()).filter(Boolean); return 'A slide from your own file' + (q.length ? ': ' + listed([...new Set(q)].slice(0, 3)) : '') + '.'; }; return cut((says || own)().replace(/\.\.$/, '.'), 200); }
 
 // ---- a handout: each page with its notes beside it, three on a sheet of A4, in the light face to save ink
-$('handout').addEventListener('click', () => { const ks = deckAll(); if (!ks.length) return; rest(); const was = state.light; if (was < 50) { state.light = flip(was); paint(); }
-  const [W, H] = FMT[state.fmt], w = Math.min(104, 78 * W / H), pre = (t) => t.replace(/\bid="/g, 'id="H-').replace(/url\(#/g, 'url(#H-').replace(/href="#/g, 'href="#H-'), defs = '<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>' + pre($('defs').innerHTML) + '</defs></svg>';
-  const rows = ks.map((k, i) => { const x = NOTE[baseOf(k)] || NOTE[groupOf(k)] || NOTE.Explain, svg = pageSvg(k, false); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', altOf(k)); return '<div class="ho-r"><div class="ho-p" style="width:' + w.toFixed(1) + 'mm">' + pre(svg.outerHTML) + '</div><div class="ho-n"><b>' + (i + 1) + '\u2002' + esc(PAGE[k]) + '</b><p>' + esc(x[1]) + '</p></div></div>'; }); if (was < 50) { state.light = was; paint(); }
-  const sheets = []; for (let i = 0; i < rows.length; i += 3) sheets.push(rows.slice(i, i + 3).join('')); const name = esc(state.title.trim() || 'Handout'), body = defs + sheets.map((q, i) => '<section class="ho-s"><header><span>' + name + '</span><span>' + (i + 1) + ' / ' + sheets.length + '</span></header>' + q + '</section>').join('');
+$('handout').addEventListener('click', () => { const ks = deckAll(); if (!ks.length) return; rest(); const was = keptOn() ? 90 : state.light; if (was < 50) { state.light = flip(was); paint(); }
+  const [W, H] = sizeNow(), w = Math.min(104, 78 * W / H), pre = (t) => t.replace(/\bid="/g, 'id="H-').replace(/url\(#/g, 'url(#H-').replace(/href="#/g, 'href="#H-'), defs = '<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>' + pre($('defs').innerHTML) + '</defs></svg>';
+  const rows = ks.map((k, i) => { const x = noteOf(k), svg = pageSvg(k, false); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', altOf(k)); return '<div class="ho-r"><div class="ho-p" style="width:' + w.toFixed(1) + 'mm">' + pre(svg.outerHTML) + '</div><div class="ho-n"><b>' + (i + 1) + '\u2002' + esc(nameOf(k)) + '</b><p>' + esc(x[1]) + '</p></div></div>'; }); if (was < 50) { state.light = was; paint(); }
+  const sheets = []; for (let i = 0; i < rows.length; i += 3) sheets.push(rows.slice(i, i + 3).join('')); const name = esc(keptOn() ? KF.name.replace(/\.\w+$/, '') : state.title.trim() || 'Handout'), body = defs + sheets.map((q, i) => '<section class="ho-s"><header><span>' + name + '</span><span>' + (i + 1) + ' / ' + sheets.length + '</span></header>' + q + '</section>').join('');
   const css = '.ho-s{box-sizing:border-box;width:210mm;height:296mm;padding:14mm;background:#fff;color:#222;font:11pt/1.5 ' + FONTS[state.font] + ';overflow:hidden}.ho-s header{display:flex;justify-content:space-between;height:9mm;font-size:9pt;color:#555}.ho-r{display:grid;grid-template-columns:104mm 1fr;gap:8mm;height:84mm;align-items:start}.ho-p svg{display:block;width:100%;height:auto;border-radius:1.5mm}.ho-n p{margin:2mm 0 0}';
-  info('A handout', ks.length + (ks.length === 1 ? ' page on ' : ' pages on ') + sheets.length + (sheets.length === 1 ? ' sheet' : ' sheets') + ' of A4, in the light face. Simple rules wrote the notes.', '<style>' + css + '#info-b .ho-s{margin-bottom:8mm;border-radius:2mm}</style><div id="ho-view">' + body + '</div>', 'Download it to print',
+  info('A handout', ks.length + (ks.length === 1 ? ' page on ' : ' pages on ') + sheets.length + (sheets.length === 1 ? ' sheet' : ' sheets') + ' of A4' + (keptOn() ? '. Simple rules wrote the notes. ' + KDRAW : ', in the light face. Simple rules wrote the notes.'), '<style>' + css + '#info-b .ho-s{margin-bottom:8mm;border-radius:2mm}</style><div id="ho-view">' + body + '</div>', 'Download it to print',
     () => save('template-handout.html', '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + name + ', handout</title><style>' + FONTCSS + css + '@page{size:A4;margin:0}html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ho-s{break-after:page}.ho-s:last-of-type{break-after:auto}@media screen{body{background:#999;padding:24px;display:grid;gap:24px;justify-content:center}}#p{position:fixed;top:12px;right:12px;height:36px;padding:0 16px;border:1px solid #888;border-radius:9px;background:#fff;color:#222;font:500 14px system-ui,sans-serif;cursor:pointer}@media print{#p{display:none}}</style></head><body><button id="p" type="button" onclick="print()">Print</button>' + body + '</body></html>\n', 'text/html'));
   const v = $('ho-view'); v.style.zoom = Math.min(1, v.clientWidth / (210 * 96 / 25.4)); });

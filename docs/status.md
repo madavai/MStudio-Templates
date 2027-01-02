@@ -43,9 +43,9 @@ Next, on the same branch (decision 44): the twenty-nine capabilities that can wo
 1. Colour only (eleven): 1, 7, 39, 40, 41, 42, 47, 50, 52, 54, 56. Several come with the kept file's build.
 2. Beside the slide (eighteen): 5, 6, 14, 24, 25, 26, 29, 30, 55, 75, 79, 80, 84, 85, 86, 87, 88, 89.
 
-The numbers are those of `docs/pages/mock-capabilities.md`. The helper for both parts is running.
+The numbers are those of `docs/pages/mock-capabilities.md`. Both parts are in the mock and its artifact since 2 January 2027, checked by `play14.cjs` and by the coordinator's own comparison of six files. Not reviewed or merged yet.
 
-After it (decision 45): design changes written into the kept file in place, each to be taken back.
+Running now (decision 45), by a helper inside the session: design changes written into the kept file in place, each to be taken back.
 The look (soft, bold, glass, neon, depth), the shape of its boxes, format on every page, fonts, a living ground, motion where a slide has none, a ready design and mood words as the sum of these, and each for one slide alone.
 With them (decision 46): the eight that change his words or add to his slide (11, 12, 13, 27, 51, 60, 82, 83), each to be taken back.
 
@@ -76,6 +76,7 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again. Picture words come from the slide's words, not from what the picture shows.
 - A kept file: pictures, embedded sheets, colours written by name, grey shadows and a tint's own strength are not moved. Turning a light deck dark can leave a table in a ready style, or a locked dark heading, hard to read; the page counts them. A file that names no ground colour stays white.
 - A kept file's slides are shown by the mock's own drawing, 60 at most, charts and tables as named boxes. Not tried: PowerPoint itself, a deck of the owner's.
 - The way back from Madav Studio reads the PowerPoint file the Studio saves: not tables, charts or animation; in another layout some changes find no place. No way back by a template file was found.

@@ -33,7 +33,7 @@ function colourOf(el, theme) {
   if (c.localName === 'srgbClr') h = val; else if (c.localName === 'schemeClr') h = theme[slot = theme._slot && val !== 'phClr' ? theme._slot(val) : { bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2', phClr: 'accent1' }[val] || val];
   else if (c.localName === 'sysClr') h = c.getAttribute('lastClr') || (val === 'window' ? 'FFFFFF' : '000000'); else if (c.localName === 'prstClr') h = PRESET[val] || '808080';
   if (!/^[0-9a-f]{6}$/i.test(h || '')) return null;
-  const mods = modsOf(c); return Object.assign({ mods, from: slot ? 'S' + (theme._id || '') + '|' + slot : c.getAttribute('data-use') || '' }, bend(h, mods));
+  const mods = modsOf(c); return Object.assign({ mods, far: UP.doc && c.ownerDocument !== UP.doc ? 1 : 0, from: slot ? 'S' + (theme._id || '') + '|' + slot : c.getAttribute('data-use') || '' }, bend(h, mods));
 }
 const modsOf = (c) => [...c.children].map((t) => [t.localName, num(t, 'val') / 100000]);
 function bend(h, mods) {
@@ -46,7 +46,7 @@ function bend(h, mods) {
       const cc = (1 - Math.abs(2 * l - 1)) * s, x = cc * (1 - Math.abs((hh / 60) % 2 - 1)), m = l - cc / 2; rgb = [[cc, x, 0], [x, cc, 0], [0, cc, x], [0, x, cc], [x, 0, cc], [cc, 0, x]][Math.floor(hh / 60) % 6].map((q) => (q + m) * 255); } }
   return { hex: '#' + rgb.map((q) => clamp(Math.round(q), 0, 255).toString(16).padStart(2, '0')).join(''), a };
 }
-const cvar = (col, area) => { if (UP.keep) { const key = (col.from || col.hex) + JSON.stringify(col.mods || []); let j = UP.keys.indexOf(key); if (j < 0) { j = UP.keys.push(key) - 1; UP.colours.push(col.hex); UP.weight.push(1); UP.made.push(col); } return 'var(--u' + j + ')'; } let i = UP.colours.indexOf(col.hex); if (i < 0) { i = UP.colours.push(col.hex) - 1; UP.weight.push(0); } UP.weight[i] += area || 1; return 'var(--u' + i + ')'; };
+const cvar = (col, area) => { if (UP.keep) { const key = (col.far ? 'F' : '') + (col.from || col.hex) + JSON.stringify(col.mods || []); let j = UP.keys.indexOf(key); if (j < 0) { j = UP.keys.push(key) - 1; UP.colours.push(col.hex); UP.weight.push(1); UP.made.push(col); } return 'var(--u' + j + ')'; } let i = UP.colours.indexOf(col.hex); if (i < 0) { i = UP.colours.push(col.hex) - 1; UP.weight.push(0); } UP.weight[i] += area || 1; return 'var(--u' + i + ')'; };
 
 // the outline of a ready shape, in its own box
 function geom(prst, w, h, av) {
@@ -104,7 +104,7 @@ async function readPptx(file, most, whole) {
   const out = []; let gid = 0;
   const leave = (what) => { UP.left[what] = (UP.left[what] || 0) + 1; };
   for (const part of order) {
-    const doc = await zip.xml(part); if (!doc) continue;
+    const doc = await zip.xml(part); if (!doc) continue; UP.doc = whole ? doc : null;   // what stands in another part than the slide (its layout, its theme) is `far`
     let rels = await relsOf(zip, part), above = await aboveOf(zip, rels); const defs = [], S1 = whole && whole.slides.find((s) => s.part === part); if (S1) theme = S1.env.theme;
     // the ground: the slide's own, else its layout's, else its master's
     let bgEl = deep(doc.documentElement, 'cSld', 'bg'), bgRels = rels, lay = Object.values(rels).find((r) => r.type === 'slideLayout');
@@ -134,7 +134,7 @@ async function readPptx(file, most, whole) {
       const body = kid(sp, 'txBody'); if (!body || !body.textContent.trim()) return '';
       const bp = kid(body, 'bodyPr'), ph = deep(sp, 'nvSpPr', 'nvPr', 'ph'), type = ph ? ph.getAttribute('type') || 'body' : '', base = /title/i.test(type) ? (type === 'subTitle' ? 2400 : 4000) : 1800;
       const ins = ['lIns', 'tIns', 'rIns', 'bIns'].map((k, i) => num(bp, k, i % 2 ? 45720 : 91440) / EMU), scale = num(kid(bp, 'normAutofit'), 'fontScale', 100000) / 100000;
-      const fref = style && kid(style, 'fontRef'), inh = S1 && whole.ink(sp, above, S1.env), dflt = (inh && colourOf(inh, theme)) || (S1 && theme[theme._slot('tx1')] && { hex: '#' + theme[theme._slot('tx1')].toLowerCase(), a: 1, mods: [], from: 'S' + theme._id + '|' + theme._slot('tx1') }) || (fref && colourOf(fref, theme)) || { hex: dark ? '#ffffff' : '#' + (theme.dk1 || '000000').toLowerCase(), a: 1 };
+      const fref = style && kid(style, 'fontRef'), inh = S1 && whole.ink(sp, above, S1.env), dflt = (inh && colourOf(inh, theme)) || (S1 && theme[theme._slot('tx1')] && { hex: '#' + theme[theme._slot('tx1')].toLowerCase(), a: 1, mods: [], far: 1, from: 'S' + theme._id + '|' + theme._slot('tx1') }) || (fref && colourOf(fref, theme)) || { hex: dark ? '#ffffff' : '#' + (theme.dk1 || '000000').toLowerCase(), a: 1 };
       const html = kids(body, 'p').map((p) => { const pp = kid(p, 'pPr'), al = { ctr: 'center', r: 'right', just: 'justify' }[pp && pp.getAttribute('algn')] || 'left'; let inner = '', endSz = num(kid(p, 'endParaRPr'), 'sz', base);
         for (const r of p.children) { if (r.localName === 'br') { inner += '<br>'; continue; } if (r.localName !== 'r' && r.localName !== 'fld') continue;
           const rp = kid(r, 'rPr'), c = (rp && kid(rp, 'solidFill') && colourOf(kid(rp, 'solidFill'), theme)) || dflt, szp = num(rp, 'sz', base) / 100 * 1.3333 * scale, face = rp && kid(rp, 'latin') ? kid(rp, 'latin').getAttribute('typeface') : '';
