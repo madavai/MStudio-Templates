@@ -13,7 +13,7 @@ The owner is brainstorming what the engine should do. Nothing is agreed and noth
 Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
 A sixth round of 22 ideas is in the mock for him to try (decision 38).
 He now goes through every capability of the mock by number, to say what is needed (decision 39).
-He keeps every capability and improves the mock point by point from his feedback (decision 41).
+He now trims the mock to what is wanted; then the final blueprint is drafted (decision 47).
 The first point is in the mock: an uploaded PowerPoint file is kept whole, and its colours and its design can be changed (decisions 42 to 46).
  A coordinator took over from the session that set the project up on 1 January 2027.
 
@@ -93,7 +93,8 @@ There was no handover before this one: these are the choices taken for him since
 - To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
 - To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
-- Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
+- Which groups of capabilities leave the mock, and how far: off the screen only, or out of the code (decision 47).
+  The agent's advice, by number on the list: 38 go (9 to 14, 16 to 18, 25, 26, 29, 40, 42, 49, 51 to 53, 55, 59, 66, 70 to 74, 77, 78, 80 to 89), 51 stay.
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
