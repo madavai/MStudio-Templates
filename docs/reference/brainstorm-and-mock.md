@@ -99,3 +99,7 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - `docs/pages/more-ideas.md`: every idea, in its round.
 - `docs/decisions.md`: the owner's own words.
 - `docs/blueprint.md` and `docs/plan/`: notes of the brainstorm, not agreed.
+
+## The colour mock
+
+Since decision 52 the owner tries a second, small mock: `docs/materials/colour-mock/`, whose README says how it is built and checked. It reads the colour rule from the engine mock, so a change there is checked in both: `play13.cjs` to `play15.cjs`, and `play1.cjs` of the colour mock.
