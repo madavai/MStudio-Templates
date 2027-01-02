@@ -1,12 +1,12 @@
 const state = { c1: '#c56be0', c2: '#19b5c9', light: 22, vivid: 88, many: 0, look: 'soft', depth: 60, count: 5, shape: 'ribbon', pat: 'none', patS: 60, flow: 30,
   lp: 0, lt: 0, lf: 0, tv: 0, motion: 'rise', brandLock: 0, kCol: 0, kLook: 0, kShape: 0, kLay: 0, showLogo: 1, blocks: 'title,ribbons,ring', title: '', points: '', words: '', nums: '', table: '', as: 1, tab: 'pages',
-  pages: 'cover,agenda,process,timeline,figures,compare,profile,closing', steps: '', stat: '', open: 0, few: 0, pageNo: 1, footer: 0, upOwn: 0, secCol: 0, where: 0, len: 'full', fmt: 'wide', cb: 0, safe: 0,
+  pages: 'cover,agenda,process,timeline,figures,compare,profile,closing', steps: '', stat: '', open: 0, few: 0, pageNo: 1, footer: 0, upOwn: 0, upKeep: 1, secCol: 0, where: 0, len: 'full', fmt: 'wide', cb: 0, safe: 0,
   logoAt: 'none', font: 'modern', margin: 0, face: 'dark',
   shade: 50, corner: 50, pad: 0, line: 50, type: 50, weight: 0, frame: 'panes', headS: 'left', pv: 0, sel: '', scope: 'all', over: {}, heads: 0, lang: 'en', pic: 'dots', sc: 0, sched: 'none',
   zoomP: 0, zoomM: 0, vs: '', vsl: '', lv: 0, big: '', tso: 0, call: {},
   mean: {}, icon: 'line', div: '', divC: '', home: {}, owner: 0,
   link: '', linkAt: 0, build: 0, built: {}, alt: 0,
-  back: {}, taken: {}, dress: {}, places: 0, live: [], day: 0 };
+  back: {}, taken: {}, dress: {}, places: 0, live: [], day: 0, kf: {} };   // kf: what was set for a file kept whole (kept.js, beside.js)
 const NMAX = 12, NUMW = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const stepList = (s) => s.steps.split(',').map((x) => x.trim()).filter(Boolean).slice(0, NMAX), itemsOf = (s) => { const k = stepList(s).length; return k >= 2 ? k : clamp(s.count, 2, NMAX); };
 const TR = { es: { '[Your process]': 'Nuestro proceso', '[Your timeline]': 'Nuestra l\u00ednea de tiempo', '[Your figures]': 'Nuestras cifras', '[Your agenda]': 'Agenda', '[Your comparison]': 'Comparaci\u00f3n', '[Next steps]': 'Pr\u00f3ximos pasos', '[Your key figures]': 'Cifras clave', '[Your team]': 'Nuestro equipo', '[Where you are going]': 'Hacia d\u00f3nde vamos', '[From lead to customer]': 'Del contacto al cliente', '[From start to end]': 'Del inicio al final', '[From source to customer]': 'Del origen al cliente', '[Roadmap by quarter]': 'Hoja de ruta por trimestre', '[Your profile]': 'Perfil', '[Strengths and weaknesses]': 'Fortalezas y debilidades', '[Your own heading]': 'Su propio t\u00edtulo', '[Then and now]': 'Antes y ahora' },
@@ -23,7 +23,7 @@ const GROUPS = [['Start', ['cover', 'menu', 'divider']], ['Explain', ['agenda', 
 const baseOf = (k) => k.split('~')[0];
 const groupOf = (k0) => { const k = baseOf(k0), g = GROUPS.find((x) => x[1].indexOf(k) >= 0); return g ? g[0] : 'Yours'; };
 // the tiles of a menu page: one for each section of the deck, or one for each page where there are few; each leads to a page
-function menuTiles(pages) { const ks = pages.split(',').filter((k) => PAGE[k] && k !== 'menu'), secs = []; ks.forEach((k) => { const g = groupOf(k), q = secs.find((x) => x[0] === g); if (q) q[1].push(k); else secs.push([g, [k]]); });
+function menuTiles(pages) { if (keptOn()) return keptTiles(pages); const ks = pages.split(',').filter((k) => PAGE[k] && k !== 'menu'), secs = []; ks.forEach((k) => { const g = groupOf(k), q = secs.find((x) => x[0] === g); if (q) q[1].push(k); else secs.push([g, [k]]); });
   return (ks.length <= 6 || secs.length < 3 ? ks.map((k) => ({ k, name: PAGE[k], sub: groupOf(k) })) : secs.map(([g, l]) => ({ k: l[0], name: g, sub: l.map((k) => PAGE[k]).join(', ') }))).slice(0, NMAX); }
 // the things of a drawn page that come one at a time: its items, and the callout last
 const itemsOn = (svg) => [...svg.querySelectorAll('g.mv')].filter((g) => !g.hasAttribute('data-legend') && !g.hasAttribute('data-div') && !g.hasAttribute('data-go'));

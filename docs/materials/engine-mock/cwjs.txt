@@ -70,9 +70,9 @@ const CW = (() => {
   $('cw-ok').addEventListener('click', ok); $('cw-no').addEventListener('click', cancel);
   window.addEventListener('keydown', (e) => { if ($('cw').hidden) { if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return; } if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); ok(); } });
   return (k) => {
-    target = k; from = $('sw' + k); start = hexOf(state['c' + k]); p = parts(start); hsl = toHsl(p);
+    target = k; from = $('sw' + k); start = hexOf(E('c' + k)); p = parts(start); hsl = toHsl(p);
     $('cw-line').textContent = (k === 1 ? 'First colour' : 'Second colour') + '. Take one, or make your own.';
-    const P = rule(state), own = []; [state.c1, P.g1, state.c2].concat(P.set(5).map((i) => i.a)).forEach((c) => { c = hexOf(c); if (c && own.indexOf(c) < 0) own.push(c); });
+    const P = rule(state), own = []; [E('c1'), P.g1, E('c2')].concat(P.set(5).map((i) => i.a)).forEach((c) => { c = hexOf(c); if (c && own.indexOf(c) < 0) own.push(c); });
     const sw = (c) => '<button type="button" class="cw-th" data-c="' + c + '" style="--c:' + c + '" title="' + c + '" aria-label="' + c + '"></button>';
     $('cw-theme').innerHTML = own.map(sw).join(''); $('cw-used').innerHTML = used.map(sw).join(''); $('cw-usedh').hidden = $('cw-used').hidden = !used.length;
     $('cw-cur').style.setProperty('--c', start); $('cw').hidden = false; draw(); $('cw-sq').focus({ preventScroll: true });

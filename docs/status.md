@@ -12,7 +12,10 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far.
 Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
 A sixth round of 22 ideas is in the mock for him to try (decision 38).
-He now goes through every capability of the mock by number, to say what is needed (decision 39). A coordinator took over from the session that set the project up on 1 January 2027.
+He now goes through every capability of the mock by number, to say what is needed (decision 39).
+He keeps every capability and improves the mock point by point from his feedback (decision 41).
+The first point is in the mock: an uploaded PowerPoint file is kept whole, and its colours and its design can be changed (decisions 42 to 46).
+ A coordinator took over from the session that set the project up on 1 January 2027.
 
 ## Which build
 
@@ -30,6 +33,8 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 - The proof that the mock's pages can be edited in Madav Studio (decision 34): pull request 3, reviewed, merged on 1 January 2027.
 - The two download tiles, and the PowerPoint download as an editable file that Madav Studio takes as a slide file (decisions 36 and 37): pull request 4.
 - The sixth round of 22 ideas, on the ideas page and all in the mock (decision 38), with its checks `play9.cjs` to `play12.cjs`: pull request 5.
+- The list of every capability of the mock, and how to check each (decision 39): pull requests 6 and 7.
+- An uploaded PowerPoint file in the mock: kept whole, recoloured and redesigned, with the eight that change words or add to a slide (decisions 40 to 46), and its checks `play13.cjs` to `play15.cjs`: pull request 8, reviewed.
 
 ## Running
 
@@ -62,6 +67,11 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- Design changes on a kept file: tables, charts and bullets are not drawn in the mock. A style taken from a picture moves colours only.
+- Any language knows 22 titles. Icons in his file are left alone. Motion written into his file was never played in PowerPoint.
+- A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again. Picture words come from the slide's words, not from what the picture shows.
+- A kept file: pictures, embedded sheets, colours written by name, grey shadows and a tint's own strength are not moved. Turning a light deck dark can leave a table in a ready style, or a locked dark heading, hard to read; the page counts them. A file that names no ground colour stays white.
+- A kept file's slides are shown by the mock's own drawing, 60 at most, charts and tables as named boxes. Not tried: PowerPoint itself, a deck of the owner's.
 - The way back from Madav Studio reads the PowerPoint file the Studio saves: not tables, charts or animation; in another layout some changes find no place. No way back by a template file was found.
 - In Madav Studio a place to type (`ph: 1`) keeps its bracket words until they are emptied by hand. The figures from a dashboard are made up in the mock.
 - Madav Studio drops the menu page's jumps and the words for pictures from the PowerPoint file; it keeps the build-up. The mock says so.
@@ -80,6 +90,9 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
+- To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
+- To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
+- Your next points of feedback: you named this one "the first".
 - Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
