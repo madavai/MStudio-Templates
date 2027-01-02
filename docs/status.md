@@ -38,7 +38,8 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 
 ## Running
 
-None.
+No worker of the plan. The mock is trimmed by a helper inside the session, on the branch `claude/trim-the-mock`.
+Twenty-five capabilities leave its code and sixty-four stay (decision 48). Then the coordinator checks it, has it reviewed and merges; then the final blueprint is drafted for the owner to approve (the skill `make-blueprint`).
 
 ## The short list of the handover
 
@@ -93,8 +94,6 @@ There was no handover before this one: these are the choices taken for him since
 - To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
 - To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
-- Which groups of capabilities leave the mock, and how far: off the screen only, or out of the code (decision 47).
-  The agent's advice, by number on the list: 38 go (9 to 14, 16 to 18, 25, 26, 29, 40, 42, 49, 51 to 53, 55, 59, 66, 70 to 74, 77, 78, 80 to 89), 51 stay.
 - To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
