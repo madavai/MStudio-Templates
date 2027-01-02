@@ -35,6 +35,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 - The list of every capability of the mock, and how to check each (decision 39): pull requests 6 and 7.
 - An uploaded PowerPoint file in the mock: kept whole, recoloured and redesigned, with the eight that change words or add to a slide (decisions 40 to 46), and its checks `play13.cjs` to `play15.cjs`: pull request 8, reviewed.
 - The mock trimmed from eighty-nine capabilities to sixty-four, out of its code (decision 48): pull request 9, reviewed.
+- The small colour mock, made from the baseline (decision 52), with its check `play1.cjs`: pull request 10, reviewed.
 
 ## Running
 
