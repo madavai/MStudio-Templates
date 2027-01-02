@@ -17,7 +17,7 @@ const CW = (() => {
   for (let r = 0; r < 6; r++) for (let c = 0; c < 12; c++) TONES.push(hexP(c < 11 ? fromHsl(HS[c], 78, 90 - r * 14) : fromHsl(0, 0, 90 - r * 14)));
   for (let g = 0; g < 12; g++) TONES.push(hexP([255, 255, 255].map((v) => v - g * 255 / 11)));
   const NAMES = { rgb: [['Red', 255, ''], ['Green', 255, ''], ['Blue', 255, '']], hsl: [['Hue', 359, '°'], ['Saturation', 100, '%'], ['Lightness', 100, '%']] };
-  let MODEL = 'rgb', target = 1, start = '#000000', p = [0, 0, 0], hsl = [0, 0, 0], from = null, used = [];
+  let MODEL = 'rgb', target = 1, start = '#000000', p = [0, 0, 0], hsl = [0, 0, 0], from = null, used = [], up0 = 0, over0 = {};
   try { const l = JSON.parse(localStorage.getItem('engine-mock-colours') || '[]'); if (Array.isArray(l)) used = l.map((c) => hexOf(c)).filter(Boolean).slice(0, 12); } catch (e) { used = []; }
   $('cw-tones').innerHTML = TONES.map((c) => '<button type="button" class="cw-cell" data-c="' + c + '" style="--c:' + c + '" aria-label="' + c + '"></button>').join('');
   $('cw-fields').innerHTML = [0, 1, 2].map((i) => '<div class="cw-fd"><label class="cw-fl" for="cw-n' + i + '"></label><span class="cw-num"><input type="text" id="cw-n' + i + '" inputmode="numeric" autocomplete="off"><small class="cw-u"></small><span class="cw-steps"><button type="button" tabindex="-1" data-i="' + i + '" data-d="1" aria-label="Increase"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button><button type="button" tabindex="-1" data-i="' + i + '" data-d="-1" aria-label="Decrease"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></span></span></div>').join('');
@@ -66,11 +66,11 @@ const CW = (() => {
   $('cw-cur').addEventListener('click', () => setRgb(parts(start)));
   function shut() { $('cw').hidden = true; if (from) from.focus(); }
   function ok() { if (document.activeElement === hx && !hexDone()) return; const c = hexP(p); used = [c].concat(used.filter((x) => x !== c)).slice(0, 12); try { localStorage.setItem('engine-mock-colours', JSON.stringify(used)); } catch (e) { /* this visit only */ } shut(); }
-  function cancel() { p = parts(start); hsl = toHsl(p); hx.value = start; set({ ['c' + target]: start.toLowerCase() }); shut(); }   // the field typed in says the old colour again, before it is left
+  function cancel() { p = parts(start); hsl = toHsl(p); hx.value = start; set({ ['c' + target]: start.toLowerCase(), upOwn: up0, over: over0 }); shut(); }   // the field typed in says the old colour again, before it is left
   $('cw-ok').addEventListener('click', ok); $('cw-no').addEventListener('click', cancel);
   window.addEventListener('keydown', (e) => { if ($('cw').hidden) { if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return; } if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); ok(); } });
   return (k) => {
-    target = k; from = $('sw' + k); start = hexOf(E('c' + k)); p = parts(start); hsl = toHsl(p);
+    target = k; up0 = state.upOwn; over0 = state.over; from = $('sw' + k); start = hexOf(E('c' + k)); p = parts(start); hsl = toHsl(p);
     $('cw-line').textContent = (k === 1 ? 'First colour' : 'Second colour') + '. Take one, or make your own.';
     const P = rule(state), own = []; [E('c1'), P.g1, E('c2')].concat(P.set(5).map((i) => i.a)).forEach((c) => { c = hexOf(c); if (c && own.indexOf(c) < 0) own.push(c); });
     const sw = (c) => '<button type="button" class="cw-th" data-c="' + c + '" style="--c:' + c + '" title="' + c + '" aria-label="' + c + '"></button>';

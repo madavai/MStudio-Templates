@@ -16,7 +16,7 @@ function readyPaint() {
   const key = [KF.id, KF.look, E('light'), E('vivid'), svg.innerHTML.length, JSON.stringify(state.kf), onSlide()].join('|'); if (key === readyKey) return; readyKey = key; const no = ++readyNo, K = KF, i = KF.look;
   const one = (j) => { if (no !== readyNo || KF !== K || j >= READY.length) return; const v = Object.assign(setNow(), { c1: READY[j][1], c2: READY[j][2], light: E('light'), vivid: E('vivid'), on: true }), at = onSlide(), all = keptCalc(K, at < 0 ? v : setNow()), q = at < 0 ? all : keptCalc(K, v, K.slides[at], all); keptCalc(K, setNow());
     const el = box.children[j].firstChild; el.innerHTML = '<svg viewBox="' + svg.getAttribute('viewBox') + '" font-family="Inter, system-ui, sans-serif" aria-hidden="true">' + idsOf(svg.innerHTML, 'R' + j + '-') + '</svg>';
-    UP.colours.forEach((c, n) => { const m = UP.made[n], V = m.far ? all.val : q.val; el.style.setProperty('--u' + n, m.from && V[m.from] ? bend(q.val[m.from].slice(1), m.mods).hex : c); }); setTimeout(() => one(j + 1), 0); };
+    UP.colours.forEach((c, n) => { const m = UP.made[n], V = m.far ? all.val : q.val; el.style.setProperty('--u' + n, m.from && V[m.from] ? bend(V[m.from].slice(1), m.mods).hex : c); }); setTimeout(() => one(j + 1), 0); };
   clearTimeout(readyPaint.t); readyPaint.t = setTimeout(() => one(0), 200);
 }
 // one colour of the file, given any colour: the baseline's Colours window, writing into the file's own list
@@ -25,7 +25,7 @@ function pickOpen() { const s = KF.ent[KF.sel]; if (!s) return; if (state.scope 
 const setBase = set; set = function (part) { if (!('cpick' in part)) return setBase(part); const l = Object.assign({}, kfOf('pick')), back = !pick0.had && part.cpick === pick0.was; if (back) delete l[pick0.key]; else l[pick0.key] = part.cpick; state.cpick = part.cpick; kfSet({ pick: l }); if (!state.upOwn) Object.assign(state, ownSliders()); state.upOwn = back ? pick0.up : 1; paint(); };
 $('kmove').addEventListener('click', (e) => { if (e.target.closest('#swpick')) pickOpen(); });
 function colourPaint() {
-  if (!keptOn()) return; if (KF.seen1 === undefined) { KF.seen1 = 1; KF.look = theSlide(); $('dlsay').textContent = ''; keptPair(); wearKept(); }   // the slide with the most on it first, not a plain cover
+  if (!keptOn()) return; if (KF.seen1 === undefined) { KF.seen1 = 1; KF.look = theSlide(); $('dlsay').textContent = $('whosay').textContent = ''; keptPair(); wearKept(); }   // the slide with the most on it first, not a plain cover
   const k = shownK(); $('stage').style.setProperty('--ar', KF.W / KF.H); ['uptx', 'kleft'].forEach((id) => { $(id).textContent = $(id).textContent.replace('Colours, Readability', 'Readability'); });
   if (!$('kmove').hidden) $('kmove').insertAdjacentHTML('afterbegin', '<button type="button" class="at-press at-btn primary" id="swpick">Give it a new colour</button>');
   document.querySelectorAll('#slides figure').forEach((f) => f.classList.toggle('shown', f.dataset.k === k));
