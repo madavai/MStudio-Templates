@@ -222,6 +222,8 @@ IC={k: icons[k] for k in ['X','Plus','RotateCw','ArrowUp','ArrowLeft','Pencil','
 js='const $ = (id) => document.getElementById(id);\nconst clamp = (v, a, b) => Math.max(a, Math.min(b, v));\nconst IC = %s;\nconst FONTFACE = %s;\n' % (json.dumps(IC), json.dumps({'modern':F_TEXT,'classic':F_DISP,'madav':F_SERIF}))
 ui=open('ui.js').read(); assert ui.count('FONTCSS')>=2; ui=ui.replace('FONTCSS','FONTFACE[state.font]')
 cwjs=open('cwjs.txt').read(); q="if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return;"; assert cwjs.count(q)==1; cwjs=cwjs.replace(q,'return;')
+twice=[n for n in re.findall(r'^(?:async )?function (\w+)',open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+open('both.js').read()+open('kept.js').read()+open('beside.js').read()+open('restyle.js').read()+open('restyle-ui.js').read(),re.M)]
+twice=sorted({n for n in twice if twice.count(n)>1}); assert not twice, 'two parts use one name, the later would replace the earlier: '+', '.join(twice)
 js+=open('colour.txt').read()+open('core.js').read()+ui+open('pptx.js').read()+open('studio.js').read()+open('both.js').read()+open('kept.js').read()+open('beside.js').read()+open('restyle.js').read()+open('restyle-ui.js').read()+cwjs+'''
 // ---- start, and keep what was chosen when the page is renewed
 function start(kept0) {
