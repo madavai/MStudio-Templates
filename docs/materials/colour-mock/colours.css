@@ -8,6 +8,7 @@ body:not(.kept) #updrop{min-height:220px;font-size:var(--size-heading)}
 #take{width:100%;display:flex;flex-direction:column;gap:var(--space-2)}body.kept #updrop{min-height:0;padding:var(--space-2) var(--space-3)}
 #stage{padding:var(--space-3);gap:var(--space-3);display:flex;flex-direction:column;flex:none}
 .kbig svg{display:block;margin:0 auto;width:min(100%,calc(var(--big,58vh) * var(--ar,1.78)));height:auto;border-radius:var(--radius-small);box-shadow:0 0 0 1px var(--line-strong)}
+#whosay:empty{display:none}
 .wrapline{flex-wrap:wrap;justify-content:space-between}
 #slides{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--space-2);padding-bottom:var(--space-5)}
 #slides figure.slide{padding:var(--space-1);cursor:pointer}#slides figure.slide>:not(svg){display:none}

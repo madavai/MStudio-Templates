@@ -66,7 +66,7 @@ const CW = (() => {
   $('cw-cur').addEventListener('click', () => setRgb(parts(start)));
   function shut() { $('cw').hidden = true; if (from) from.focus(); }
   function ok() { if (document.activeElement === hx && !hexDone()) return; const c = hexP(p); used = [c].concat(used.filter((x) => x !== c)).slice(0, 12); try { localStorage.setItem('engine-mock-colours', JSON.stringify(used)); } catch (e) { /* this visit only */ } shut(); }
-  function cancel() { set({ ['c' + target]: start.toLowerCase() }); shut(); }
+  function cancel() { p = parts(start); hsl = toHsl(p); hx.value = start; set({ ['c' + target]: start.toLowerCase() }); shut(); }   // the field typed in says the old colour again, before it is left
   $('cw-ok').addEventListener('click', ok); $('cw-no').addEventListener('click', cancel);
   window.addEventListener('keydown', (e) => { if ($('cw').hidden) { if (e.key === 'Escape' && !$('out').hidden) $('out').hidden = true; return; } if (e.key === 'Escape') { e.preventDefault(); cancel(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); ok(); } });
   return (k) => {

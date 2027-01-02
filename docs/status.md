@@ -67,6 +67,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- Colour mock, by its reviewer, mended: a slide whose colours all come from the theme cannot be coloured alone (said now), Escape kept a cancelled colour, a set saved on one slide held the file's colours, a lock moved others.
+- Chosen for him: the line Glass and Neon give a shape counts as paint, and stays.
 - Design changes on a kept file: tables, charts and bullets are not drawn in the mock. A style taken from a picture moves colours only.
 - Icons in his file are left alone. Motion written into his file was never played in PowerPoint.
 - A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again.

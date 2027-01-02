@@ -27,7 +27,7 @@ mine = '''<main class="app-page" id="main"><div class="at-page-col wide">
 <div class="at-page-top"><header class="at-page-head"><div class="at-head-words"><h1 class="page-title">Play with the <em>colours</em>.</h1><p class="page-sub">Upload a presentation. Its words and its layout stay; its colours are yours to change.</p><p class="at-quiet" id="dlsay" role="status"></p></div>
 <div class="at-head-tail after">%s</div></header></div>
 <div id="take">%s<p class="at-quiet" id="uptx" role="status"></p></div>
-<section id="stage" class="at-box at-card after"><div class="kbig"><div id="kbefore" hidden></div><div id="kafter"></div></div><div class="line wrapline">%s%s</div></section>
+<section id="stage" class="at-box at-card after"><div class="kbig"><div id="kbefore" hidden></div><div id="kafter"></div></div><div class="line wrapline">%s%s</div><p class="at-quiet" id="whosay" role="status"></p></section>
 <section class="slides after" id="slides"></section>
 </div></main>
 <aside class="props after" id="props" aria-label="Colours">
@@ -40,6 +40,7 @@ ids = re.findall(r' id="([^"]+)"', mine); assert len(ids) == len(set(ids)), 'an 
 rest = B['body']; svg = rest[:rest.index('<nav')]; rest = rest[len(svg):]
 for i in ids: rest = rest.replace(' id="%s"' % i, '')                 # this page's own control stands in its place
 css = open('colours.css').read(); js = B['js']; at = '// ---- start, and keep what was chosen'; assert js.count(at) == 1
+say = ' The logo is not placed on your slides until you switch it on.'; assert js.count(say) == 1; js = js.replace(say, '')      # there is no such switch here
 js = js.replace(at, open('colours.js').read() + at)
 html = '<!DOCTYPE html>\n<html lang="en" data-theme="dark">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Colour mock</title>\n<meta name="claude:search" content="A working mock: upload a PowerPoint file and play with its colours. Ready colours, two colours, mood, gradient look, colours from a picture, readability. Words and layout stay, and the same file is given back recoloured.">\n<style>\n' \
   + '\n'.join([B[k] for k in ('F_SERIF', 'F_SERIF_I', 'F_DISP', 'F_DISP_I', 'F_TEXT')] + [B['theme'], B['cwcss'], B['own'], css]) + '\n</style>\n</head>\n<body>\n' + svg + mine + '\n<div id="rest" hidden>' + rest + '</div>\n' + B['cw'] + '\n<script>\n' + js + '\n</script>\n</body>\n</html>\n'
