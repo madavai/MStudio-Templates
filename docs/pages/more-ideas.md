@@ -2,7 +2,9 @@
 
 - Kind: Guide
 
-Ideas the agent proposed on 1 January 2027, when the owner asked for more imagination. All of them can be tried in the mock. He kept them all (decision 17), and each is a step of the plan now.
+Ideas the agent proposed on 1 January 2027, when the owner asked for more imagination. All of them went into the mock. He kept them all (decision 17), and each is a step of the plan now.
+
+Every round of ideas went into the mock to be tried. On 2 January 2027 the owner took twenty-five capabilities out again (decision 48). What the mock holds now, and where to press it, stands on the page "Everything the mock can do"; what the rounds below say of the mock is how it was then.
 
 ## The short answer
 
@@ -47,7 +49,7 @@ Ideas the agent proposed on 1 January 2027, when the owner asked for more imagin
 
 ## Managing content
 
-Proposed later the same day, when the owner asked for ideas beyond colour. All of them can be tried in the mock; these six are not steps of the plan yet.
+Proposed later the same day, when the owner asked for ideas beyond colour. All of them went into the mock; these six are not steps of the plan yet.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
@@ -60,7 +62,7 @@ Proposed later the same day, when the owner asked for ideas beyond colour. All o
 
 ## A third round: content, versions and reuse
 
-Proposed on 1 January 2027 while the owner was brainstorming. All eighteen can be tried in the mock, at his word ("I want to see each of them"). Notes only: none is in the plan.
+Proposed on 1 January 2027 while the owner was brainstorming. All eighteen went into the mock, at his word ("I want to see each of them"). Notes only: none is in the plan.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
@@ -85,7 +87,7 @@ Proposed on 1 January 2027 while the owner was brainstorming. All eighteen can b
 
 ## A fourth round: designs, format and one page
 
-From the owner's own questions on 1 January 2027. All four can be tried in the mock, under "Designs" and "Pages". Notes only.
+From the owner's own questions on 1 January 2027. All four went into the mock, under "Designs" and "Pages". Notes only.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
@@ -96,7 +98,7 @@ From the owner's own questions on 1 January 2027. All four can be tried in the m
 
 ## A fifth round: one place for everything
 
-Proposed on 1 January 2027, when the owner asked for ideas without limit. All of them can be tried in the mock, at his word; where one needs a model or a service, simple rules stand in and the mock says so. Notes only: none is in the plan.
+Proposed on 1 January 2027, when the owner asked for ideas without limit. All of them went into the mock, at his word; where one needs a model or a service, simple rules stand in and the mock says so. Notes only: none is in the plan.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
@@ -125,11 +127,11 @@ Proposed on 1 January 2027, when the owner asked for ideas without limit. All of
 
 ## A sixth round: pictures that think, and a way back from Madav Studio
 
-Proposed on 1 January 2027, after editing in Madav Studio was proven and the owner asked for more ideas. All twenty-two can be tried in the mock, at his word (decision 38). Notes only: none is in the plan. Where a simple rule or made-up figures stand in, the mock says so.
+Proposed on 1 January 2027, after editing in Madav Studio was proven and the owner asked for more ideas. All twenty-two went into the mock, at his word (decision 38). Notes only: none is in the plan. Where a simple rule or made-up figures stand in, the mock says so.
 
 ### Infographics that think
 
-All seven can be tried in the mock: under Create, and under Process for the number of items and for "Overview, then detail". A simple rule proposes the picture; no model.
+All seven went into the mock: under Create, and under Process for the number of items and for "Overview, then detail". A simple rule proposes the picture; no model.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
@@ -143,7 +145,7 @@ All seven can be tried in the mock: under Create, and under Process for the numb
 
 ### One meaning, one colour
 
-All five can be tried in the mock: colour by meaning under Colours, the icon style under Look, divisions, a guest logo and approved pages under Brand. The divisions are made up and kept on the device; no sign-in stands behind the owner's switch.
+All five went into the mock: colour by meaning under Colours, the icon style under Look, divisions, a guest logo and approved pages under Brand. The divisions are made up and kept on the device; no sign-in stands behind the owner's switch.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
@@ -155,7 +157,7 @@ All five can be tried in the mock: colour by meaning under Colours, the icon sty
 
 ### In front of people
 
-All five can be tried in the mock: the menu under Pages, the build-up under Look, the code under Create, the handout and the words for pictures under Coach. Rules write the notes and the sentences; Madav Studio drops the menu's jumps and the words for pictures, and keeps the build-up.
+All five went into the mock: the menu under Pages, the build-up under Look, the code under Create, the handout and the words for pictures under Coach. Rules write the notes and the sentences; Madav Studio drops the menu's jumps and the words for pictures, and keeps the build-up.
 
 | Idea | What a person does | What he sees |
 |---|---|---|
@@ -167,7 +169,7 @@ All five can be tried in the mock: the menu under Pages, the build-up under Look
 
 ### With Madav Studio, both ways
 
-All five can be tried in the mock, under the tab Studio. Real there: a deck changed in Madav Studio or in PowerPoint comes back with its changed words and moved things, a new dress keeps every word of an old deck, and versions are kept on the device. Stand-ins: simple rules choose the page for an old deck, the dashboards and their figures are made up, and a place to type keeps its bracket words in Madav Studio until they are emptied.
+All five went into the mock, under the tab Studio. Real there: a deck changed in Madav Studio or in PowerPoint comes back with its changed words and moved things, a new dress keeps every word of an old deck, and versions are kept on the device. Stand-ins: simple rules choose the page for an old deck, the dashboards and their figures are made up, and a place to type keeps its bracket words in Madav Studio until they are emptied.
 
 | Idea | What a person does | What he sees |
 |---|---|---|

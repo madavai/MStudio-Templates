@@ -1,4 +1,5 @@
-// Presses what the sixth round's "One meaning, one colour" left in the mock: one icon style, on every kind of process, in both faces and every format.
+// Presses what the sixth round's "One meaning, one colour" left in the mock: one icon style, on every kind of process, in both faces and every format,
+// and the pages of numbers drawn in all their ways.
 // Writes a picture of each and prints a line for each.
 //   node checks/play10.cjs <the built mock> <a folder for the pictures>
 // It also counts text over text and things past 80 on the pages it made. A mock's check, not product code.
@@ -19,6 +20,12 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   await tab('look'); await pages('cover,process,next,supply,closing'); await p.click('#iconon'); const styles = []; for (const v of ['line', 'two', 'solid']) { await p.click('#icon [data-v="' + v + '"]'); await card('icon', 'icon-card-' + v); for (const k of ['process', 'next', 'supply']) await shot(k, 'icon-' + v + '-' + k); styles.push(v + ' ' + await p.evaluate(() => [...document.querySelectorAll('figure:not([hidden]) > svg [fill-rule]')].length)); await p.evaluate(() => set({ count: 12 })); await shot('process', 'icon-' + v + '-12'); for (let k = 0; k < 7; k++) { await p.evaluate((x) => set({ lp: x }), k); await look('icons ' + v + ', twelve, kind ' + k); } await p.evaluate(() => set({ count: 5, lp: 0 })); }
   await p.evaluate(() => { const w = document.createElement('div'); w.id = 'all-icons'; w.style.cssText = 'position:fixed;inset:0;z-index:99;background:#222;color:#fff;display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:24px;--panel:#222'; w.innerHTML = ['line', 'two', 'solid'].map((s) => Object.keys(ICONS).filter((k) => k !== 'tick').map((k) => iconSvg(k, s).replace('class="at-ic"', 'style="width:72px"')).join('')).join(''); document.body.appendChild(w); }); await p.screenshot({ path: O + '/m-icons-all.png' }); await p.evaluate(() => document.getElementById('all-icons').remove());
   await p.click('#t-make'); await open(p); await p.locator('#icgrid').screenshot({ path: O + '/m-icon-library.png' }); console.log('one icon style: filled icons in the deck: ' + styles.join(', '));
+
+  // the eleven ways of a table, figures and then-and-now in both layouts, headings with the logo top right and section colours: no text over text
+  await tab('make'); await p.fill('#table', 'Revenue, 120\nCost, 80\nProfit, 40\nTax, 12'); await p.fill('#vs', 'Revenue, 95, 120\nCost, 70, 80\nReturns, 24, 18'); await pages('cover,figures,metrics,sales,big,then,table,map,process,closing'); const ways = new Set();
+  for (let v = 0; v < 11; v++) { await p.evaluate((x) => set({ tv: x, lf: x % 2, lv: x % 2 }), v); await shot('table', 'table' + v); ways.add(await p.evaluate(() => holders.table.firstChild.innerHTML)); await look('table ' + v); } must('the table is drawn eleven ways', ways.size === 11);
+  await p.evaluate(() => set({ tv: 0, lf: 0, lv: 0 })); for (const h of ['centre', 'bar']) { await p.evaluate((x) => set({ headS: x, logoAt: 'tr', secCol: 1 }), h); await shot('table', 'head-' + h); await look('head ' + h); } await p.evaluate(() => set({ headS: 'left', logoAt: 'none', secCol: 0 })); await p.fill('#table', ''); await p.fill('#vs', '');
+  console.log('a table drawn ' + ways.size + ' ways, with figures and then-and-now in both layouts, and headings with a logo and section colours');
 
   // in one deck: both faces, the formats, the designs, the downloads, a phone
   await tab('make'); await p.fill('#nums', 'Revenue: 120, Cost: 80, Profit: 40'); await p.evaluate(() => set({ icon: 'solid', words: ICONW, pages: 'cover,figures,big,process,supply,closing' })); const keys = await p.evaluate(() => deckAll());
