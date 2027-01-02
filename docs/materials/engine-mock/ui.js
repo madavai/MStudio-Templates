@@ -178,7 +178,7 @@ function set(part0) { const part = Object.assign({}, part0); keptPage(part); kep
   if (paged() && !isUp(state.sel) && !('scope' in part) && !('sel' in part)) { const o = Object.assign({}, state.over[state.sel]); let hit = false; Object.keys(part).forEach((k) => { if (OVERK.indexOf(k) >= 0) { o[k] = part[k]; delete part[k]; hit = true; } }); if (hit) state.over = Object.assign({}, state.over, { [state.sel]: o }); }
   Object.assign(state, part); keptRule(); paint(); }
 function setPages(p, more) { baseDeck = p; set(Object.assign({ pages: p, len: keptOn() && /(^|,)u\d/.test(p) ? state.len : 'full' }, more || {})); }
-function play() { const el = $('slides'); if ((E('motion') || 'none') === 'none') return; el.classList.remove('play'); paint(); void el.offsetWidth; el.classList.add('play'); clearTimeout(play.t); play.t = setTimeout(() => el.classList.remove('play'), 2600); }
+function play() { const el = $('slides'); if ((E('motion') || 'none') === 'none') { $('motiontx').textContent = 'Choose a motion first.'; return; } el.classList.remove('play'); paint(); void el.offsetWidth; el.classList.add('play'); clearTimeout(play.t); play.t = setTimeout(() => el.classList.remove('play'), 2600); }
 
 // ---- choosing pages: ready decks, kits, audiences, lengths, the shelf, the list
 const PRESETS = {

@@ -13,7 +13,9 @@ The owner is brainstorming what the engine should do. Nothing is agreed and noth
 Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
 A sixth round of 22 ideas is in the mock for him to try (decision 38).
 He now goes through every capability of the mock by number, to say what is needed (decision 39).
-He keeps every capability and improves the mock point by point from his feedback (decision 41); the first point, an uploaded PowerPoint file kept whole, is being brainstormed and not built (decision 42). A coordinator took over from the session that set the project up on 1 January 2027.
+He keeps every capability and improves the mock point by point from his feedback (decision 41).
+The first point is in the mock: an uploaded PowerPoint file is kept whole, and its colours and its design can be changed (decisions 42 to 46).
+ A coordinator took over from the session that set the project up on 1 January 2027.
 
 ## Which build
 
@@ -31,23 +33,12 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 - The proof that the mock's pages can be edited in Madav Studio (decision 34): pull request 3, reviewed, merged on 1 January 2027.
 - The two download tiles, and the PowerPoint download as an editable file that Madav Studio takes as a slide file (decisions 36 and 37): pull request 4.
 - The sixth round of 22 ideas, on the ideas page and all in the mock (decision 38), with its checks `play9.cjs` to `play12.cjs`: pull request 5.
+- The list of every capability of the mock, and how to check each (decision 39): pull requests 6 and 7.
+- An uploaded PowerPoint file in the mock: kept whole, recoloured and redesigned, with the eight that change words or add to a slide (decisions 40 to 46), and its checks `play13.cjs` to `play15.cjs`: pull request 8, reviewed.
 
 ## Running
 
-No worker of the plan. The coordinator puts "the file stays the truth" into the mock (decision 43), on the branch `claude/too-complicated`, draft pull request 8.
-An uploaded PowerPoint file is kept as it is, its colours are sorted into roles, the sliders recolour them, and the PowerPoint tile gives the same file back with only its colours changed.
-It is in the mock and its artifact since 1 January 2027, checked by `play13.cjs` on six files and by the coordinator's own comparison of three: only colour values differ, the animation is identical, and "Back to my file's colours" gives the original back. Not reviewed or merged yet.
-
-Next, on the same branch (decision 44): the twenty-nine capabilities that can work on an uploaded slide are made to work for it, in two parts.
-
-1. Colour only (eleven): 1, 7, 39, 40, 41, 42, 47, 50, 52, 54, 56. Several come with the kept file's build.
-2. Beside the slide (eighteen): 5, 6, 14, 24, 25, 26, 29, 30, 55, 75, 79, 80, 84, 85, 86, 87, 88, 89.
-
-The numbers are those of `docs/pages/mock-capabilities.md`. Both parts are in the mock and its artifact since 2 January 2027, checked by `play14.cjs` and by the coordinator's own comparison of six files. Not reviewed or merged yet.
-
-In the mock and its artifact since 2 January 2027 (decisions 45 and 46), checked by `play15.cjs` and by the coordinator's own comparison of 70 redesigned files; not reviewed or merged yet: design changes written into the kept file in place, each to be taken back.
-The look (soft, bold, glass, neon, depth), the shape of its boxes, format on every page, fonts, a living ground, motion where a slide has none, a ready design and mood words as the sum of these, and each for one slide alone.
-With them (decision 46): the eight that change his words or add to his slide (11, 12, 13, 27, 51, 60, 82, 83), each to be taken back.
+None.
 
 ## The short list of the handover
 

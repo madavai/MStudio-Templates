@@ -209,7 +209,7 @@ To check a page: Pages, "Add a page", press its name. It joins the deck in the m
 
 ## For an uploaded slide
 
-Which capabilities can work on a slide the owner uploads without disturbing its design, as the agent judged them on 1 January 2027 from how each is made. The first three groups work in the mock since 2 January 2027 (decision 44). Since the same day the words group and the design changes work too (decisions 45 and 46): looks, shape, format, fonts, frame, ground, motion and ready designs. Of the group below, what only makes an engine page (8, 28, 31 to 36, 53, 57 to 59, 61 to 69, 71 to 74, 76, 78) stands beside his slides. The numbers are those above.
+Which capabilities can work on a slide the owner uploads without disturbing its design, as the agent judged them on 1 January 2027 from how each is made. The first three groups work in the mock since 2 January 2027 (decision 44). Since the same day the words group and the design changes work too (decisions 45 and 46): looks, shape, format, fonts, frame, ground, motion and ready designs. Of the group below, his slides keep their form (28), and what only makes an engine page (8, 31 to 36, 53, 57 to 59, 61 to 69, 71 to 74, 76, 78) stands beside his slides. The numbers are those above.
 
 | Verdict | Numbers | Why |
 |---|---|---|
