@@ -11,9 +11,8 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far.
 Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
-The mock is trimmed to sixty-four capabilities, at his word (decision 48); he looks through it once more.
-He now goes through every capability of the mock by number, to say what is needed (decision 39).
-He now trims the mock to what is wanted; then the final blueprint is drafted (decision 47).
+The mock is trimmed to sixty-four capabilities, at his word (decision 48).
+The direction now: play with the colours of an uploaded presentation, no editing, in a new small mock; the old mock is the baseline (decision 52).
 The first point is in the mock: an uploaded PowerPoint file is kept whole, and its colours and its design can be changed (decisions 42 to 46).
  A coordinator took over from the session that set the project up on 1 January 2027.
 
@@ -36,6 +35,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 - The list of every capability of the mock, and how to check each (decision 39): pull requests 6 and 7.
 - An uploaded PowerPoint file in the mock: kept whole, recoloured and redesigned, with the eight that change words or add to a slide (decisions 40 to 46), and its checks `play13.cjs` to `play15.cjs`: pull request 8, reviewed.
 - The mock trimmed from eighty-nine capabilities to sixty-four, out of its code (decision 48): pull request 9, reviewed.
+- The small colour mock, made from the baseline (decision 52), with its check `play1.cjs`: pull request 10, reviewed.
 
 ## Running
 
@@ -68,6 +68,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- Colour mock, by its reviewer, mended: a slide whose colours all come from the theme cannot be coloured alone (said now), Escape kept a cancelled colour, a set saved on one slide held the file's colours, a lock moved others.
+- Chosen for him: the line Glass and Neon give a shape counts as paint, and stays.
 - Design changes on a kept file: tables, charts and bullets are not drawn in the mock. A style taken from a picture moves colours only.
 - Icons in his file are left alone. Motion written into his file was never played in PowerPoint.
 - A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again.
@@ -94,7 +96,8 @@ There was no handover before this one: these are the choices taken for him since
 - To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
 - To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
-- Whether the trimmed mock is right, tab by tab: anything more to take out, or to bring back. Then the final blueprint is drafted from it.
+- To try: the new colour mock, https://claude.ai/artifact/CzXZtKZ4w1pbF7BpcqUQ81 (decision 52). Upload a PowerPoint file, then play with its colours.
+- Open: whether "a prompt makes a presentation" (decision 50) is still wanted, and when. How the colours would enter Madav Studio's theme design.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V

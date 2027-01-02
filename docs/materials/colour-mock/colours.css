@@ -1,0 +1,22 @@
+body{grid-template-columns:minmax(0,1fr) var(--session-panel)}
+body:not(.kept) .after{display:none!important}
+body:not(.kept){grid-template-columns:minmax(0,1fr)}
+body:not(.kept) #take{max-width:640px;margin:var(--space-5) auto}
+body:not(.kept) #updrop{min-height:220px;font-size:var(--size-heading)}
+.at-wordmark{height:22px;width:auto;align-self:flex-start;margin:var(--space-3) 0 0}
+#main{overflow-y:auto;min-height:0}.at-page-col.wide{display:flex;flex-direction:column;gap:var(--space-3)}
+#take{width:100%;display:flex;flex-direction:column;gap:var(--space-2)}body.kept #updrop{min-height:0;padding:var(--space-2) var(--space-3)}
+#stage{padding:var(--space-3);gap:var(--space-3);display:flex;flex-direction:column;flex:none}
+.kbig svg{display:block;margin:0 auto;width:min(100%,calc(var(--big,58vh) * var(--ar,1.78)));height:auto;border-radius:var(--radius-small);box-shadow:0 0 0 1px var(--line-strong)}
+#whosay:empty{display:none}
+.wrapline{flex-wrap:wrap;justify-content:space-between}
+#slides{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--space-2);padding-bottom:var(--space-5)}
+#slides figure.slide{padding:var(--space-1);cursor:pointer}#slides figure.slide>:not(svg){display:none}
+#slides figure.slide.shown{outline:2px solid var(--accent);outline-offset:1px}
+#slides.cb~*,.cbon .kbig svg{filter:url(#cbf)}
+#ready{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}#ready .strip{height:8px;border:0}#ready .strip span{height:8px;padding:0}#ready .dpick{min-width:0}
+#props>*{flex:none}
+@media (max-width:1180px){body{grid-template-rows:minmax(0,1fr)}#main{grid-column:1;grid-row:1}.props{grid-column:2;grid-row:1}}
+@media (max-width:760px){body{display:block;padding:0 var(--space-3) var(--space-5)}#main{display:contents}.app-page>.at-page-col.wide{display:contents}
+.at-wordmark{display:block}#take{margin:var(--space-2) 0}#stage{position:sticky;top:0;z-index:20;margin:var(--space-2) calc(-1 * var(--space-2));padding:var(--space-2);gap:var(--space-2)}#stage{--big:34vh}#look{grid-template-columns:repeat(4,minmax(0,1fr))}
+#stage .line{flex-wrap:nowrap}#stage .at-seg{flex:1 1 0;min-width:0}.props{overflow:visible;padding:0}#slides{display:flex;overflow-x:auto;padding-bottom:var(--space-2)}#slides figure.slide{flex:0 0 112px}}

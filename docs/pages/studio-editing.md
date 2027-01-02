@@ -41,6 +41,17 @@ The largest page holds 63 things. Madav Studio takes 80 on a slide.
 | The ground of dots | Left out, and the mock says so | A pattern fill covers the whole slide in the Studio: another way to write dots |
 | Curves | Many short straight sides | Written as true curves, which the Studio's form allows: not tried |
 
+## A presentation as the Studio's JSON
+
+Asked by the owner on 2 January 2027 and tried the same day. Madav Studio has a JSON form of its own for a presentation: the template file (`portal.template`). The Studio makes it from a PowerPoint file by itself.
+
+- **Tried**: four PowerPoint files, 19 slides. Each was brought in as a slide file, downloaded as JSON, and that JSON brought into a fresh Studio. The same things stood on every slide, and each slide's picture was the same to the dot.
+- **What was compared**: the Studio's slide from the PowerPoint file with the Studio's slide from the JSON. Not PowerPoint itself.
+- **Carried as things to change**: words, shapes, lines, pictures, tables, and entrances where the Studio has them.
+- **Not carried, by the Studio's own list**: films (their first picture stands), sounds, comments, emphasis and movement paths. An equation or a pen drawing becomes a picture. What the layout and the master draw becomes one picture behind the slide.
+- **Limits**: a template holds 30 slides.
+- **Charts do not come into the JSON**: a file with a chart was tried the same way, and the chart was gone from the slide. The Studio's papers say its other way in, "Open it as it is", keeps charts live; its charts' figures are kept apart from the slides. Not tried here. Carrying a chart in the JSON needs work of its own.
+
 ## The one rule it needs
 
 The ground patterns drawn from many lines put a page over 80 things: with "circuit", six pages held 82 to 95. Past 80 the Studio leaves things out.

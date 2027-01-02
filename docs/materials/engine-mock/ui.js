@@ -327,7 +327,7 @@ const plainPic = (r) => { if (/^data:image\/(png|jpeg|gif)/.test(r.url) && r.url
 const KEPT = ['c1', 'c2', 'light', 'vivid', 'many'];
 function keepSets() { try { localStorage.setItem('engine-mock-sets', JSON.stringify(sets)); } catch (e) { /* kept for this visit only */ } }
 try { const l = JSON.parse(localStorage.getItem('engine-mock-sets') || '[]'); if (Array.isArray(l)) sets = l.filter((s) => s && /^#[0-9a-f]{6}$/i.test(s.c1) && /^#[0-9a-f]{6}$/i.test(s.c2) && typeof s.name === 'string').slice(0, 12); } catch (e) { sets = []; }
-function saveSet() { const name = $('setname').value.trim() || 'Set ' + (sets.length + 1), s = { name }; KEPT.forEach((k) => { s[k] = state[k]; }); sets = [s].concat(sets.filter((x) => x.name !== name)).slice(0, 12); $('setname').value = ''; keepSets(); paint(); }
+function saveSet() { const name = $('setname').value.trim() || 'Set ' + (sets.length + 1), s = { name }; KEPT.forEach((k) => { s[k] = KCOL.indexOf(k) >= 0 ? E(k) : state[k]; }); sets = [s].concat(sets.filter((x) => x.name !== name)).slice(0, 12); $('setname').value = ''; keepSets(); paint(); }
 $('saveset').addEventListener('click', saveSet);
 $('setname').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveSet(); });
 listPress('sets', () => sets, (v) => { if (state.brandLock) return; const p = {}; KEPT.forEach((k) => { if (v[k] !== undefined) p[k] = v[k]; }); set(p); }, (i) => { sets.splice(i, 1); keepSets(); });
