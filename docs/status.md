@@ -96,7 +96,7 @@ There was no handover before this one: these are the choices taken for him since
 - Your next points of feedback: you named this one "the first".
 - The second trim of the mock, one by one (decision 49). Nothing is removed before he says "completed"; then the final blueprint is drafted.
   - To remove, so far: 59 Icons by a word, 71 Icon library, 72 Numbers as pictures, 73 A picture in your colours (ticked on a card he closed: to be confirmed).
-  - To remove, so far: 1 Surprise me, with its row Keep: Colours, Look, Shape, Layout. The tabs Colours and Look stay. 18 Your taste only steers Surprise me: asked whether it goes with it.
+  - To remove, so far: 1 Surprise me, with its row Keep: Colours, Look, Shape, Layout. The tabs Colours and Look stay. 18 Your taste goes with it, on his word.
   - To understand first: none named yet.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
