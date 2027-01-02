@@ -45,7 +45,7 @@ Next, on the same branch (decision 44): the twenty-nine capabilities that can wo
 
 The numbers are those of `docs/pages/mock-capabilities.md`. Both parts are in the mock and its artifact since 2 January 2027, checked by `play14.cjs` and by the coordinator's own comparison of six files. Not reviewed or merged yet.
 
-Running now (decision 45), by a helper inside the session: design changes written into the kept file in place, each to be taken back.
+In the mock and its artifact since 2 January 2027 (decisions 45 and 46), checked by `play15.cjs` and by the coordinator's own comparison of 70 redesigned files; not reviewed or merged yet: design changes written into the kept file in place, each to be taken back.
 The look (soft, bold, glass, neon, depth), the shape of its boxes, format on every page, fonts, a living ground, motion where a slide has none, a ready design and mood words as the sum of these, and each for one slide alone.
 With them (decision 46): the eight that change his words or add to his slide (11, 12, 13, 27, 51, 60, 82, 83), each to be taken back.
 
@@ -76,6 +76,8 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
+- Design changes on a kept file: on a cover the title goes left while its subtitle stays centred. Tables, charts and bullets are not drawn in the mock. A style taken from a picture moves colours only.
+- Any language knows 22 titles. Icons in his file are left alone. Motion written into his file was never played in PowerPoint.
 - A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again. Picture words come from the slide's words, not from what the picture shows.
 - A kept file: pictures, embedded sheets, colours written by name, grey shadows and a tint's own strength are not moved. Turning a light deck dark can leave a table in a ready style, or a locked dark heading, hard to read; the page counts them. A file that names no ground colour stays white.
 - A kept file's slides are shown by the mock's own drawing, 60 at most, charts and tables as named boxes. Not tried: PowerPoint itself, a deck of the owner's.
@@ -97,6 +99,7 @@ There was no handover before this one: these are the choices taken for him since
 
 ## Waiting for the owner
 
+- To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
 - To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
 - Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).

@@ -25,7 +25,7 @@ const like = (k, v) => { taste[k + ':' + v] = (taste[k + ':' + v] || 0) + 1; };
 const anyT = (k, list) => { const w = list.map((v) => 1 + 2 * (taste[k + ':' + v] || 0)); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; } return list[0]; };
 const topOf = (k) => { const e = Object.keys(taste).filter((x) => x.indexOf(k + ':') === 0).sort((a, b) => taste[b] - taste[a])[0]; return e ? e.split(':')[1] : ''; };
 const paged = () => state.scope === 'page' && !!PAGE[state.sel];
-const E = (k) => (paged() && state.over[state.sel] && k in state.over[state.sel] ? state.over[state.sel][k] : state[k]);
+const E = (k) => (keptOn() && KDZ.indexOf(k) >= 0 ? keptE(k) : paged() && state.over[state.sel] && k in state.over[state.sel] ? state.over[state.sel][k] : state[k]);
 const press = (el, on) => { el.classList.toggle('on', !!on); el.setAttribute(el.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(!!on)); };
 const seg = (id, v) => $(id).querySelectorAll('button').forEach((b) => press(b, b.dataset.v === String(v)));
 const safe = (t) => esc(t).slice(0, 40), sizeNow = () => (keptOn() ? [960, +(960 * KF.H / KF.W).toFixed(2)] : FMT[state.fmt]);   // beside a kept file a page takes the form of its slides
@@ -88,9 +88,9 @@ const PROC = { 0: 'Items', 6: 'Arrows', 1: 'Stairs', 2: 'Cycle', 5: 'Funnel', 3:
 
 // the deck of `state`, ready to be drawn page by page: painted here, and drawn small for the versions (both.js)
 function sheet() {
-  ownPages(); const P = rule(state), S = slides(P, Object.assign({}, state, { _bare: 1 }, keptOn() ? { fmt: 'wide' } : {})), mine1 = deckOf(), worn = {};
+  ownPages(); const st = keptOn() ? Object.assign({}, state, dzOf(-1)) : state, P = rule(st), S = slides(P, Object.assign({}, st, { _bare: 1 }, keptOn() ? { fmt: 'wide' } : {})), mine1 = deckOf(), worn = {};
   // a page that wears a design of its own is drawn from its own settings, and so are the pages the engine adds to it
-  const drawn = (k) => { const ov = state.over[k]; if (!ov || isUp(k)) return S; if (!worn[k]) { const m = Object.assign({}, state, ov, { _bare: 1 }, keptOn() ? { fmt: 'wide' } : {}); worn[k] = slides(Object.assign({}, P, { look: m.look }), m); } return worn[k]; };
+  const drawn = (k) => { const ov = state.over[k]; if (!ov || isUp(k)) return S; if (!worn[k]) { const m = Object.assign({}, st, ov, { _bare: 1 }, keptOn() ? { fmt: 'wide' } : {}); worn[k] = slides(Object.assign({}, P, { look: m.look }), m); } return worn[k]; };
   const chosen = [].concat(...mine1.map((k) => [k].concat(drawn(k).more[k] || [])));
   chosen.forEach((k) => { const b = baseOf(k); if (b !== k && !PAGE[k]) PAGE[k] = PAGE[b] + (b === 'agenda' ? ', continued' : ', part ' + k.split('~')[1]); });
   const [W, H] = sizeNow(), k0 = Math.min(W / 960, H / 540), tx = (W - 960 * k0) / 2, ty = (H - 540 * k0) / 2, gk = Math.max(W / 960, H / 540);
@@ -99,19 +99,19 @@ function sheet() {
   const page = (k, i) => { const ov = state.over[baseOf(k)], Sk = drawn(baseOf(k)), pg = ownPage(k, P) || Sk.pages[k], sc = Math.min(state.margin ? 0.92 : 1, 1 - 0.16 * (ov && 'pad' in ov ? ov.pad : state.pad) / 100);
     return { Sk, pg, html: !pg ? '' : '<rect width="' + W + '" height="' + H + '" fill="url(#gbg)"/><g transform="translate(' + ((W - 960 * gk) / 2) + ' ' + ((H - 540 * gk) / 2) + ') scale(' + gk + ')"><use href="#ground"/></g>'
       + (pg[2] ? pg[1] : '<g transform="translate(' + tx + ' ' + ty + ') scale(' + k0 + ')">' + Sk.deco + (sc < 1 ? '<g transform="translate(' + 480 * (1 - sc) + ' ' + 270 * (1 - sc) + ') scale(' + sc + ')">' + pg[1] + '</g>' : pg[1]) + '</g>') + dress(P, k, i, chosen, secs, secIts, W, H) }; };
-  return { P, S, mine1, chosen, page, W, H, k0 };
+  return { P, S, mine1, chosen, page, W, H, k0, st };
 }
 function paint() {
   if (keptOn()) keptWork();
   const Q = sheet(), { P, S, mine1, chosen, W, H } = Q; allPages = chosen; chosen.forEach((k) => { if (!holders[k]) makeHolder(k, PAGE[k]); });
   document.documentElement.dataset.theme = state.face;
-  $('defs').innerHTML = defsOf(P, state);
-  const deckKey = chosen.join() + (keptOn() ? '|' + keptLeft().join() : ''), fresh = shownPages !== deckKey; shownPages = deckKey; mendLost = 0;
+  $('defs').innerHTML = defsOf(P, Q.st);
+  const deckKey = chosen.join() + (keptOn() ? '|' + keptLeft().join() + '|' + orderOf().join() : ''), fresh = shownPages !== deckKey; shownPages = deckKey; mendLost = 0;
   Object.keys(holders).forEach((k) => { holders[k].hidden = chosen.indexOf(k) < 0; });
   const objs = {};
   chosen.forEach((k, i) => { const h = holders[k], svg = h.firstChild, { Sk, pg, html } = Q.page(k, i); if (fresh) $('slides').appendChild(h);
     h.classList.toggle('on', state.sel === k);
-    if (pg) { svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('font-family', FONTS[state.font]);
+    if (pg) { svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('font-family', FONTS[Q.st.font]);
       svg.innerHTML = html; mend(svg, state.back[k], P, Q.k0); }
     objs[k] = pg ? svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,text,image,line').length - 1 : 0;
     h.querySelector('.at-card-says').textContent = (i + 1) + ' of ' + chosen.length + ' \u00b7 ' + (pg ? pg[0] + ' \u00b7 ' + objs[k] + ' objects' : 'From your file');
@@ -129,15 +129,15 @@ function paint() {
   const hl = healthNow = health(P, S, mine1, objs, chosen), hs = JSON.stringify(hl);
   if (hs !== lastHealth) { lastHealth = hs; $('coachlist').innerHTML = $('health').innerHTML = hl.map((x) => '<div class="line"><span class="at-chip ' + x[0] + '">' + (x[0] === 'ok' ? 'Good' : 'Look') + '</span><span class="grow">' + x[1] + '</span>' + (x[2] ? '<button type="button" class="at-press at-btn" data-mend="' + x[2] + '">' + x[3] + '</button>' : '') + '</div>').join(''); }
   const Pc = paged() && isUp(state.sel) ? rule(Object.assign({}, state, state.over[state.sel])) : P; [1, 2].forEach((k) => { const c = E('c' + k); $('sw' + k).firstChild.style.background = c; $('cv' + k).textContent = c.toUpperCase(); if (document.activeElement !== $('h' + k)) $('h' + k).value = Math.round(lch(c).H) % 360; });
-  RANGES.forEach((k) => { if (document.activeElement !== $(k)) $(k).value = E(k); });
+  RANGES.forEach((k) => { if (document.activeElement !== $(k)) $(k).value = keptOn() ? rangeOf(k) : E(k); });
   $('vbar').style.background = 'linear-gradient(90deg,' + P.calm + ',' + E('c1') + ')';
   $('combos').innerHTML = Pc.combos.map(([nm, c]) => '<button type="button" class="at-swatch at-press' + (c === E('c2') ? ' on' : '') + '" data-c="' + c + '" title="' + nm + '" aria-label="' + nm + '"><i style="background:linear-gradient(135deg,' + E('c1') + ',' + c + ')"></i></button>').join('');
   $('twin').textContent = E('light') < 50 ? 'Show the light twin' : 'Show the dark twin';
   const g = keptOn() ? keptGuard() : guard(P, S.its); $('guard').innerHTML = '<span class="at-chip ' + g.tone + '">' + (g.tone === 'ok' ? 'Good' : 'Look') + '</span><span class="grow">' + g.words + '</span>' + (g.mend ? '<button type="button" class="at-press at-btn" data-mend="colours">Mend it</button>' : '');
   SEGS.forEach((k) => seg(k, E(k)));
-  const isD = (d) => DKEYS.every((k) => E(k) === d[k]), now = ALLD().find(isD);
+  const isD = (d) => (keptOn() ? keptIs(d) : DKEYS.every((k) => E(k) === d[k])), now = ALLD().find(isD);
   const thumb = (d, i) => { const s2 = Object.assign({}, state, d); return '<button type="button" class="at-box at-press dpick' + (isD(d) ? ' on' : '') + '" data-d="' + i + '" aria-pressed="' + isD(d) + '"><svg viewBox="0 0 960 540" font-family="' + FONTS[d.font] + '" aria-hidden="true">' + slides(rule(s2), s2).pages.process[1] + '</svg><span>' + safe(d.name) + '</span></button>'; };
-  if (state.tab === 'design') { $('designs').innerHTML = DESIGNS.map(thumb).join('') + mine.map((d, i) => thumb(d, DESIGNS.length + GALLERY.length + i)).join(''); $('gallery').innerHTML = GALLERY.map((d, i) => thumb(d, DESIGNS.length + i)).join(''); }
+  if (state.tab === 'design' && !keptOn()) { ['designs', 'gallery'].forEach((id) => { delete $(id).dataset.key; }); $('designs').innerHTML = DESIGNS.map(thumb).join('') + mine.map((d, i) => thumb(d, DESIGNS.length + GALLERY.length + i)).join(''); $('gallery').innerHTML = GALLERY.map((d, i) => thumb(d, DESIGNS.length + i)).join(''); }
   const warns = hl.filter((x) => x[0] === 'warn').length, score = Math.max(20, 100 - warns * 11 - Object.keys(state.over).length * 2);
   $('score').innerHTML = '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--line-strong)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (188.5 * score / 100).toFixed(1) + ' 188.5" transform="rotate(-90 36 36)"/><text x="36" y="43" text-anchor="middle" font-size="20" fill="currentColor">' + score + '</text></svg><span class="grow">' + (warns ? warns + (warns === 1 ? ' thing weakens' : ' things weaken') + ' this deck. Each has a press that mends it.' : 'Nothing weakens this deck.') + '</span>';
   seg('pface', E('light') < 50 ? 'dark' : 'light');
@@ -146,7 +146,7 @@ function paint() {
   $('libtx').textContent = 'Everything saved here wears the brand you set now. Change a colour or the logo, and your ' + decks.length + ' saved decks and ' + mine.length + ' own designs follow at once.';
   $('mine').innerHTML = chipList(mine, false);
   $('scopetx').textContent = state.scope === 'all' ? 'What you change here changes every page.' : paged() && isUp(state.sel) ? 'What you change now moves only the colours of "' + PAGE[state.sel] + '".' : paged() ? 'What you change now changes only "' + PAGE[state.sel] + '": its design, frame, headings and format. The colours stay the family\u2019s.' : 'Press the pencil under a page to choose it.';
-  $('clearover').hidden = !state.over[state.sel]; seg('len', state.len); TOGS.forEach((k) => press($(k), state[k]));
+  $('clearover').hidden = !state.over[state.sel]; seg('len', state.len); TOGS.forEach((k) => press($(k), E(k)));
   press($('upOwn'), state.upOwn); $('upbox').hidden = !UP.n || UP.keep;
   const on = state.blocks.split(','); $('blocks').querySelectorAll('button').forEach((b) => press(b, on.indexOf(b.dataset.v) >= 0));
   $('colfs').disabled = !!state.brandLock; $('locked').hidden = !state.brandLock;
@@ -158,7 +158,7 @@ function paint() {
   const ic = state.words.split(',').filter((x) => x.trim()), hit = ic.filter((x) => iconFor(x)).length;
   $('wordstx').textContent = ic.length ? hit + ' of ' + ic.length + ' words found an icon. They stand on every page that shows the steps.' : 'A word for each item, with commas between.';
   TABS.forEach((k) => { const b = $('t-' + k), sel = state.tab === k; b.classList.toggle('on', sel); if (sel) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); $('p-' + k).hidden = !sel; });
-  $('slides').style.setProperty('--an', state.motion === 'draw' ? 'fade' : state.motion);
+  $('slides').style.setProperty('--an', E('motion') === 'draw' ? 'fade' : E('motion') || 'none');
   ['deckseg', 'kits', 'whom'].forEach((id) => $(id).querySelectorAll('button').forEach((b) => press(b, PRESETS[id][b.dataset.v].pages === state.pages)));
   const nowSteps = state.steps.split(',').map((x) => x.trim()).filter(Boolean), n = itemsOf(state);
   $('stepsets').querySelectorAll('button').forEach((b) => press(b, b.dataset.s === state.steps));
@@ -172,13 +172,13 @@ function paint() {
   says['y-zoom'] = state.zoomP || state.zoomM ? 'On' : 'Off'; says['y-count'] = n + (n === 2 || n <= 6 ? ' in one row' : ' in rows');
   Object.keys(says).forEach((id) => { $(id).textContent = says[id]; });
   thinking(S); company(P); inFront(S); bothWays(Q);
-  wearUpload(P); keptPaint();
+  wearUpload(P); keptPaint(); restylePaint(keptOn());
 }
-function set(part0) { const part = Object.assign({}, part0); keptPage(part); keptTouch(part);
+function set(part0) { const part = Object.assign({}, part0); keptPage(part); keptWears(part); keptTouch(part);
   if (paged() && !isUp(state.sel) && !('scope' in part) && !('sel' in part)) { const o = Object.assign({}, state.over[state.sel]); let hit = false; Object.keys(part).forEach((k) => { if (OVERK.indexOf(k) >= 0) { o[k] = part[k]; delete part[k]; hit = true; } }); if (hit) state.over = Object.assign({}, state.over, { [state.sel]: o }); }
   Object.assign(state, part); keptRule(); paint(); }
 function setPages(p, more) { baseDeck = p; set(Object.assign({ pages: p, len: keptOn() && /(^|,)u\d/.test(p) ? state.len : 'full' }, more || {})); }
-function play() { const el = $('slides'); if (state.motion === 'none') return; el.classList.remove('play'); paint(); void el.offsetWidth; el.classList.add('play'); clearTimeout(play.t); play.t = setTimeout(() => el.classList.remove('play'), 2600); }
+function play() { const el = $('slides'); if ((E('motion') || 'none') === 'none') return; el.classList.remove('play'); paint(); void el.offsetWidth; el.classList.add('play'); clearTimeout(play.t); play.t = setTimeout(() => el.classList.remove('play'), 2600); }
 
 // ---- choosing pages: ready decks, kits, audiences, lengths, the shelf, the list
 const PRESETS = {
@@ -200,8 +200,9 @@ const MEND = { cover: () => addPage('cover'), closing: () => addPage('closing'),
 function pageClick(e) {
   const lay = e.target.closest('[data-lay]'), rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]'), mv = e.target.closest('[data-mv]'), go = e.target.closest('[data-go]'), mend = e.target.closest('[data-mend]'), op = e.target.closest('[data-open]');
   const bu = e.target.closest('[data-build]'), bn = e.target.closest('[data-bnext]'), bb = e.target.closest('[data-bback]');
+  if (bu && keptOn() && isUp(bu.dataset.build)) { const k = bu.dataset.build, o = Object.assign({}, state.over[k]), on = !dzOf(+k.slice(1) - 1).build; delete stepAt[k]; o.build = on ? 1 : null; set({ over: Object.assign({}, state.over, { [k]: o }) }); return; }
   if (bu) { const k = bu.dataset.build; delete stepAt[k]; set({ built: Object.assign({}, state.built, { [k]: isBuilt(k) ? 0 : 1 }) }); return; }
-  if (bn || bb) { const k = (bn || bb).dataset[bn ? 'bnext' : 'bback'], n = itemsOn(holders[k].firstChild).length, q = stepAt[k] || 0; stepAt[k] = bn ? (q + 1) % (n + 1) : Math.max(0, q - 1); applyBuild(k); return; }
+  if (bn || bb) { const k = (bn || bb).dataset[bn ? 'bnext' : 'bback'], n = groupsOn(k).length, q = stepAt[k] || 0; stepAt[k] = bn ? (q + 1) % (n + 1) : Math.max(0, q - 1); applyBuild(k); return; }
   const sel = e.target.closest('[data-sel]'), zoom = e.target.closest('[data-zoom]'), pt = e.target.closest('[data-point]'), off = e.target.closest('[data-calloff]');
   if (zoom) { set({ [zoom.dataset.zoom]: state[zoom.dataset.zoom] ? 0 : 1 }); return; }
   if (off) { pointAt(off.dataset.calloff, -1); return; }
@@ -222,10 +223,10 @@ function pageClick(e) {
 $('savedeck').addEventListener('click', () => { if (!deckOf().length) return; if (keptOn()) { keptSave(); return; } decks = [{ name: 'My deck ' + (decks.length + 1), pages: state.pages }].concat(decks).slice(0, 8); shownPages = null; paint(); });
 function listPress(id, get, use, drop) { $(id).addEventListener('click', (e) => { const x = e.target.closest('[data-x]'), c = e.target.closest('[data-i]'); if (x) { drop(+x.dataset.x); shownPages = null; paint(); } else if (c) use(get()[+c.dataset.i]); }); }
 listPress('mydecks', () => decks, (d) => (d.s ? keptBack(d.s) : setPages(d.pages)), (i) => { decks.splice(i, 1); keepKept(); });
-['designs', 'gallery'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Object.assign({}, ALLD()[+b.dataset.d]); delete d.name; like('shape', d.shape); like('look', d.look); like('frame', d.frame); set(d); }));
-$('dsave').addEventListener('click', () => { const d = { name: $('dname').value.trim() || 'My design ' + (mine.length + 1) }; DKEYS.forEach((k) => { d[k] = E(k); }); mine = mine.filter((x) => x.name !== d.name).concat([d]).slice(-8); $('dname').value = ''; paint(); });
+['designs', 'gallery'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Object.assign({}, ALLD()[+b.dataset.d]); delete d.name; like('shape', d.shape); like('look', d.look); like('frame', d.frame); set(keptOn() ? keptDesign(d) : d); }));
+$('dsave').addEventListener('click', () => { const d = { name: $('dname').value.trim() || 'My design ' + (mine.length + 1) }; DKEYS.forEach((k) => { d[k] = E(k); if (d[k] === null || d[k] === undefined) { if (KOFF[k]) d[k] = KOFF[k]; else delete d[k]; } }); mine = mine.filter((x) => x.name !== d.name).concat([d]).slice(-8); $('dname').value = ''; paint(); });
 $('clearover').addEventListener('click', () => { const o = Object.assign({}, state.over); delete o[state.sel]; state.over = o; paint(); });
-listPress('mine', () => mine, (d) => { const q = Object.assign({}, d); delete q.name; set(q); }, (i) => mine.splice(i, 1));
+listPress('mine', () => mine, (d) => { const q = Object.assign({}, d); delete q.name; set(keptOn() ? keptDesign(q) : q); }, (i) => mine.splice(i, 1));
 // a page found by what a person wants to show
 const NEED = { menu: 'menu navigate jump tiles order sections', scan: 'scan code qr link web address phone camera website', plain: 'plain empty blank free own words write text notes', cover: 'start open title begin', closing: 'end close thanks contact', agenda: 'agenda contents overview topics', statement: 'quote message vision statement belief', process: 'steps how process flow method way', timeline: 'when history dates milestones time past',
   tabs: 'detail explain each step deep', next: 'actions next todo tasks follow plan', supply: 'supply chain logistics delivery source stock', about: 'about us company who we are approved', values: 'values principles culture stand for approved', legal: 'legal disclaimer copyright imprint notice approved', figures: 'numbers figures results percent share', compare: 'compare versus options offers choose two against', table: 'table list rows data ranking', big: 'one big number single figure moment', then: 'then now before after change last year this compare',
@@ -252,8 +253,8 @@ $('combos').addEventListener('click', (e) => { const b = e.target.closest('[data
 // the other face of the same template: a dark ground answers with a clear light one, and back
 const flip = (l) => (l < 50 ? Math.round(100 - 0.4 * l) : Math.round(clamp((100 - l) / 0.4, 5, 45)));
 $('twin').addEventListener('click', () => set({ light: flip(E('light')) }));
-SEGS.forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (id === 'shape' || id === 'look' || id === 'frame') like(id, b.dataset.v); set({ [id]: /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v }); if (id === 'motion') play(); }));
-TOGS.forEach((id) => $(id).addEventListener('click', () => set({ [id]: state[id] ? 0 : 1 })));
+SEGS.forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (id === 'shape' || id === 'look' || id === 'frame') like(id, b.dataset.v); if (keptOn() && KDZ.indexOf(id) >= 0 && String(E(id)) === b.dataset.v) { set({ [id]: null }); return; } set({ [id]: /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v }); if (id === 'motion') play(); }));
+TOGS.forEach((id) => $(id).addEventListener('click', () => set({ [id]: E(id) ? 0 : 1 })));
 $('upOwn').addEventListener('click', () => set({ upOwn: state.upOwn ? 0 : 1 }));
 $('found').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b && !state.brandLock) set({ ['c' + state.as]: b.dataset.c }); });
 $('blocks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const list = state.blocks.split(',').filter(Boolean), at = list.indexOf(b.dataset.v); if (at >= 0) list.splice(at, 1); else if (b.dataset.v === 'title' || list.filter((x) => x !== 'title').length < 4) list.push(b.dataset.v); set({ blocks: list.join(',') }); });
@@ -293,7 +294,7 @@ if (document.fonts && document.fonts.ready) { const anew = () => { measure.forge
 const MOODS = { calm: { c1: '#2a9d8f', c2: '#8ecae6', light: 90, vivid: 35, look: 'soft', shape: 'round', depth: 35, pat: 'waves' }, bold: { c1: '#e63946', c2: '#1d4ed8', light: 12, vivid: 95, look: 'bold', shape: 'sharp', depth: 70, pat: 'none' },
   tech: { c1: '#00d5ff', c2: '#7c4dff', light: 8, vivid: 85, look: 'neon', shape: 'hex', depth: 50, pat: 'circuit' }, luxury: { c1: '#e0b75a', c2: '#b8763a', light: 8, vivid: 30, look: 'glass', shape: 'circle', depth: 85, pat: 'map' },
   playful: { c1: '#ff5d8f', c2: '#ffb703', light: 92, vivid: 90, look: 'soft', shape: 'blob', depth: 55, pat: 'dots' } };
-$('moodw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = Object.assign({}, MOODS[b.dataset.v]); if (state.brandLock) { delete m.c1; delete m.c2; } set(colourOnly(m)); });
+$('moodw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = Object.assign({}, MOODS[b.dataset.v]); if (state.brandLock) { delete m.c1; delete m.c2; } set(m); });
 const any = (l) => l[Math.floor(Math.random() * l.length)];
 $('surprise').addEventListener('click', () => {
   const p = {};
@@ -301,25 +302,26 @@ $('surprise').addEventListener('click', () => {
   if (!state.kLook) { p.look = anyT('look', ['soft', 'bold', 'glass', 'neon']); p.depth = 30 + Math.round(Math.random() * 60); p.pat = any(['none', 'waves', 'dots', 'circuit', 'map', 'aurora']); p.flow = Math.round(Math.random() * 100); p.many = any([0, 0, 1]); p.frame = any(['panes', 'band', 'frame', 'orbit', 'clean']); p.headS = any(['left', 'centre', 'bar']); }
   if (!state.kShape) p.shape = anyT('shape', ['ribbon', 'sharp', 'round', 'circle', 'hex', 'blob']);
   if (!state.kLay) { p.lp = any([0, 1, 2, 3, 4, 5, 6]); p.lt = any([0, 1]); p.lf = any([0, 1]); p.tv = any([0, 1, 2, 3]); }
-  set(colourOnly(p));
+  set(keptOnly(p));
 });
 
 // ---- a wall of twelve versions of the process; one press makes the family like it
 const VARY = ['look', 'shape', 'lp', 'lt', 'lf', 'pat', 'depth', 'count', 'many', 'flow', 'patS'];
 let wallList = [];
 $('wallb').addEventListener('click', () => {
+  if (keptOn()) { keptWall('Twelve designs of your slide', theSlide(), keptTwelve()); return; }
   const shapes = ['ribbon', 'sharp', 'round', 'circle', 'hex', 'blob'], looks = ['soft', 'bold', 'glass', 'neon'];
   $('wall-t').textContent = 'Twelve versions';
   wallList = Array.from({ length: 12 }, (_, k) => ({ shape: shapes[k % 6], look: looks[(k + Math.floor(k / 6)) % 4], lp: (k * 2 + Math.floor(k / 6)) % 7 }));
   $('wall-b').innerHTML = wallList.map((v, k) => { const s2 = Object.assign({}, state, v); return '<button type="button" class="at-box at-press wallpick" data-k="' + k + '"><svg viewBox="0 0 960 540" font-family="' + FONTS[state.font] + '" aria-label="Version ' + (k + 1) + '">' + slides(rule(s2), s2).pages.process[1] + '</svg></button>'; }).join('');
   $('wall').hidden = false; $('wall-no').focus();
 });
-$('wall-b').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; $('wall').hidden = true; const v = wallList[+b.dataset.k];
+$('wall-b').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; $('wall').hidden = true; const v = wallList[+b.dataset.k]; if (v.kept) { keptPick(v); return; }
   if (v.page) { const o = Object.assign({}, state.over[v.page]); ['shape', 'look', 'frame', 'headS'].forEach((q) => { if (v[q] !== undefined) o[q] = v[q]; }); state.over = Object.assign({}, state.over, { [v.page]: o }); set(LAYS[v.page] ? { [LAYS[v.page]]: v.lay } : {}); } else set(v); });
 $('wall-no').addEventListener('click', () => { $('wall').hidden = true; $('wallb').focus(); });
 $('wall').addEventListener('click', (e) => { if (e.target === $('wall')) $('wall').hidden = true; });
-$('keep').addEventListener('click', () => { const v = { name: 'Version ' + (kept.length + 1) }; VARY.forEach((k) => { v[k] = state[k]; }); kept = [v].concat(kept).slice(0, 12); paint(); });
-listPress('kept', () => kept, (v) => { const p = {}; VARY.forEach((k) => { p[k] = v[k]; }); set(p); }, (i) => kept.splice(i, 1));
+$('keep').addEventListener('click', () => { const v = { name: 'Version ' + (kept.length + 1) }; VARY.forEach((k) => { v[k] = keptOn() && KDZ.indexOf(k) >= 0 ? (E(k) === undefined ? null : E(k)) : state[k]; }); if (keptOn()) { v.frame = E('frame') || null; v.headS = E('headS') || null; } kept = [v].concat(kept).slice(0, 12); paint(); });
+listPress('kept', () => kept, (v) => { const p = {}; VARY.concat('frame', 'headS').forEach((k) => { if (k in v) p[k] = v[k] === null && !keptOn() ? INIT[k] : v[k]; }); set(keptOnly(p)); }, (i) => kept.splice(i, 1));
 
 // ---- pictures: a logo, a photo, and the style of any picture. Each is read on this device.
 function readPicture(file, done, fail) { if (!file || !/^image\//.test(file.type)) { fail('That is not a picture. Choose a PNG, JPEG, WebP or SVG file.'); return; }
@@ -335,7 +337,7 @@ function readPicture(file, done, fail) { if (!file || !/^image\//.test(file.type
     img.src = fr.result; };
   fr.readAsDataURL(file);
 }
-function readLogo(file) { readPicture(file, (r) => { logoUrl = r.url; logoAR = r.ar; found = r.cols; $('droptx').textContent = safe(file.name);
+function readLogo(file) { readPicture(file, (r) => { logoPng = plainPic(r); logoUrl = r.url; logoAR = r.ar; found = r.cols; $('droptx').textContent = safe(file.name);
   if (!found.length) { $('foundtx').textContent = (keptOn() ? '' : 'The logo is placed. ') + 'No colour was found in it: it is black, white or grey.'; paint(); return; }
   if (state.brandLock) { $('foundtx').textContent = (keptOn() ? '' : 'The logo is placed. ') + 'The colours are locked, so they stay.'; paint(); return; }
   $('foundtx').textContent = found.length > 1 ? 'The two most used became your first and second colour. Press another to swap it in.' : 'One colour was found and became your first colour.'; if (keptOn()) $('foundtx').textContent += KLOGO;
@@ -349,10 +351,12 @@ function readStyle(file) { readPicture(file, (r) => { const dark = r.L < 0.55, p
   ['dragover', 'dragleave', 'drop'].forEach((k) => $(zone).addEventListener(k, (e) => { e.preventDefault(); $(zone).classList.toggle('over', k === 'dragover'); if (k === 'drop') fn(e.dataTransfer.files[0]); }));
 });
 
+// a picture in a form every presentation file can hold
+const plainPic = (r) => { if (/^data:image\/(png|jpeg|gif)/.test(r.url) && r.url.length < 600000) return r.url; const ar = clamp(r.ar, 0.2, 12), cv = document.createElement('canvas'), w = ar >= 1 ? 600 : 600 * ar; cv.width = Math.round(w); cv.height = Math.max(1, Math.round(w / ar)); cv.getContext('2d').drawImage(r.img, 0, 0, cv.width, cv.height); return cv.toDataURL('image/png'); };
 // a customer's logo, for this deck only: it stands beside his own, and one of its colours is worn by the line under each heading
 function readGuest(file) { readPicture(file, (r) => { guestUrl = r.url; guestAR = clamp(r.ar, 0.2, 12); guestFound = r.cols.slice(0, 5); guestCol = guestFound[0] || ''; $('gdroptx').textContent = safe(file.name);
   if (!/^data:image\/(png|jpeg|gif)/.test(r.url) || r.url.length > 600000) { const cv = document.createElement('canvas'), w = guestAR >= 1 ? 600 : 600 * guestAR; cv.width = Math.round(w); cv.height = Math.max(1, Math.round(w / guestAR)); cv.getContext('2d').drawImage(r.img, 0, 0, cv.width, cv.height); guestUrl = cv.toDataURL('image/png'); }   // a form every download can hold
-  paint(); }, (why) => { $('gtx').textContent = why; }); }
+  if (keptOn()) { set({ scope: 'all', sel: '' }); set({ guest: 1 }); return; } paint(); }, (why) => { $('gtx').textContent = why; }); }
 
 // ---- saved colour sets, kept on this device
 const KEPT = ['c1', 'c2', 'light', 'vivid', 'many'];
@@ -381,7 +385,7 @@ $('divs').addEventListener('click', (e) => { const x = e.target.closest('[data-x
 $('divoff').addEventListener('click', () => set(Object.assign({}, state.home, { div: '', divC: '', home: {} })));
 function saveDiv() { const name = $('divname').value.trim() || 'Division ' + (divs.length + 1), d = { name, c1: state.c1, c2: state.c2, vivid: state.vivid }; divs = divs.filter((x) => x.name !== name).concat([d]).slice(-8); $('divname').value = ''; keep1('engine-mock-divisions', divs); paint(); }
 $('divsave').addEventListener('click', saveDiv); $('divname').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDiv(); });
-$('goff').addEventListener('click', () => { guestUrl = guestCol = ''; guestFound = []; $('gdroptx').textContent = 'Choose the customer\u2019s logo, or drop one here'; paint(); });
+$('goff').addEventListener('click', () => { if (keptOn()) set({ guest: null }); guestUrl = guestCol = ''; guestFound = []; $('gdroptx').textContent = 'Choose the customer\u2019s logo, or drop one here'; paint(); });
 $('gfound').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { guestCol = b.dataset.c; paint(); } });
 // pages the company approved: added as they are; only its owner changes the words
 let apNow = 'about'; { const v = kept1('engine-mock-approved', (x) => x && typeof x === 'object' && !Array.isArray(x)) || {}; Object.keys(APPR).forEach((k) => { if (typeof v[k] === 'string' && v[k].trim()) appr[k] = v[k].slice(0, 1200); }); }
@@ -421,7 +425,7 @@ function pageSvg(k, withDefs) { const svg = holders[k].firstChild.cloneNode(true
   return svg; }
 // a page for the web: its words for who cannot see it, its tiles as links, its items marked where it builds up
 const SNS = 'http://www.w3.org/2000/svg';
-function webPage(k, ks) { const svg = pageSvg(k, false), links = svg.querySelectorAll('[data-go]'); svg.setAttribute('aria-label', altOf(k)); svg.setAttribute('role', links.length ? 'group' : 'img'); if (isBuilt(k)) itemsOn(svg).forEach((g) => g.classList.add('it'));
+function webPage(k, ks) { const svg = pageSvg(k, false), links = svg.querySelectorAll('[data-go]'); svg.setAttribute('aria-label', altOf(k)); svg.setAttribute('role', links.length ? 'group' : 'img'); if (isBuilt(k) && !isUp(k)) itemsOn(svg).forEach((g) => g.classList.add('it'));
   links.forEach((g) => { const i = ks.indexOf(g.getAttribute('data-go')), a = document.createElementNS(SNS, 'a'); if (i < 0) return; a.setAttribute('href', '#page-' + (i + 1)); a.setAttribute('aria-label', g.getAttribute('data-go') === 'menu' ? 'Back to the menu' : 'Go to ' + PAGE[ks[i]]); while (g.firstChild) a.appendChild(g.firstChild); g.appendChild(a); }); return svg.outerHTML; }
 const WEBCSS = 'section.bu{cursor:pointer}.it{transition:opacity .3s}.it.off{opacity:0;visibility:hidden}.it.dim{opacity:.4}.it.on{opacity:1}.nx,.m{position:absolute;right:12px;bottom:12px;height:28px;padding:0 12px;border-radius:9px;border:1px solid rgba(128,128,128,.5);background:rgba(128,128,128,.25);color:inherit;font:500 13px/28px system-ui,sans-serif;cursor:pointer;text-decoration:none}.m{right:auto;bottom:auto;left:12px;top:12px}@media (max-width:600px){.nx{right:4px;bottom:4px;height:20px;padding:0 7px;font-size:10px;line-height:18px}}@media print{.it{opacity:1!important;visibility:visible!important}.nx,#f{display:none}}';
 // a press on a page, or the arrow keys: the next item, the one just shown lit; after the last one all of them
@@ -429,13 +433,13 @@ const WEBJS = ';(function(){var all=[].slice.call(document.querySelectorAll("sec
   + 'all.forEach(function(s){if(s.className!=="bu")return;var b=document.createElement("button");b.type="button";b.className="nx";b.setAttribute("aria-label","Next item");s.appendChild(b);show(s,1);s.addEventListener("click",function(e){if(e.target.closest("a"))return;show(s,at(s)>items(s).length?1:at(s)+1)})});'
   + 'addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;var best=0,cur=0;all.forEach(function(s,i){var r=s.getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>best+1){best=v;cur=i}});var s=all[cur];e.preventDefault();if(s.className==="bu"&&(d>0?at(s)<=items(s).length:at(s)>1)){show(s,at(s)+d);return}var t=all[cur+d];if(t)t.scrollIntoView({block:"center"})})})()';
 $('dlHtml').addEventListener('click', () => { const ks = deckAll(); if (!ks.length) { $('dlsay').textContent = 'There is no page to save yet.'; return; }
-  rest(); const grab = () => ({ defs: $('defs').innerHTML, pages: ks.map((k) => webPage(k, ks)), bg: rule(state).gr1 }), menuAt = ks.indexOf('menu'), homes = menuAt < 0 ? [] : menuTiles(state.pages).map((x) => x.k), ups = ks.filter((k) => isBuilt(k));
+  rest(); const grab = () => ({ defs: $('defs').innerHTML, pages: ks.map((k) => webPage(k, ks)), bg: rule(state).gr1 }), menuAt = ks.indexOf('menu'), homes = menuAt < 0 ? [] : menuTiles(state.pages).map((x) => x.k), ups = ks.filter((k) => isBuilt(k) && !isUp(k));
   const one = keptOn(), here = grab(), was = one ? (lum(keptGround()) < 0.25 ? 10 : 90) : state.light; let twin = { defs: '', pages: ks.map(() => ''), bg: '' }; if (!one) { state.light = flip(was); paint(); twin = grab(); state.light = was; paint(); } else here.bg = keptGround();   // a kept file has the one face it wears now
   const pre = (t) => t.replace(/\bid="/g, 'id="L-').replace(/url\(#/g, 'url(#L-').replace(/href="#/g, 'href="#L-').replace(/href="#L-page-/g, 'href="#page-'), dark = was < 50 ? here : twin, light = was < 50 ? twin : here;
   save('template-deck.html', '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(state.title || 'Template deck') + '</title><style>' + FONTCSS
     + 'html,body{margin:0}body{display:grid;gap:24px;justify-items:center;padding:24px;transition:background .3s}body.dark{background:' + dark.bg + '}body.light{background:' + light.bg + '}body.dark .l,body.light .d{display:none}section{width:min(100%,1280px);position:relative;scroll-margin:12px}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.it{transition:none!important}}a:focus-visible{outline:3px solid currentColor}' + (ups.length || homes.some((k) => holders[k].dataset.up) ? WEBCSS : '') + 'svg{display:block;width:100%;height:auto;border-radius:9px}'
     + '#f{position:fixed;top:12px;right:12px;z-index:2;height:32px;padding:0 14px;border-radius:9px;border:1px solid rgba(128,128,128,.5);background:rgba(128,128,128,.25);color:inherit;font:500 14px system-ui,sans-serif;cursor:pointer}body.dark{color:#fff}body.light{color:#222}</style></head><body class="' + (was < 50 ? 'dark' : 'light') + '">'
-    + (one ? '' : '<button id="f" type="button">Light or dark</button>') + '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + (one ? here.defs : dark.defs + pre(light.defs)) + '</defs></svg>\n' + ks.map((k, i) => '<section id="page-' + (i + 1) + '"' + (isBuilt(k) ? ' class="bu"' : '') + '>' + (holders[k].dataset.up && homes.indexOf(k) >= 0 ? '<a class="m" href="#page-' + (menuAt + 1) + '">\u2039 Menu</a>' : '') + (one ? '<div class="' + (was < 50 ? 'd' : 'l') + '">' + here.pages[i] + '</div>' : '<div class="d">' + dark.pages[i] + '</div><div class="l">' + pre(light.pages[i]) + '</div>') + '</section>').join('\n') + (one ? '\n<p style="margin:0;font:14px/1.5 system-ui,sans-serif">' + KDRAW + '</p>' : '')
+    + (one ? '' : '<button id="f" type="button">Light or dark</button>') + '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + (one ? here.defs : dark.defs + pre(light.defs)) + '</defs></svg>\n' + ks.map((k, i) => '<section id="page-' + (i + 1) + '"' + (ups.indexOf(k) >= 0 ? ' class="bu"' : '') + '>' + (holders[k].dataset.up && homes.indexOf(k) >= 0 ? '<a class="m" href="#page-' + (menuAt + 1) + '">\u2039 Menu</a>' : '') + (one ? '<div class="' + (was < 50 ? 'd' : 'l') + '">' + here.pages[i] + '</div>' : '<div class="d">' + dark.pages[i] + '</div><div class="l">' + pre(light.pages[i]) + '</div>') + '</section>').join('\n') + (one ? '\n<p style="margin:0;font:14px/1.5 system-ui,sans-serif">' + KDRAW + '</p>' : '')
     + '\n<script>' + (one ? '' : 'document.getElementById("f").onclick=function(){var b=document.body;b.className=b.className==="dark"?"light":"dark"}') + (ups.length ? WEBJS : '') + '<\/script></body></html>\n', 'text/html').then(() => { if (one && /^Saved/.test($('dlsay').textContent)) $('dlsay').textContent += ' ' + KDRAW; }); });
 // a presentation document holds every thing of a page as a shape or a text of its own (studio.js), so that it can be edited,
 // in Madav Studio too; a page that holds what no shape can say is saved as a picture
@@ -515,14 +519,14 @@ $('speak').addEventListener('click', () => { const R = window.SpeechRecognition 
   try { const r = new R(); r.lang = 'en-US'; r.onresult = (e) => { $('any').value = Array.from(e.results).map((x) => x[0].transcript).join('. ').replace(/,? (and )?then /g, '\n'); say(fromAnything($('any').value)); }; r.onerror = () => say('The microphone is not allowed in this view. Type or paste instead.'); r.start(); say('Listening\u2026 say your title, then your points.'); } catch (err) { say('The microphone is not allowed in this view. Type or paste instead.'); } });
 const ORDERS = { problem: ['cover', 'menu', 'agenda', 'statement', 'swot', 'metrics', 'big', 'figures', 'then', 'finance', 'table', 'compare', 'process', 'roadmap', 'next', 'scan', 'closing', 'questions'], before: ['cover', 'menu', 'agenda', 'timeline', 'then', 'metrics', 'big', 'figures', 'journey', 'process', 'growth', 'roadmap', 'next', 'scan', 'closing', 'questions'],
   acts: ['cover', 'menu', 'agenda', 'statement', 'divider', 'process', 'timeline', 'big', 'figures', 'then', 'metrics', 'growth', 'compare', 'next', 'team', 'scan', 'closing', 'questions'] };
-$('story3').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const o = ORDERS[b.dataset.v], l = deckOf(), at = (k) => { const i = o.indexOf(k); return i < 0 ? o.indexOf('next') - 0.5 : i; };
+$('story3').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (keptOn()) { keptStory(b.dataset.v); return; } const o = ORDERS[b.dataset.v], l = deckOf(), at = (k) => { const i = o.indexOf(k); return i < 0 ? o.indexOf('next') - 0.5 : i; };
   if (b.dataset.v === 'problem' && l.indexOf('statement') < 0) l.push('statement'); setPages(l.map((k, i) => [k, at(k), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map((x) => x[0]).join(','));
   $('story3tx').textContent = { problem: 'The problem first, then the proof, then your answer and what happens next.', before: 'How it was, what changed, and where it leads.', acts: 'Set the scene, build the case, and close with what to do.' }[b.dataset.v]; });
 function sheetChanged() { const base = state.nums.trim() ? state.nums : 'Revenue: 120, Customers: 340, Growth: 56, Orders: 88';
   const out = base.split(/[,;\n]+/).map((x) => { const m = /^\s*(?:(.*?)\s*[:=]\s*)?(-?[\d.]+)\s*%?\s*$/.exec(x); return m ? (m[1] ? m[1] + ': ' : '') + Math.max(1, Math.round(+m[2] * (0.85 + Math.random() * 0.4))) : x.trim(); }).join(', ');
   $('nums').value = out; set({ nums: out }); return out.split(',').length; }
-$('sheetchg').addEventListener('click', () => { $('sheettx').textContent = 'The sheet changed: ' + sheetChanged() + ' figures were set anew on every page that shows them. (The mock made the new numbers up.)'; });
-$('schednow').addEventListener('click', () => { const n = sheetChanged(); $('schedtx').textContent = 'The next deck is made: ' + n + ' figures are new, and the design and the pages are as you left them.'; });
+$('sheetchg').addEventListener('click', () => { if (keptOn()) { if (!keptSheet()) $('sheettx').textContent = 'No figure found on your slides.'; return; } $('sheettx').textContent = 'The sheet changed: ' + sheetChanged() + ' figures were set anew on every page that shows them. (The mock made the new numbers up.)'; });
+$('schednow').addEventListener('click', () => { if (keptOn()) { const k = keptSheet(); $('schedtx').textContent = k ? 'The next one is made: ' + many1(k, 'place') + ' with new figures, made up by the mock. The PowerPoint tile gives the copy; your own file stays as it is.' : 'No figure found on your slides: there is nothing to make anew.'; return; } const n = sheetChanged(); $('schedtx').textContent = 'The next deck is made: ' + n + ' figures are new, and the design and the pages are as you left them.'; });
 $('ever').addEventListener('input', (e) => { const ws = e.target.value.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2), seen = {}, out = [];
   const src = Object.keys(DECKS).filter((k) => k !== 'all').map((k) => [k[0].toUpperCase() + k.slice(1) + ' deck', DECKS[k][0]]).concat(Object.keys(PRESETS.kits).map((k) => [k[0].toUpperCase() + k.slice(1) + ' kit', PRESETS.kits[k].pages]), decks.map((d) => [d.name, d.pages]));
   src.forEach(([nm, pages]) => pages.split(',').forEach((k) => { if (seen[k] || !PAGE[k]) return; const hay = (PAGE[k] + ' ' + (NEED[k] || '')).toLowerCase(); if (ws.some((w) => hay.indexOf(w) >= 0)) { seen[k] = 1; out.push([k, nm]); } }));
@@ -545,7 +549,7 @@ $('drawpic').addEventListener('click', () => { const P = rule(state), f = P.set(
 // ---- Coach: mend everything, a better page, notes, and the same content in other forms
 $('mendall').addEventListener('click', () => { for (let i = 0; i < 8; i++) { const x = healthNow.find((h) => h[2] && (!keptOn() || h[2] === 'colours')); if (!x) break; MEND[x[2]](); } });
 const SHAPES = ['ribbon', 'sharp', 'round', 'circle', 'hex', 'blob'], LOOKS = ['soft', 'bold', 'glass', 'neon'], nextOf = (l, v) => l[(l.indexOf(v) + 1) % l.length];
-$('better').addEventListener('click', () => { const ks = deckOf().filter((k) => !/^[udb]\d+$/.test(k) && !locked(k)), k = ks.indexOf(state.sel) >= 0 ? state.sel : ks.find((x) => LAYS[x]) || ks[0]; if (!k) return;
+$('better').addEventListener('click', () => { if (keptOn() && (onSlide() >= 0 || !paged())) { keptBetter(); return; } const ks = deckOf().filter((k) => !/^[udb]\d+$/.test(k) && !locked(k)), k = ks.indexOf(state.sel) >= 0 ? state.sel : ks.find((x) => LAYS[x]) || ks[0]; if (!k) return;
   const lk = LAYS[k], cur = Object.assign({}, state, state.over[k] || {});
   wallList = [{ frame: 'frame', headS: 'centre' }, { shape: nextOf(SHAPES, cur.shape), frame: 'band', headS: 'bar' }, { look: nextOf(LOOKS, cur.look), shape: nextOf(SHAPES, nextOf(SHAPES, cur.shape)), frame: 'orbit', headS: 'left' }].map((v, i) => Object.assign({ page: k }, v, lk ? { lay: (state[lk] + i + 1) % LMAX[lk] } : {}));
   $('wall-t').textContent = 'Three stronger versions of "' + PAGE[k] + '"';
@@ -561,8 +565,8 @@ let filmT = null;
 function endFilm() { clearTimeout(filmT); $('filmv').hidden = true; }
 function film(i) { const ks = deckAll(); if (i >= ks.length) { endFilm(); return; } const src = holders[ks[i]].firstChild, f = $('film-s'), v = $('filmv');
   f.setAttribute('viewBox', src.getAttribute('viewBox')); f.setAttribute('font-family', src.getAttribute('font-family') || ''); if (holders[ks[i]].dataset.up) f.setAttribute('style', upVars(ks[i])); else f.removeAttribute('style'); f.innerHTML = src.innerHTML;
-  $('film-n').textContent = (i + 1) + ' / ' + ks.length + ' \u00b7 press anywhere to stop' + (keptOn() && isUp(ks[i]) ? ' \u00b7 the mock\u2019s own drawing' : ''); v.classList.remove('play'); void v.offsetWidth; if (state.motion !== 'none') v.classList.add('play'); filmT = setTimeout(() => film(i + 1), 2800); }
-$('film').addEventListener('click', () => { if (!deckOf().length) return; rest(); $('filmv').hidden = false; $('filmv').style.setProperty('--an', state.motion === 'draw' ? 'fade' : state.motion); film(0); });
+  $('film-n').textContent = (i + 1) + ' / ' + ks.length + ' \u00b7 press anywhere to stop' + (keptOn() && isUp(ks[i]) ? ' \u00b7 the mock\u2019s own drawing' : ''); v.classList.remove('play'); void v.offsetWidth; if ((E('motion') || 'none') !== 'none') v.classList.add('play'); filmT = setTimeout(() => film(i + 1), 2800); }
+$('film').addEventListener('click', () => { if (!deckOf().length) return; rest(); $('filmv').hidden = false; $('filmv').style.setProperty('--an', E('motion') === 'draw' ? 'fade' : E('motion') || 'none'); film(0); });
 $('filmv').addEventListener('click', endFilm);
 window.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('filmv').hidden) endFilm(); if (!$('info').hidden) $('info').hidden = true; });
 $('poster').addEventListener('click', () => { if (keptOn()) { keptPoster(); return; } const ks = deckOf(), S = slides(rule(state), Object.assign({}, state, { _bare: 1, fmt: 'wide' })), pickOf = (g) => ks.find((k) => g.indexOf(groupOf(k)) >= 0 && S.pages[k]);
@@ -573,17 +577,18 @@ $('social').addEventListener('click', () => { if (keptOn()) { keptPosts(); retur
 
 // ---- in front of people: a menu, item by item, a code to scan, a handout, words for every picture
 let drawnLast = null; const stepAt = {};   // how many items of a page are shown now; none: the page stands whole
-const canBuild = (k) => k !== 'menu' && !(baseOf(k) !== k && ZOOM[baseOf(k)]) && !!holders[k] && itemsOn(holders[k].firstChild).length > 1;
-const isBuilt = (k) => { const b = state.built[baseOf(k)]; return !!(b === undefined ? state.build : b) && canBuild(k); };
-function applyBuild(k) { const h = holders[k], bar = h.querySelector('[data-bar]'), on = isBuilt(k), its = on ? itemsOn(h.firstChild) : [], q = on ? Math.min(stepAt[k] || 0, its.length) : 0; bar.hidden = !on; if (!on) return;
-  its.forEach((g, i) => { g.classList.toggle('b-off', q > 0 && i >= q); g.classList.toggle('b-dim', q > 0 && i < q - 1); g.classList.toggle('b-on', i === q - 1); });
+const groupsOn = (k) => { const svg = holders[k].firstChild; if (!(keptOn() && isUp(k))) return itemsOn(svg).map((g) => [g]); const l = []; svg.querySelectorAll('g.mv[data-item]').forEach((g) => { (l[+g.dataset.item] = l[+g.dataset.item] || []).push(g); }); return l.filter(Boolean); };   // on a slide of his, the things of one item stand apart in the drawing
+const ownBuild = (k) => { const w = KF.R[+k.slice(1) - 1]; return [dzOf(+k.slice(1) - 1).build, w && w.R]; }, canBuild = (k) => keptOn() && isUp(k) ? !(ownBuild(k)[1] && ownBuild(k)[1].moves) : k !== 'menu' && !(baseOf(k) !== k && ZOOM[baseOf(k)]) && !!holders[k] && itemsOn(holders[k].firstChild).length > 1;
+const isBuilt = (k) => { if (keptOn() && isUp(k)) { const [on, R] = ownBuild(k); return !!on && !!R && R.items > 1; } const b = state.built[baseOf(k)]; return !!(b === undefined ? state.build : b) && canBuild(k); };
+function applyBuild(k) { const h = holders[k], bar = h.querySelector('[data-bar]'), on = isBuilt(k), its = on ? groupsOn(k) : [], q = on ? Math.min(stepAt[k] || 0, its.length) : 0; bar.hidden = !on; if (!on) return;
+  its.forEach((gs, i) => gs.forEach((g) => { g.classList.toggle('b-off', q > 0 && i >= q); g.classList.toggle('b-dim', q > 0 && i < q - 1 && !(keptOn() && isUp(k))); g.classList.toggle('b-on', i === q - 1); }));
   bar.querySelector('[data-bnext]').textContent = !q ? 'Play' : q < its.length ? 'Next' : 'Show all'; bar.querySelector('[data-bback]').hidden = !q; bar.querySelector('span').textContent = q ? q + ' of ' + its.length : its.length + ' items, one a press'; }
 // every page whole again, before it is saved or played
 function rest() { const ks = Object.keys(stepAt); if (!ks.length) return; ks.forEach((k) => delete stepAt[k]); paint(); }
-$('build').addEventListener('click', () => { Object.keys(stepAt).forEach((k) => delete stepAt[k]); set({ build: state.build ? 0 : 1, built: {} }); });
+$('build').addEventListener('click', () => { Object.keys(stepAt).forEach((k) => delete stepAt[k]); if (keptOn()) { set({ build: E('build') ? 0 : 1 }); return; } set({ build: state.build ? 0 : 1, built: {} }); });
 $('link').addEventListener('input', (e) => { const first = !webOf(state.link).ok && webOf(e.target.value).ok; set({ link: e.target.value.slice(0, 300) }); if (first && deckOf().indexOf('scan') < 0) addPage('scan'); });
 $('menuadd').addEventListener('click', () => { if (deckOf().indexOf('menu') < 0) addPage('menu'); holders.menu.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-function inFront(S) { drawnLast = S; const l = deckOf(), ends = l.filter((k) => k === 'closing' || k === 'questions').length; press($('build'), state.build); $('y-build').textContent = allPages.filter(isBuilt).length ? allPages.filter(isBuilt).length + ' pages' : 'Off';
+function inFront(S) { drawnLast = S; const l = deckOf(), ends = l.filter((k) => k === 'closing' || k === 'questions').length; press($('build'), E('build')); $('y-build').textContent = allPages.filter(isBuilt).length ? allPages.filter(isBuilt).length + ' pages' : 'Off';
   if (document.activeElement !== $('link')) $('link').value = state.link;
   const short = 'Shorten the address: this one is too long for the code.', w = S.code === 'ok' ? 'Ready. ' + (state.linkAt && !ends ? 'Your deck has no closing page yet.' : state.linkAt && scanCode(webOf(state.link).full).v > 3 ? 'A shorter address reads better in the small code.' : '') : S.code === 'long' ? short : S.code === 'no' ? 'Not a web address yet.' : 'Type it, and the page is added.'; $('linktx').textContent = w; $('y-link').textContent = S.code === 'ok' ? 'On' : 'None';
   holders.scan.querySelector('[data-hint]').textContent = S.code === 'ok' ? '' : S.code === 'long' ? short : 'Type the address under Create.'; holders.scan.querySelector('[data-hint]').hidden = S.code === 'ok';
