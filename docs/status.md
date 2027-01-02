@@ -94,7 +94,7 @@ There was no handover before this one: these are the choices taken for him since
 - To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
 - To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
-- New direction: the engine is two options, upload and restyle, or a prompt (decision 50). Asked: does all else leave the mock, in place of the list below?
+- New direction: the engine is two options, upload and restyle, or a prompt (decision 50). The mock is still trimmed one by one, on his word: the list below goes on.
 - The second trim of the mock, one by one (decision 49). Nothing is removed before he says "completed"; then the final blueprint is drafted.
   - To remove, so far: 59 Icons by a word, 71 Icon library, 72 Numbers as pictures, 73 A picture in your colours (ticked on a card he closed: to be confirmed).
   - To remove, so far: 1 Surprise me, with its row Keep: Colours, Look, Shape, Layout. The tabs Colours and Look stay. 18 Your taste goes with it, on his word.
