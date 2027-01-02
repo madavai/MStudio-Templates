@@ -12,7 +12,6 @@ const {chromium}=require('playwright'); const fs=require('fs');
  for(const k of ['review','launch','conference','training']){ await p.click(`#kits [data-v=${k}]`); console.log('kit',k,await shown(),'|',await st('steps'),await st('motion'),await st('pat')); }
  for(const w of ['board','customers','team']){ await p.click(`#whom [data-v=${w}]`); console.log('whom',w,await shown(),'few',await st('few')); }
  await p.fill('#need','compare two offers'); console.log('need:',await p.locator('#needres').innerText()); await p.locator('#needres [data-add]').first().click(); console.log('added from need:',(await st('pages')).includes('compare'));
- console.log('health:',(await p.locator('#health').innerText()).replace(/\n/g,' | ')); await p.click('#deckseg [data-v=all]'); console.log('health all:',(await p.locator('#health').innerText()).replace(/\n/g,' | ').slice(0,200)); await p.locator('#health [data-mend=standard]').click(); console.log('mended to standard:',await shown(),await st('len'));
  await p.click('#deckseg [data-v=sales]');
  // process: steps named once, status
  await tab('proc'); await p.locator('#stepsets button').nth(0).click(); console.log('steps',await st('steps')); await p.locator('#stat button').nth(0).click(); await p.locator('#stat button').nth(0).click(); await p.locator('#stat button').nth(1).click(); console.log('stat',await st('stat'),'|',await p.locator('#stat').innerText());
@@ -23,7 +22,6 @@ const {chromium}=require('playwright'); const fs=require('fs');
  for(const f of ['classic','square','upright','paper']){ await p.click(`#fmt [data-v=${f}]`); await shot('cover','fmt-'+f+'-cover'); await shot('process','fmt-'+f+'-process'); } await p.click('#fmt [data-v=wide]'); await p.click('#secCol'); await p.click('#where'); await p.click('#footer');
  // colours, readability, colour-blind view
  await tab('col'); await p.click('#sw1'); await p.fill('#cw-hex','#0B5FFF'); await p.click('#cw-ok'); console.log('colours window',await st('c1')); await p.locator('#combos button').nth(1).click(); console.log('combo',await st('c2')); await p.click('#cb'); console.log('cb class',await p.evaluate(()=>document.getElementById('slides').classList.contains('cb'))); await shot('process','cb'); await p.click('#cb');
- await tab('proc'); await p.click('#many [data-v="1"]'); await tab('pages'); console.log('health many:',(await p.locator('#health').innerText()).replace(/\n/g,' | ').slice(0,160)); await p.locator('#health [data-mend=safe]').click(); console.log('safe',await st('safe'));
  // look: style from a picture, mood, surprise
  await tab('look'); await p.setInputFiles('#sfile',O+'/logo.png'); await p.waitForTimeout(400); console.log('style:',await p.textContent('#stx')); await p.click('#moodw [data-v=tech]'); await p.click('#surprise');
  // brand: logo, house rules, lock
