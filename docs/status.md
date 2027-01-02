@@ -76,7 +76,7 @@ There was no handover before this one: these are the choices taken for him since
 
 ### Faults found since the last handover
 
-- Design changes on a kept file: on a cover the title goes left while its subtitle stays centred. Tables, charts and bullets are not drawn in the mock. A style taken from a picture moves colours only.
+- Design changes on a kept file: tables, charts and bullets are not drawn in the mock. A style taken from a picture moves colours only.
 - Any language knows 22 titles. Icons in his file are left alone. Motion written into his file was never played in PowerPoint.
 - A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again. Picture words come from the slide's words, not from what the picture shows.
 - A kept file: pictures, embedded sheets, colours written by name, grey shadows and a tint's own strength are not moved. Turning a light deck dark can leave a table in a ready style, or a locked dark heading, hard to read; the page counts them. A file that names no ground colour stays white.
