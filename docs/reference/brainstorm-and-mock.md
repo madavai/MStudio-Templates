@@ -42,13 +42,14 @@ What holds for the engine from it: the Studio's slide is 10 inches wide, a slide
 The mock has two downloads, as small icon tiles: HTML and PowerPoint (decision 36). The PowerPoint file is the editable one (decision 37): every shape and text is a thing of its own, and Madav Studio takes it under Bring your own template, A slide file. The HTML is the web story; the Studio reads an HTML file as words only.
 A page that holds what no shape can say (a photo, a picture cut to a form, an uploaded slide's own drawing) is saved as a picture, and the mock says how many. The ground of dots is left out, and the mock says so.
 
+## What was taken out
+
+Twenty-five capabilities left the mock on 2 January 2027, out of the code (decision 48): what was not real yet, writing and coaching, the other outputs, and the company extras, with the tabs Start and Coach. Git keeps them. A state an earlier mock kept on a device still opens: `trimmed` in `both.js` drops what is no longer there.
+
 ## Where simple rules stand in
 
 These need a model or a service, which a mock has not. Each says so on the page, and each is named to the owner when it is shown.
 
-- A deck from anything, speaking a story, headlines, speaker notes and the rehearsal: rules and ready sentences.
-- Living figures and the deck that makes itself: no sheet is linked; a button makes new numbers up.
-- Any language: the page headings only.
 - The regions map: tiles, not true outlines, which need map data under a free licence.
 - Photos: a drawn picture only. Icons: the 24 drawn for the mock.
 - Sharing, saved decks, designs and colour sets: kept on the device. A colour lock has no sign-in behind it.
@@ -56,12 +57,6 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - The page for each step or region: the large words are places to fill, and only a region's rank and share are worked out.
 - "Grew most" is the largest rise in percent. The rule does not know whether a rise is good.
 - Words that fit: measured in the browser's own font. In PowerPoint another font can run a little wider.
-- Colour by meaning: a name is matched letter for letter, capitals apart. "Sales" and "Revenue" are two names. The names without a meaning turn quiet on those pages.
-- Divisions: three made-up examples. His own are kept on the device, and no company stands behind them.
-- A guest logo: its most used colour, moved a little lighter or darker so that it is seen. It is gone when the page is opened anew.
-- Approved pages: sample words, kept on the device when changed. Anybody can press "I am the company's owner": no sign-in stands behind it.
-- The handout: its notes are the speaker notes, by rule. It is made in the light face, as a page to print.
-- Words for every picture: a rule writes them from the page's kind and its words. Both downloads carry them; Madav Studio drops them when it takes the file in.
 - A menu's tiles are the kinds of page in the deck (Explain, Steps, Numbers), not chapters of his own. HTML and PowerPoint keep the jumps; Madav Studio drops them.
 - Item by item: in PowerPoint and Madav Studio the items come one a press, but those before are not dimmed.
 - A code to scan: real, up to 62 letters. Whether the address exists is not checked.
@@ -81,22 +76,15 @@ These need a model or a service, which a mock has not. Each says so on the page,
 - Its icons: not told apart from other drawings, so they stay.
 - Its motion: real, and written only on slides that have none of their own. Things that lie on each other come together; more than twelve are put in groups. Checked in LibreOffice's reading and by form, not played in PowerPoint.
 - Its sections, for the section colour and the marker: the file's own, or a rule: a slide that is a title alone begins one.
-- Its story shape: a rule from the titles, shown before it is applied. Only the list of slides is written anew. A file with sections keeps its order.
-- Its figures with a name: changed wherever the same figure stands letter for letter, not in charts. No sheet is linked: the mock makes the next numbers up.
-- Its headlines: by rule, from its table, its figures or the count of its points. One that has no room is not written. Its language: titles of a list of 22, the others stay and are named.
+- Its figures with a name: changed wherever the same figure stands letter for letter, not in charts.
 - One slide of it alone: real. A colour the theme names is written on that slide by its value. What the slide takes from its layout or theme without naming it stays the whole file's, and the page says so.
 - Added pages in it: real. They become further slides in the same file, on one of its layouts, with its master's drawings off. A signed file, one in the strict form, or one whose slide list cannot be read letter for letter takes none: the page says so.
 - Its menu: a tile for each of his slides, twelve at most, then for each run of slides. Nothing is put on his slides, so in PowerPoint they have no way back to it.
 - Short and standard on it: a rule keeps the first, the last, and the slides with a table, a chart or figures. The others are marked hidden.
-- Advice on it: rules count words, small letters, fonts, titles and contrast. Contrast is judged as its readability is.
-- Its notes: a rule writes them from the slide's words. Into the file on a press, as notes pages; a slide with its own notes keeps them.
-- Words for its pictures: the rule knows the slide's words, not what a picture shows, and writes which picture on which slide. Into the file on a press, where a picture has none.
-- Saving it: its colours, roles, names, hidden slides and added pages are kept on the device, the file itself is not. After a reload it has to be dropped in again.
-- It comes back changed: known by its name or by most of its words; roles, locks and names go over by colour. Pages the engine had added are then slides of the file like all others.
-- Its web story, film, summary, posts and handout: pictures of the mock's own drawing, without inner shadows, 3D, charts, tables and animation.
-- Figures from a dashboard: three made-up dashboards, and "A new day" makes the numbers up. The mark "live" is on the screen only.
+- Saving it: its colours, roles, hidden slides and added pages are kept on the device, the file itself is not. After a reload it has to be dropped in again.
+- It comes back changed: known by its name or by most of its words; roles and locks go over by colour. Pages the engine had added are then slides of the file like all others.
+- Its web story: pictures of the mock's own drawing, without inner shadows, 3D, charts, tables and animation.
 - Versions: real, twelve at most, on the device. Logos, photos and the "before" pictures are not in them.
-- From a sketch: not there at all.
 
 ## What must never happen
 

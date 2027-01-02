@@ -173,13 +173,13 @@ function studioFiles(ks) {
 
 // The same objects as the shapes of a slide in a presentation file: every thing a shape or a text of its own.
 // The objects stand in inches; pictures are handed back in `media` for the slide's own parts.
-// `says`: the words for the picture, on its first thing. `to(page)`: the relation of the slide a thing leads to.
-function shapesXml(objs, media, says, to) {
+// `to(page)`: the relation of the slide a thing leads to.
+function shapesXml(objs, media, to) {
   const E = 914400, emu = (v) => Math.round(v * E), xe = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const FACE = { 'Madav Text': 'Inter', 'Madav Display': 'Fraunces' };
   const clr = (c, al) => '<a:srgbClr val="' + c.slice(1) + '">' + (al < 1 ? '<a:alpha val="' + Math.round(Math.max(0, al) * 100000) + '"/>' : '') + '</a:srgbClr>';
   const stops = (gs, k) => '<a:gsLst>' + gs.map((g) => '<a:gs pos="' + g.p * 1000 + '">' + clr(g.c, (1 - (g.a || 0) / 100) * k) + '</a:gs>').join('') + '</a:gsLst>';
-  const named = (o, i, kind) => { const r = o.go && to ? to(o.go) : ''; return '<p:cNvPr id="' + (i + 2) + '" name="' + kind + ' ' + (i + 2) + '"' + (!i && says ? ' descr="' + xe(says) + '"' : '') + (r ? '><a:hlinkClick r:id="' + r + '" action="ppaction://hlinksldjump"/></p:cNvPr>' : '/>'); };
+  const named = (o, i, kind) => { const r = o.go && to ? to(o.go) : ''; return '<p:cNvPr id="' + (i + 2) + '" name="' + kind + ' ' + (i + 2) + '"' + (r ? '><a:hlinkClick r:id="' + r + '" action="ppaction://hlinksldjump"/></p:cNvPr>' : '/>'); };
   return objs.map((o, i) => { const f = o.f || {}, k = (f.op == null ? 100 : f.op) / 100;
     const xfrm = '<a:xfrm' + (o.rot ? ' rot="' + Math.round(o.rot * 60000) + '"' : '') + (o.fv ? ' flipV="1"' : '') + '><a:off x="' + emu(o.x) + '" y="' + emu(o.y) + '"/><a:ext cx="' + emu(o.w) + '" cy="' + emu(o.h) + '"/></a:xfrm>';
     if (o.k === 'pic') { const m = /^data:image\/(png|jpeg|webp|gif);base64,(.*)$/.exec(o.src); if (!m) return ''; media.push({ ext: m[1] === 'jpeg' ? 'jpg' : m[1], b64: m[2] });

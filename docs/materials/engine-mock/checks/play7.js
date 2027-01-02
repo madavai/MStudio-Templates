@@ -18,8 +18,8 @@ const {chromium}=require('playwright'); const fs=require('fs');
  await p.click('#clearover'); console.log('cleared',JSON.stringify(await st('over'))); await p.click('#scope [data-v=all]');
  // plain page
  await p.click('#t-pages'); await openAll(); await p.locator('#shelf [data-add=plain]').click(); for(let i=0;i<4;i++){ await shot('plain','plain'+i); await p.locator('figure[data-k=plain] [data-lay]').click(); }
- console.log('says:',await p.locator('figure[data-k=process] .at-card-says').textContent(),'| health:',(await p.locator('#health').innerText()).replace(/\n/g,' | ').slice(0,200));
- await p.click('#deckseg [data-v=all]'); console.log('objects per page:',await p.evaluate(()=>[...document.querySelectorAll('figure:not([hidden]) .at-card-says')].map(e=>e.textContent.split('·').pop().trim().split(' ')[0]).join(' '))); console.log('health all:',(await p.locator('#health').innerText()).replace(/\n/g,' | ').slice(0,400));
+ console.log('says:',await p.locator('figure[data-k=process] .at-card-says').textContent());
+ await p.click('#deckseg [data-v=all]'); console.log('objects per page:',await p.evaluate(()=>[...document.querySelectorAll('figure:not([hidden]) .at-card-says')].map(e=>e.textContent.split('·').pop().trim().split(' ')[0]).join(' ')));
  await p.click('#deckseg [data-v=sales]'); let d2=p.waitForEvent('download',{timeout:120000}); await p.click('#dlPptx'); let dl=await d2; await dl.saveAs(O+'/out2.pptx'); console.log('pptx',fs.statSync(O+'/out2.pptx').size); let d1=p.waitForEvent('download'); await p.click('#dlHtml'); dl=await d1; await dl.saveAs(O+'/out2.html'); console.log('html',fs.statSync(O+'/out2.html').size);
  console.log('errors',errs.slice(0,6));
  const m=await ctx.newPage(); await m.setViewportSize({width:390,height:844}); await m.goto(F); await m.waitForTimeout(600); console.log('phone overflow',await m.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)); await b.close(); })();

@@ -11,9 +11,9 @@ It is for agents. The owner reads his own page, which takes "In one line" and "W
 
 The owner is brainstorming what the engine should do. Nothing is agreed and nothing of the product is built. A playable mock shows every idea so far.
 Editing in Madav Studio is proven for the mock's pages, and the mock's PowerPoint download is the editable file the Studio takes (decision 37).
-A sixth round of 22 ideas is in the mock for him to try (decision 38).
+The mock is trimmed to sixty-four capabilities, at his word (decision 48); he looks through it once more.
 He now goes through every capability of the mock by number, to say what is needed (decision 39).
-He keeps every capability and improves the mock point by point from his feedback (decision 41).
+He now trims the mock to what is wanted; then the final blueprint is drafted (decision 47).
 The first point is in the mock: an uploaded PowerPoint file is kept whole, and its colours and its design can be changed (decisions 42 to 46).
  A coordinator took over from the session that set the project up on 1 January 2027.
 
@@ -35,6 +35,7 @@ Read first: `docs/reference/brainstorm-and-mock.md`.
 - The sixth round of 22 ideas, on the ideas page and all in the mock (decision 38), with its checks `play9.cjs` to `play12.cjs`: pull request 5.
 - The list of every capability of the mock, and how to check each (decision 39): pull requests 6 and 7.
 - An uploaded PowerPoint file in the mock: kept whole, recoloured and redesigned, with the eight that change words or add to a slide (decisions 40 to 46), and its checks `play13.cjs` to `play15.cjs`: pull request 8, reviewed.
+- The mock trimmed from eighty-nine capabilities to sixty-four, out of its code (decision 48): pull request 9, reviewed.
 
 ## Running
 
@@ -68,16 +69,16 @@ There was no handover before this one: these are the choices taken for him since
 ### Faults found since the last handover
 
 - Design changes on a kept file: tables, charts and bullets are not drawn in the mock. A style taken from a picture moves colours only.
-- Any language knows 22 titles. Icons in his file are left alone. Motion written into his file was never played in PowerPoint.
-- A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again. Picture words come from the slide's words, not from what the picture shows.
+- Icons in his file are left alone. Motion written into his file was never played in PowerPoint.
+- A kept file with pages added: his slides have no way back to the menu in PowerPoint, and after a reload the mock asks for the file again.
 - A kept file: pictures, embedded sheets, colours written by name, grey shadows and a tint's own strength are not moved. Turning a light deck dark can leave a table in a ready style, or a locked dark heading, hard to read; the page counts them. A file that names no ground colour stays white.
 - A kept file's slides are shown by the mock's own drawing, 60 at most, charts and tables as named boxes. Not tried: PowerPoint itself, a deck of the owner's.
 - The way back from Madav Studio reads the PowerPoint file the Studio saves: not tables, charts or animation; in another layout some changes find no place. No way back by a template file was found.
-- In Madav Studio a place to type (`ph: 1`) keeps its bracket words until they are emptied by hand. The figures from a dashboard are made up in the mock.
-- Madav Studio drops the menu page's jumps and the words for pictures from the PowerPoint file; it keeps the build-up. The mock says so.
+- In Madav Studio a place to type (`ph: 1`) keeps its bracket words until they are emptied by hand.
+- Madav Studio drops the menu page's jumps from the PowerPoint file; it keeps the build-up. The mock says so.
 - The small scan code on the closing page was not read once, with the longest address, from the PowerPoint file as LibreOffice draws it. No real phone was tried.
 - With 12 items, icons, status marks and every house rule on at once, some pages of the mock hold more than 80 things (up to 109 were measured before a mending; not measured again). The Studio then leaves things out.
-- An own logo given as SVG makes its page a picture in the PowerPoint file. A dark guest logo on a dark cover gets no light ground.
+- An own logo given as SVG makes its page a picture in the PowerPoint file.
 - Editing in Madav Studio is proven for the mock's 33 pages as they stand (decision 34, `docs/pages/studio-editing.md`). Not carried yet: the mock's fonts, the ground of dots, true curves; words filled with a gradient come in one colour.
 - A ground pattern's lines are written as one thing, so that no page passes the Studio's 80 things (76 at most in the settings tried).
 - Not tried: the file in PowerPoint itself (LibreOffice shows small spaced-out labels cut), and in Madav Studio as it runs for the owner with his sign-in.
@@ -93,8 +94,7 @@ There was no handover before this one: these are the choices taken for him since
 - To try: upload a file, then Designs, "Ready designs": his own slide is shown in each design, and one press puts it on all his slides (decision 45).
 - To try: upload a PowerPoint file under Pages, "Your own presentation"; it is kept whole. Press "Move its colours", then the tile PowerPoint gives your file back with only its colours changed (decision 43).
 - Your next points of feedback: you named this one "the first".
-- Your word on each capability of the mock, by its number: the page "Everything the mock can do" (89 capabilities and 40 kinds of page). Each row says what it does and how to check it in the mock. Keep, drop, or ask. Nothing is taken out before you say how far (decision 39).
-- To try: the sixth round in the mock, 22 ideas. Where each is pressed stands on the page "More ideas for the engine", its last part.
+- Whether the trimmed mock is right, tab by tab: anything more to take out, or to bring back. Then the final blueprint is drafted from it.
 - To try: in the mock, the tile PowerPoint saves an editable file (decision 37). Bring it into Madav Studio: New, New presentation, Bring your own template, A slide file. Open it in PowerPoint too: that was not tried here.
 - What the proof found, to read: the page "Can a page of the engine be edited in Madav Studio?".
 - Your next idea, or what you think of the last round in the mock: https://claude.ai/artifact/Bht7X2CLs2r92BXudF6Y4V
